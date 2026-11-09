@@ -10,10 +10,11 @@ mcp = ["mcp>=2.3,<3"]
 
 [project.scripts]
 sc-research = "sc_research.cli:main"
+sc-executor = "sc_executor.cli:main"
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["sc_research*"]
+include = ["sc_research*", "sc_executor*"]

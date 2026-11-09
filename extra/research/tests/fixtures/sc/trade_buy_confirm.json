@@ -1,0 +1,144 @@
+{
+ "account_id": "account-1",
+ "confirmation": {
+  "consumed": true,
+  "id": "scb1_2c3dc52ff715e1cb3ccf598af7",
+  "intent_checksum": "3e2b05aab45d76ab6bfb5010f2f66cda01200b90277d78d26fb1511c6daef49b"
+ },
+ "next_step": "completed",
+ "portfolio_id": "portfolio-1",
+ "resolution": {
+  "account": "selected_context",
+  "portfolio": "selected_context"
+ },
+ "result": {
+  "calculation": {
+   "estimate_price": "228.64402355",
+   "estimate_price_basis": "ask_price",
+   "estimated_order_volume": "457.288",
+   "estimated_order_volume_raw": "457.28804709",
+   "is_whole_position_sold": false,
+   "shares": "2",
+   "sizing_price": "228.64402355",
+   "sizing_price_basis": "ask_price"
+  },
+  "ex_ante_costs": {
+   "effectOnReturn": {
+    "finalYearCosts": {
+     "amount": "0.54",
+     "percentage": "0.001181"
+    },
+    "followingYearsCosts": {
+     "amount": "0.27",
+     "percentage": "0.00059"
+    },
+    "initialYearCosts": {
+     "amount": "0.96",
+     "percentage": "0.002099"
+    }
+   },
+   "entryCosts": {
+    "productCosts": {
+     "amount": "0.46",
+     "percentage": "0.001006"
+    },
+    "serviceCosts": {
+     "amount": "0.23",
+     "percentage": "0.000503"
+    },
+    "total": {
+     "amount": "0.69",
+     "percentage": "0.001509"
+    }
+   },
+   "exitCosts": {
+    "productCosts": {
+     "amount": "0.18",
+     "percentage": "0.000394"
+    },
+    "serviceCosts": {
+     "amount": "0.09",
+     "percentage": "0.000197"
+    },
+    "total": {
+     "amount": "0.27",
+     "percentage": "0.00059"
+    }
+   },
+   "fiveYearsCosts": {
+    "amount": "2.31",
+    "percentage": "0.005052"
+   },
+   "id": "ex-ante-US0378331005",
+   "incidentalCosts": {
+    "amount": "0.00",
+    "percentage": "0"
+   },
+   "ongoingCosts": {
+    "productCosts": {
+     "amount": "0.00",
+     "percentage": "0"
+    },
+    "serviceCosts": {
+     "amount": "0.27",
+     "percentage": "0.00059"
+    },
+    "total": {
+     "amount": "0.27",
+     "percentage": "0.00059"
+    }
+   }
+  },
+  "intent": {
+   "amount": "500",
+   "isin": "US0378331005",
+   "limit_price": null,
+   "locale": "en_DE",
+   "order_type": "market",
+   "shares": null,
+   "side": "buy",
+   "stop_price": null,
+   "venue_override": null
+  },
+  "market_quote": {
+   "ask_price": "228.64402355",
+   "bid_price": "228.36981524",
+   "currency": "USD",
+   "is_outdated": false,
+   "mid_price": "228.50691939",
+   "timestamp_utc": "2026-11-09T22:07:08.463470100+00:00"
+  },
+  "order_submission": {
+   "idempotency_key": "dc212450-aec4-4ddf-a05d-b110da72cb61",
+   "idempotency_reused": false,
+   "is_marketable": true,
+   "order_id": "order-1",
+   "submitted": true
+  },
+  "pre_trade_checks_passed": true,
+  "price_warnings": {
+   "items": []
+  },
+  "suitability": {
+   "acknowledgement_flag": null,
+   "action_when_unsuitable": null,
+   "questionnaire_reason": null,
+   "questionnaire_required": false,
+   "requires_appropriateness_warning_acknowledgement": false,
+   "source": "not_required",
+   "status": "NOT_REQUIRED",
+   "type": null
+  },
+  "tradability": {
+   "requires_appropriateness": false,
+   "selected_venue": "GETTEX",
+   "selected_venue_label": "GETTEX",
+   "selected_venue_sellable": null,
+   "selected_venue_status": "TRADABLE",
+   "selected_venue_unavailability_reason": null,
+   "status": "TRADABLE",
+   "tradable": true
+  },
+  "warning": null
+ }
+}
