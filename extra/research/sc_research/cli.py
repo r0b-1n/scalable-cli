@@ -33,6 +33,11 @@ def main(argv: list[str] | None = None) -> int:
     n = sub.add_parser("news", help="worldwide news via GDELT")
     n.add_argument("query")
     n.add_argument("--days", type=int, default=7)
+    t = sub.add_parser("technicals", help="weekly averages, swings, Fibonacci, Elliott candidate + SVG chart")
+    t.add_argument("isin")
+    t.add_argument("--timeframe", default="max", choices=["1y", "max"])
+    t.add_argument("--swing-pct", type=float, default=8.0)
+    sub.add_parser("gamma", help="dealer gamma exposure + heatmap SVG (US-listed only)").add_argument("isin")
     sub.add_parser("serve", help="run the MCP server on stdio (needs the `mcp` extra)")
     u = sub.add_parser("universe", help="index universes (ISIN lists)")
     u.add_argument("action", choices=["list", "show", "build"])
@@ -64,6 +69,10 @@ def main(argv: list[str] | None = None) -> int:
             result = r.scan(args.isins or r.universe(args.universe))
         elif args.cmd == "market":
             result = r.market_context()
+        elif args.cmd == "technicals":
+            result = r.technical_analysis(args.isin, args.timeframe, args.swing_pct)
+        elif args.cmd == "gamma":
+            result = r.gamma_exposure(args.isin)
         elif args.cmd == "universe":
             names = args.names or list(universe.SOURCES)
             if args.action == "build":

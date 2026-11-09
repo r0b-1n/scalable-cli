@@ -114,6 +114,11 @@ def summarize(chart: dict[str, Any], *, technicals: bool = True) -> dict[str, An
     }
     if years >= 1.5:
         out["cagr_pct"] = round(((last / first) ** (1 / years) - 1) * 100, 2)
+    for weeks in (50, 200):
+        avg = sma_days(pts, weeks * 7)
+        if avg is not None:
+            out[f"sma_{weeks}w"] = round(avg, 4)
+            out[f"vs_sma_{weeks}w_pct"] = round((last / avg - 1) * 100, 2)
     if technicals:
         out["rsi_14_samples"] = rsi(prices)
         for days in (20, 50, 200):
@@ -122,3 +127,104 @@ def summarize(chart: dict[str, Any], *, technicals: bool = True) -> dict[str, An
                 out[f"sma_{days}d"] = round(avg, 4)
                 out[f"vs_sma_{days}d_pct"] = round((last / avg - 1) * 100, 2)
     return out
+
+
+Points = list[tuple[dt.datetime, float]]
+FIB_RATIOS = (0.236, 0.382, 0.5, 0.618, 0.786)
+
+
+def rolling_sma(points: Points, days: int) -> Points:
+    """The `days`-calendar-day average at every point that has that much history behind it."""
+    out, window, start = [], 0.0, 0
+    for i, (t, p) in enumerate(points):
+        window += p
+        while points[start][0] < t - dt.timedelta(days=days):
+            window -= points[start][1]
+            start += 1
+        if (t - points[0][0]).days >= days:
+            out.append((t, window / (i - start + 1)))
+    return out
+
+
+def swings(points: Points, threshold_pct: float) -> list[dict[str, Any]]:
+    """ZigZag pivots: alternating highs and lows separated by moves of at least `threshold_pct`.
+
+    The last pivot is provisional: it is the extreme since the previous pivot and
+    moves as long as the current leg continues.
+    """
+    if len(points) < 2:
+        return []
+    k = threshold_pct / 100
+    hi = lo = points[0]
+    kind = None  # kind of the provisional pivot being tracked
+    pivots: list[tuple[str, tuple[dt.datetime, float]]] = []
+    for point in points[1:]:
+        price = point[1]
+        if kind != "low" and price > hi[1]:
+            hi = point
+        if kind != "high" and price < lo[1]:
+            lo = point
+        if kind != "low" and price <= hi[1] * (1 - k):
+            pivots.append(("high", hi))
+            kind, lo = "low", point
+        elif kind != "high" and price >= lo[1] * (1 + k):
+            pivots.append(("low", lo))
+            kind, hi = "high", point
+    if kind:
+        pivots.append((kind, lo if kind == "low" else hi))
+    return [{"kind": kind, "at": t.isoformat(), "price": round(p, 4)} for kind, (t, p) in pivots]
+
+
+def fibonacci(pivots: list[dict[str, Any]], last: float) -> dict[str, Any] | None:
+    """Retracement levels of the latest swing (previous pivot -> provisional pivot)."""
+    if len(pivots) < 2:
+        return None
+    start, end = pivots[-2], pivots[-1]
+    move = end["price"] - start["price"]
+    return {
+        "swing": {"from": start, "to": end, "direction": "up" if move > 0 else "down"},
+        "levels": {f"{r:.3f}": round(end["price"] - move * r, 4) for r in FIB_RATIOS},
+        "retraced_pct": round((end["price"] - last) / move * 100, 1),
+    }
+
+
+def elliott(pivots: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Checks the three hard Elliott rules on the last six pivots read as a 5-wave impulse.
+
+    Wave counting is ambiguous by nature: this is one mechanical candidate at one
+    swing threshold, to be read as a hypothesis and never as a forecast.
+    """
+    if len(pivots) < 6:
+        return None
+    p = [x["price"] for x in pivots[-6:]]
+    sign = 1 if p[1] > p[0] else -1
+    w1, w3, w5 = (sign * (p[i + 1] - p[i]) for i in (0, 2, 4))
+    rules = {
+        "wave2_holds_start_of_wave1": sign * (p[2] - p[0]) > 0,
+        "wave3_not_shortest": w3 > 0 and w3 >= min(w1, w5),
+        "wave4_no_overlap_with_wave1": sign * (p[4] - p[1]) > 0,
+    }
+    return {
+        "candidate": "5-wave impulse",
+        "direction": "up" if sign > 0 else "down",
+        "pivots": pivots[-6:],
+        "rules": rules,
+        "valid": all(rules.values()) and w5 > 0,
+        "wave5_provisional": True,
+        "note": "one mechanical count at this swing threshold; alternative counts exist",
+    }
+
+
+def technical_analysis(chart: dict[str, Any], swing_pct: float) -> dict[str, Any]:
+    pts = series(chart)
+    out = summarize(chart, technicals=False)
+    if len(pts) < 2:
+        return out
+    pivots = swings(pts, swing_pct)
+    return {
+        **{k: out.get(k) for k in ("timeframe", "currency", "points", "median_sampling_days", "from", "to", "last", "sma_50w", "vs_sma_50w_pct", "sma_200w", "vs_sma_200w_pct")},
+        "swing_threshold_pct": swing_pct,
+        "swings": pivots[-12:],
+        "fibonacci": fibonacci(pivots, pts[-1][1]),
+        "elliott": elliott(pivots),
+    }

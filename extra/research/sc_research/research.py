@@ -17,11 +17,11 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from . import metrics, sc
+from . import charts, metrics, sc
 from . import universe as universe_lists
 from .cache import Cache
 from .provenance import Unavailable, now_iso, section
-from .providers import ecb, edgar, gdelt, openfigi
+from .providers import cboe, ecb, edgar, gdelt, openfigi
 
 ALL_SECTIONS = (
     "quote",
@@ -368,6 +368,67 @@ class Research:
             return [i["isin"] for i in data.get("result", data).get("items") or [] if i.get("isin")]
         return universe_lists.isins(name)
 
+    def universes(self, names: list[str]) -> list[str]:
+        """Deduplicated ISINs of several universes, in order."""
+        return list(dict.fromkeys(isin for name in names for isin in self.universe(name)))
+
+    def screen(self, isins: list[str], criteria: dict[str, Any]) -> dict[str, Any]:
+        """Scan `isins` and keep those meeting every criterion; missing data never passes."""
+        unknown = set(criteria) - set(SCREEN)
+        if unknown:
+            raise ValueError(f"unknown criteria: {sorted(unknown)}; valid: {sorted(SCREEN)}")
+        passed, no_data = [], 0
+        for row in self.scan(isins)["items"]:
+            m = {**(row.get("metrics_1y") or {}), "max_drawdown_1y_pct": row.get("max_drawdown_1y_pct")}
+            try:
+                if all(SCREEN[key](m, value) for key, value in criteria.items()):
+                    passed.append(row)
+            except (KeyError, TypeError):
+                no_data += 1
+        return {"generated_at": now_iso(), "criteria": criteria, "scanned": len(isins), "no_data": no_data, "passed": passed, "guidance": GUIDANCE}
+
+    def technical_analysis(self, isin: str, timeframe: str = "max", swing_pct: float = 8.0) -> dict[str, Any]:
+        """Weekly averages, swing pivots, Fibonacci levels, an Elliott candidate and an SVG chart."""
+        isin = _check_isin(isin)
+        if timeframe not in ("1y", "max"):
+            raise ValueError("timeframe must be '1y' or 'max'")
+        if not 1 <= swing_pct <= 50:
+            raise ValueError("swing_pct must be between 1 and 50")
+
+        def produce() -> tuple[Any, float]:
+            data, fetched = self._sc(["broker", "chart", "--isin", isin, "--timeframe", timeframe], SC_TTL[f"chart_{timeframe}"])
+            ta = metrics.technical_analysis(data, swing_pct)
+            pts = metrics.series(data)
+            if len(pts) >= 2:
+                fib = ta["fibonacci"]
+                svg = charts.price_chart(
+                    f"{isin} ({timeframe}, swings >= {swing_pct:g}%)",
+                    pts,
+                    {"50 WMA": metrics.rolling_sma(pts, 350), "200 WMA": metrics.rolling_sma(pts, 1400)},
+                    {f"Fib {ratio}": price for ratio, price in fib["levels"].items()} if fib else {},
+                    ta["swings"],
+                )
+                ta["chart_file"] = charts.save(f"{isin}-{timeframe}.svg", svg)
+            return ta, fetched
+
+        source = f"derived:technicals(sc broker chart --timeframe {timeframe})"
+        return {"isin": isin, "generated_at": now_iso(), "sections": {"technicals": section(source, produce, derived=True)}, "guidance": GUIDANCE}
+
+    def gamma_exposure(self, isin: str) -> dict[str, Any]:
+        """Dealer gamma exposure by strike and expiry (US-listed underlyings) plus a heatmap SVG."""
+        isin = _check_isin(isin)
+
+        def produce() -> tuple[Any, float]:
+            ident = self.identity(isin)
+            ticker = ((ident.get("data") or {}).get("us_listing") or {}).get("ticker")
+            if not ticker:
+                raise Unavailable("no US listing found; option data (Cboe) exists for US-listed underlyings only")
+            gex, fetched = self._cached(f"cboe:gex:{ticker}", cboe.TTL, lambda: cboe.gamma_exposure(cboe.option_chain(ticker)))
+            title = f"{ticker} net gamma exposure, spot {gex['spot']}"
+            return {**gex, "chart_file": charts.save(f"{isin}-gamma.svg", charts.gamma_heatmap(title, gex))}, fetched
+
+        return {"isin": isin, "generated_at": now_iso(), "sections": {"gamma": section("derived:gex(cboe delayed option quotes)", produce, derived=True)}, "guidance": GUIDANCE}
+
     def market_context(self) -> dict[str, Any]:
         return {
             "generated_at": now_iso(),
@@ -407,6 +468,17 @@ class Research:
             "human_confirmation_required": HUMAN_CONFIRMATION,
         }
 
+
+# Screening criteria over the 1y metrics of `scan`. Distances are stored negative (-12 = 12% below).
+SCREEN: dict[str, Callable[[dict[str, Any], Any], bool]] = {
+    "min_return_1y_pct": lambda m, v: m["return_pct"] >= v,
+    "max_volatility_pct": lambda m, v: m["volatility_annualized_pct"] <= v,
+    "max_below_high_pct": lambda m, v: -m["below_high_pct"] <= v,
+    "max_drawdown_1y_pct": lambda m, v: -m["max_drawdown_1y_pct"] <= v,
+    "max_rsi": lambda m, v: m["rsi_14_samples"] <= v,
+    "above_sma_50d": lambda m, v: not v or m["vs_sma_50d_pct"] > 0,
+    "above_sma_200d": lambda m, v: not v or m["vs_sma_200d_pct"] > 0,
+}
 
 ORDER_TYPES = {"market", "limit", "stop", "stop-limit"}
 ISIN_RE = re.compile(r"[A-Z]{2}[A-Z0-9]{9}[0-9]")

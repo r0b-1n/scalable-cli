@@ -1,4 +1,6 @@
 import asyncio
+import os
+import tempfile
 import unittest
 from unittest import mock
 
@@ -9,15 +11,22 @@ try:
 except ImportError:  # the `mcp` extra is optional
     server = None
 
-from .helpers import research
+from .helpers import FakeSc, research
 
 
 @unittest.skipIf(server is None, "mcp extra not installed")
 class Server(unittest.TestCase):
     def setUp(self):
-        patcher = mock.patch.object(server, "_research", research())
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.fake = FakeSc()
+        for patcher in (
+            mock.patch.dict(os.environ, {"SC_RESEARCH_DATA_DIR": tmp.name}),
+            mock.patch.object(server, "_research", research(self.fake)),
+            mock.patch.object(server, "_journal", None),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def call(self, name, args=None):
         async def go():
@@ -35,12 +44,28 @@ class Server(unittest.TestCase):
         names = {t.name for t in tools}
         self.assertEqual(
             names,
-            {"get_portfolio_snapshot", "get_security_dossier", "scan_securities", "search_securities", "get_market_context", "search_global_news", "preview_trade"},
+            {
+                "get_portfolio_snapshot",
+                "get_security_dossier",
+                "scan_securities",
+                "search_securities",
+                "get_market_context",
+                "search_global_news",
+                "preview_trade",
+                "get_technical_analysis",
+                "get_gamma_exposure",
+                "list_strategies",
+                "screen_universe",
+                "get_journal",
+                "record_rating",
+                "propose_trade",
+            },
         )
         for t in tools:
             self.assertTrue(t.description, t.name)
-            self.assertTrue(t.annotations.read_only_hint, t.name)
-        self.assertNotIn("confirm", next(t for t in tools if t.name == "preview_trade").input_schema["properties"])
+            # Only the two journal writers are not read-only, and nothing can confirm a trade.
+            self.assertEqual(t.annotations.read_only_hint, t.name not in ("record_rating", "propose_trade"), t.name)
+            self.assertNotIn("confirm", t.input_schema["properties"], t.name)
 
     def test_prompts(self):
         async def go():
@@ -50,7 +75,7 @@ class Server(unittest.TestCase):
                 return names, text
 
         names, text = asyncio.run(go())
-        self.assertEqual(names, {"analyze_security", "review_portfolio"})
+        self.assertEqual(names, {"analyze_security", "review_portfolio", "run_strategy"})
         self.assertIn("US0378331005", text)
         self.assertIn("phase 2", text)
 
@@ -68,6 +93,37 @@ class Server(unittest.TestCase):
         result = self.call("scan_securities", {"universe": "custom"})
         self.assertTrue(result.is_error)
         self.assertIn("isins", result.content[0].text)
+
+    def test_strategy_run_writes_only_the_journal(self):
+        sid, isin = "momentum-trend", "US0378331005"
+        screened = self.call("screen_universe", {"strategy_id": sid, "limit": 5}).structured_content
+        self.assertEqual((screened["scanned"], screened["next_offset"]), (5, 5))
+        rating = self.call(
+            "record_rating",
+            {"strategy_id": sid, "isin": isin, "score": 4, "confidence": 0.6, "horizon": "3 months", "thesis": "trend intact", "kill_criteria": ["close below 200d"], "sources": ["metrics_1y"]},
+        ).structured_content
+        proposal = self.call("propose_trade", {"strategy_id": sid, "side": "buy", "isin": isin, "amount": "200", "rationale": "trend", "rating_id": rating["rating_id"]})
+        self.assertEqual(proposal.structured_content["order_placed"], False)
+        duplicate = self.call("propose_trade", {"strategy_id": sid, "side": "buy", "isin": isin, "amount": "200", "rationale": "again"})
+        self.assertIn("open proposal", duplicate.content[0].text)
+        for bad in ({"amount": "--confirm"}, {"strategy_id": "nope", "amount": "1"}, {"side": "sell", "amount": "1"}):
+            result = self.call("propose_trade", {"strategy_id": sid, "side": "buy", "isin": "DE0007164600", "rationale": "x", **bad})
+            self.assertTrue(result.is_error, bad)
+        journal = self.call("get_journal", {"strategy_id": sid}).structured_content
+        self.assertEqual(journal["proposals"][0]["status"], "pending")
+        self.assertEqual(journal["ratings"][0]["thesis"], "trend intact")
+        self.assertEqual(journal["orders"], [])
+        # Nothing but reads reached the broker CLI.
+        self.assertFalse([c for c in self.fake.calls if "trade" in c or "--confirm" in c])
+
+    def test_run_strategy_prompt(self):
+        async def go():
+            async with Client(server.mcp) as client:
+                return (await client.get_prompt("run_strategy", {"strategy_id": "dividend"})).messages[0].content.text
+
+        text = asyncio.run(go())
+        self.assertIn("cannot place orders", text)
+        self.assertIn("250", text)
 
 
 if __name__ == "__main__":
