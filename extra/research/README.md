@@ -7,10 +7,11 @@ reads the account through the official `sc` CLI and enriches it with public sour
 It is delivered as an **MCP server** (for Claude Code, Claude Desktop or any MCP host) and as a
 plain **JSON CLI** for scripts.
 
-> **Research only.** Nothing in this package can place an order. `preview_trade` runs phase 1 of
-> the CLI's two-phase trade flow and returns the mandated cost disclosure and a confirmation id.
-> Phase 2 stays with the human, in a separate step, exactly as the CLI's compliance rules require
-> (`forbid_automatic_phase_2_execution`).
+> **`sc_research` cannot place an order.** Its tools read data and write ratings and trade
+> proposals to a local journal. `preview_trade` runs phase 1 of the CLI's two-phase trade flow
+> and returns the mandated cost disclosure and a confirmation id; no tool can pass `--confirm`.
+> Phase 2 lives in a separate program, [`sc-executor`](#agents-strategies-journal-execution),
+> which an agent has no access to.
 
 ## What agents get
 
@@ -23,6 +24,13 @@ plain **JSON CLI** for scripts.
 | `get_market_context` | ECB reference FX rates and key policy rates | ECB |
 | `search_global_news` | worldwide online news for any query | GDELT |
 | `preview_trade` | phase-1 trade preview: disclosure, tradability, suitability, confirmation id. **No order.** | `sc` |
+| `get_technical_analysis` | 50- and 200-week averages, swing points, Fibonacci retracements of the last swing, an Elliott-wave **candidate** with its rule check (not a forecast), and an SVG chart | `sc` |
+| `get_gamma_exposure` | dealer gamma exposure by strike and expiry with a heatmap SVG. **US-listed only**, delayed data | CBOE |
+| `list_strategies` | the owner's strategies: criteria, playbook, budget, limits | local |
+| `screen_universe` | triage of a strategy's universe, paged | `sc` |
+| `get_journal` | earlier ratings, theses, proposals and positions for a strategy or ISIN | local |
+| `record_rating` | saves a rating: score 1–5, confidence, horizon, thesis, kill criteria, sources | local |
+| `propose_trade` | saves a trade proposal for the owner or `sc-executor` to decide. **No order.** | local |
 
 Two MCP prompts set the working method: `analyze_security(isin)` and `review_portfolio()`.
 
@@ -97,6 +105,8 @@ Environment:
 | `SEC_USER_AGENT` | e.g. `"Jane Doe jane@example.com"`; without it fundamentals and filings are `unavailable` |
 | `OPENFIGI_API_KEY` | optional, higher OpenFIGI limits |
 | `SC_RESEARCH_CACHE_DIR` | cache location (default `%LOCALAPPDATA%\sc-research` or `~/.cache/sc-research`) |
+| `SC_RESEARCH_DATA_DIR` | journal, strategies, charts, prices, run logs. `sc-research paths` prints where they are |
+| `SC_CLAUDE_BIN` | path to the Claude Code CLI if `claude` is not on `PATH` (agent runs only) |
 | `SC_MOCK`, `SC_CONFIG_DIR`, … | passed through to `sc`, e.g. to run against the local mock |
 
 ### Connect an MCP host
@@ -135,6 +145,79 @@ python -m sc_research market
 python -m sc_research news '"Novo Nordisk" obesity' --days 3
 ```
 
+## Agents: strategies, journal, execution
+
+```
+claude -p ──MCP──▶ sc-research   reads data, writes ratings and proposals to the journal
+sc-executor                      the only program that runs trade phase 2; checks every limit
+journal (SQLite)                 ratings, proposals, decisions, orders, per-strategy positions
+```
+
+**Strategies** are JSON files in the data directory, created from the four templates in
+`strategies/` (quality-value, momentum-trend, dividend, news-event). Each has a budget, limits
+(defaults: 250 EUR per order, 500 EUR per day, 1,500 EUR per week, 2 orders per day, 10 %
+portfolio weight per security), a universe (`dax40`, `eurostoxx50`, `sp500`, `nasdaq100`,
+`holdings`, `watchlist`), a schedule, a playbook for the agent, and an approval mode.
+
+```bash
+sc-research strategy list
+sc-research strategy set momentum-trend '{"enabled": true, "approval_mode": "manual"}'
+sc-research run start momentum-trend      # one headless agent run; needs a logged-in `claude`
+sc-research journal proposals
+```
+
+A run starts `claude -p` with WebSearch and WebFetch plus this MCP server and nothing else: no
+shell, no file access. It costs Claude usage on every run.
+
+**Execution** is `sc-executor`:
+
+```bash
+sc-executor status                  # target (paper/live), switches, proposal counts
+sc-executor list
+sc-executor show 12                 # fresh phase-1 preview, cost disclosure, limit check
+sc-executor approve 12 --confirm scb1_...    # the id printed by `show`
+sc-executor reject 12
+sc-executor run-once                # submits what `auto` strategies allow
+sc-executor kill on                 # stops all execution
+```
+
+- `manual`: every proposal waits for `show` and `approve`.
+- `auto`: `run-once` submits buys that pass every check. Sells and anything outside a limit wait
+  in the manual queue.
+- Pending proposals expire after 72 hours.
+- If a submission has no clear outcome, the proposal becomes `unknown`. It is never retried and
+  gets no new preview. Check the broker and settle it with
+  `sc-executor resolve 12 --order-id <id>` or `--not-placed`.
+
+### Paper trading
+
+Paper trading runs against the [local mock](../mock/README.md) with real daily closes. Journal
+rows carry the target they were written for, so paper and real records never mix.
+
+```bash
+export SC_MOCK=1 SC_CONFIG_DIR=/tmp/sc-paper       # keep the paper session out of your real config
+sc-research prices sync                            # daily closes from Yahoo Finance into <data dir>/prices.json
+scalable-mock --prices-file <data dir>/prices.json --state-file <data dir>/mock-state.json &
+sc login && sc broker context select
+sc-research run start momentum-trend
+sc-executor run-once
+```
+
+`prices sync` uses Yahoo Finance's unofficial, keyless endpoints. They can change or stop
+without notice. Prices are EUR or USD only, and USD is converted at a fixed rate.
+
+### Real money
+
+Off by default, and only switchable in the terminal:
+
+1. `sc-executor live on` and `"live_enabled": true` on the strategy allow orders against the
+   real broker. With these two alone, every order still needs `show` and `approve`.
+2. `sc-executor live-auto on` additionally lets `auto` strategies submit buys unattended.
+
+The Scalable CLI asks for an explicit human confirmation between trade phase 1 and phase 2
+(`forbid_automatic_phase_2_execution`). Step 2 does not do that. Whether unattended orders are
+allowed for your account is between you and Scalable Capital; clarify it before you turn it on.
+
 ## Caching
 
 Responses are cached in SQLite with source-specific lifetimes: quotes 60 s, account data 60 s,
@@ -164,15 +247,19 @@ which needs a real `SEC_USER_AGENT`.
 This is the data foundation for agentic investing. Deliberately **not** decided without the
 owner:
 
-- **Autonomous execution.** The CLI forbids automatic phase-2 execution and requires the
-  ex-ante disclosure to be presented to the client. Unattended trading would have to bypass
-  that. That is a regulatory and product decision, not an implementation detail.
+- **Unattended execution against the real broker.** The CLI forbids automatic phase-2 execution
+  and requires the ex-ante disclosure to be presented to the client. `sc-executor live-auto`
+  exists but is off, see [Real money](#real-money). Turning it on is a regulatory and product
+  decision, not an implementation detail.
 - **Paid or keyed data** (analyst estimates, ownership, intraday, European fundamentals, premium
   news): which vendors, at what cost, and under which licence terms. The provider layer
   (`sc_research/providers/`) is ready for more sources.
-- **Where agents run**: on demand in Claude Code, scheduled routines, or the desktop app. Sessions
-  expire after 24 h idle and 7 days at most, so unattended runs need periodic human login.
+- **Sessions** expire after 24 h idle and 7 days at most, so scheduled runs (the
+  [desktop app](../../desktop/README.md#agents) schedules them) need periodic human login.
 
-Natural next steps: European fundamentals (ESEF filings), dividend and corporate-action
-calendars, earnings dates, peer comparison within a sector, and a persisted research journal so
-agents can track how a thesis develops over time.
+Not built yet: a market-news and earnings-calendar provider (needs a free API key), European
+fundamentals (ESEF filings), dividend and corporate-action calendars, and peer comparison
+within a sector.
+
+Never verified end to end: a full `claude -p` agent run, and `prices sync` over all four index
+universes (about 650 securities).

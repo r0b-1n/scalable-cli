@@ -76,6 +76,20 @@ If the login step fails with "OS secret storage … is unavailable" (headless ma
 session_backend = "file"
 ```
 
+## Paper trading
+
+By default the mock keeps everything in memory and prices are a seeded random walk. Two flags
+turn it into a paper broker:
+
+| flag | effect |
+|------|--------|
+| `--state-file <path>` | portfolios, cash, orders and idempotency keys survive restarts. Created from the seeded fixtures when missing |
+| `--prices-file <path>` | real daily closes written by `sc-research prices sync`, used for quotes and charts and re-read whenever the file changes. Its securities join the catalog at startup, so new ISINs need a restart |
+
+With these, a buy without enough buying power is rejected, and open limit and stop orders fill
+when a new daily close triggers them. See
+[`extra/research`](../research/README.md#paper-trading) for the full setup.
+
 ## Security model
 
 - The env override never weakens transport security against real hosts: every endpoint URL (`graphql_url`, issuer, discovery/JWKS URLs) must be `https`, or `http` **to a loopback host** (`localhost`, `127.0.0.0/8`, `::1`). Plain `http` to anything else is rejected before a request is sent.
@@ -104,7 +118,7 @@ Kept fully isolated under `extra/mock` so the main crate stays lean. No workspac
 
 - Rust + Axum + Tokio
 - RSA 2048 key generated at startup, `/.well-known/openid-configuration` + `/jwks` for `RS256` verification (`src/token_verifier.rs`)
-- In-memory `MockState` (`state.rs`) behind an `RwLock`, built by `fixtures.rs` from a seed
+- `MockState` (`state.rs`) behind an `RwLock`, built by `fixtures.rs` from a seed; in memory unless `--state-file` is given
 - `rng.rs` — dependency-free SplitMix64 + xoshiro256\*\* PRNG, keyed per instrument so generation
   order never changes a value
 - `catalog.rs` — the instrument universe; `pricing.rs` — price series, spreads and performance

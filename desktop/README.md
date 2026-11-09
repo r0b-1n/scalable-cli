@@ -43,6 +43,7 @@ the result. Anything the app can do, you can do in a terminal — and the app sh
 | Cost report | `/reports/costs` | `broker transactions`, `broker transaction details` |
 | Security | `/security/:isin` | `broker quote`, `chart`, `security-news`, `transactions`, `holdings` |
 | Settings | `/settings` | `broker context show/select`, `broker portfolios`, `capabilities`, `whoami`; edits `[trade_controls]` in config.toml |
+| Agents | `/agents` | `sc-research` and `sc-executor` (not `sc`), see [Agents](#agents) |
 | CLI console | `/cli` | `capabilities` + the session command log |
 
 Composite views — rebalancing, the income and cost reports, group-level P&L, the savings-plan
@@ -96,6 +97,39 @@ npm run tauri dev
 See `../extra/mock/README.md` for the mock's fixtures and its security model. The mock binds to
 loopback, has no real authentication, and must never be pointed at real credentials.
 
+## Agents
+
+The Agents screen drives [`extra/research`](../extra/research/README.md#agents-strategies-journal-execution):
+strategies, the approval queue, the journal and the agent runs.
+
+- **Scheduler.** While the app is open it checks once a minute which strategies are due, runs
+  the agent for each, then `sc-executor run-once`. Nothing runs while the app is closed. A due
+  run starts even without a broker session and still costs Claude usage.
+- **Approvals.** Opening a proposal fetches a fresh phase-1 preview. The order is submitted only
+  from the confirm button under that cost disclosure. A submission with an unknown outcome is
+  settled against the broker's transactions; it gets no new preview.
+- **Kill switch.** Stops order submission and scheduled runs.
+- **Paper or real** follows the environment the app was started in. With `SC_MOCK` set the app
+  starts the mock itself, with state and prices in the research data directory, and stops it on
+  exit. Real-money switches are terminal-only (`sc-executor live`, `live-auto`).
+- **Notifications** for proposals waiting, executed orders and failures.
+
+Setup: install `extra/research` into a venv (`pip install -e ".[mcp]"`), build the mock, and log
+in to the Claude Code CLI (`claude`). A debug build finds the venv at `../extra/research/.venv`
+and the mock at `../extra/mock/target/debug`. A release build takes them only from the
+environment:
+
+| Variable | Purpose |
+|---|---|
+| `SC_RESEARCH_PYTHON` | Python interpreter with `sc-research` installed. Required in release builds |
+| `SC_MOCK_BIN` | `scalable-mock` binary for paper trading. Required in release builds |
+| `SC_CLAUDE_BIN` | Claude Code CLI if `claude` is not on `PATH` |
+| `SC_RESEARCH_DATA_DIR` | journal, strategies, prices, mock state |
+
+Building needs a full Rust linker toolchain (MSVC build tools, or MinGW with binutils, on
+Windows). Known gaps: a run cannot be cancelled (it times out after 45 minutes), and a run that
+was in progress when the app was killed stays `running` in the journal.
+
 ## Architecture
 
 ```
@@ -110,6 +144,7 @@ src-tauri/
   src/sc.rs          locates and runs the sidecar, unwraps the machine envelope
   src/validate.rs    input validation at the IPC trust boundary
   src/commands/      one #[tauri::command] per CLI command
+  src/commands/agents.rs  sc-research / sc-executor, scheduler, mock child process
 ```
 
 The webview is locked down by CSP: no remote origins, no inline scripts, and no network access of

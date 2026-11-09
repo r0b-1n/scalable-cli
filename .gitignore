@@ -2,6 +2,7 @@
 .cargo-home/
 lcov.info
 /temp/
+.claude/
 
 # macOS
 .DS_Store
