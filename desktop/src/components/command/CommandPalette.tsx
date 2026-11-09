@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   ArrowLeftRight,
   Bell,
+  Bot,
   Briefcase,
   Coins,
   CornerDownLeft,
@@ -75,6 +76,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
       },
       { id: "income", label: t.reports.income, icon: Coins, run: go("/reports/income") },
       { id: "costs", label: t.reports.costs, icon: Receipt, run: go("/reports/costs") },
+      { id: "agents", label: t.agents.title, icon: Bot, run: go("/agents") },
       { id: "cli", label: t.cli.title, icon: Terminal, run: go("/cli") },
       { id: "settings", label: t.nav.settings, icon: SettingsIcon, run: go("/settings") },
       {

@@ -644,3 +644,100 @@ export type SavingsPlanPreviewData = BrokerEnvelope<{
   confirmation: TradePreviewData["confirmation"];
   presentation: TradePreviewData["presentation"];
 }>;
+
+// ------------------------------------------------------------------ agents
+// Shapes of the `sc-research` / `sc-executor` JSON CLIs (extra/research).
+
+export interface AgentStrategy {
+  id: string;
+  name: string;
+  enabled: boolean;
+  approval_mode: "manual" | "auto";
+  live_enabled: boolean;
+  budget_eur: number;
+  limits: Record<string, number>;
+  universe: string[];
+  schedule: { days: string[]; times: string[] };
+  playbook: string;
+}
+
+export interface AgentsOverview {
+  status: {
+    target: string;
+    paper: boolean;
+    kill_switch: boolean;
+    live_enabled: boolean;
+    live_auto_enabled: boolean;
+    proposals: Record<string, number>;
+  };
+  strategies: AgentStrategy[];
+  /** Strategy whose agent run is in progress. */
+  running: string | null;
+}
+
+export interface AgentProposal {
+  id: number;
+  strategy_id: string;
+  side: TradeSide;
+  isin: string;
+  name: string | null;
+  amount: number | null;
+  shares: number | null;
+  order_type: string | null;
+  limit_price: number | null;
+  stop_price: number | null;
+  rationale: string;
+  status: string;
+  status_reason: string | null;
+  created_at: string;
+}
+
+export interface AgentProposalDetail {
+  proposal: AgentProposal;
+  /** Pending: fresh phase-1 preview with the limit check, or why there is none. */
+  preview?: TradePreviewData;
+  notional_eur?: number;
+  violations?: string[];
+  blocked?: string;
+  /** Unknown outcome: the broker's transactions to settle it against. */
+  transactions?: TransactionsData;
+}
+
+export interface AgentSubmitResult {
+  proposal_id: number;
+  status: string;
+  order_id?: string | null;
+  reason?: string | null;
+}
+
+export interface AgentRating {
+  isin: string;
+  name: string | null;
+  score: number;
+  confidence: string | null;
+  horizon: string | null;
+  thesis: string;
+  strategy_id: string | null;
+  created_at: string;
+}
+
+export interface AgentOrder {
+  proposal_id: number;
+  strategy_id: string;
+  side: TradeSide;
+  isin: string;
+  shares: number;
+  price: number;
+  notional: number;
+  order_id: string;
+  created_at: string;
+}
+
+export interface AgentRun {
+  id: number;
+  strategy_id: string;
+  started_at: string;
+  finished_at: string | null;
+  status: string;
+  summary: string | null;
+}

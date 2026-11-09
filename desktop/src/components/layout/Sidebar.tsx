@@ -16,6 +16,7 @@ import {
   Coins,
   Receipt,
   Terminal,
+  Bot,
 } from "lucide-react";
 import { api } from "../../api/client";
 import { useAppStore } from "../../store/appStore";
@@ -79,6 +80,10 @@ export default function Sidebar({ activeRoute, onNavigate }: SidebarProps) {
         { path: "/watchlist", label: nav("watchlist"), icon: Star },
         { path: "/price-alerts", label: nav("priceAlerts"), icon: Bell },
       ],
+    },
+    {
+      title: t.nav.sections.agents,
+      items: [{ path: "/agents", label: t.agents.title, icon: Bot }],
     },
     {
       title: t.nav.sections.reports,

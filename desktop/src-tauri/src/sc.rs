@@ -25,7 +25,7 @@ pub struct MachineError {
 /// next to the app executable — never the working directory or PATH, so a
 /// planted binary in an attacker-writable CWD can not receive the broker
 /// session. Dev builds additionally probe cargo target dirs and PATH.
-fn find_sc_binary() -> anyhow::Result<PathBuf> {
+pub(crate) fn find_sc_binary() -> anyhow::Result<PathBuf> {
     let name = if cfg!(windows) { "sc.exe" } else { "sc" };
 
     if let Ok(exe) = std::env::current_exe() {

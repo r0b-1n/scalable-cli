@@ -14,6 +14,10 @@ import type {
   SecurityNewsData,
   WatchlistData,
   PriceAlertsData,
+  AgentsOverview,
+  AgentProposal,
+  AgentProposalDetail,
+  AgentSubmitResult,
   SavingsPlansData,
   SavingsPlanConfigData,
   TradePreviewData,
@@ -319,4 +323,27 @@ export const api = {
     isin: string[];
     portfolioId?: string;
   }) => invokeSc<void>("unassign_from_group", params),
+
+  // ----------------------------------------------------------------- agents
+  // `sc-research` and `sc-executor`, not `sc`: strategies, the approval queue
+  // and the journal of the agents (extra/research).
+  agentsOverview: () => invokeSc<AgentsOverview>("agents_overview"),
+  agentsStrategySet: (id: string, patch: Record<string, unknown>) =>
+    invokeSc<unknown>("agents_strategy_set", { id, patch }),
+  agentsJournal: <T>(view: "runs" | "ratings" | "proposals" | "orders", strategy?: string) =>
+    invokeSc<T[]>("agents_journal", { view, strategy }),
+  agentsProposals: () => invokeSc<AgentProposal[]>("agents_proposals"),
+  /** Fresh phase-1 preview for a proposal; does not submit anything. */
+  agentsProposalShow: (id: number) => invokeSc<AgentProposalDetail>("agents_proposal_show", { id }),
+  /** Phase 2. Only from the confirm button under the disclosure of `agentsProposalShow`. */
+  agentsProposalApprove: (id: number, confirmationId: string) =>
+    invokeSc<AgentSubmitResult>("agents_proposal_approve", { id, confirmationId }),
+  agentsProposalReject: (id: number, reason?: string) =>
+    invokeSc<AgentSubmitResult>("agents_proposal_reject", { id, reason }),
+  agentsProposalResolve: (id: number, orderId?: string) =>
+    invokeSc<AgentSubmitResult>("agents_proposal_resolve", { id, orderId }),
+  agentsKill: (on: boolean) => invokeSc<unknown>("agents_kill", { on }),
+  agentsRun: (strategyId: string) => invokeSc<void>("agents_run", { strategyId }),
+  agentsRunLog: (runId: number) => invokeSc<{ run_id: number; log: string }>("agents_run_log", { runId }),
+  agentsChart: (isin: string) => invokeSc<string>("agents_chart", { isin }),
 };

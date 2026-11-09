@@ -25,6 +25,7 @@ import CostReport from "./components/reports/CostReport";
 import SecurityDetail from "./components/security/SecurityDetail";
 import Settings from "./components/settings/Settings";
 import CliConsole from "./components/cli/CliConsole";
+import Agents from "./components/agents/Agents";
 
 export default function App() {
   const {
@@ -159,6 +160,7 @@ export default function App() {
             <Route path="/reports/costs" element={<CostReport />} />
             <Route path="/security/:isin" element={<SecurityDetail />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/agents" element={<Agents />} />
             <Route path="/cli" element={<CliConsole />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

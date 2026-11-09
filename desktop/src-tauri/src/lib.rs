@@ -6,6 +6,12 @@ mod validate;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
+        .manage(commands::agents::Agents::default())
+        .setup(|app| {
+            commands::agents::start_background(app.handle());
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::auth::login,
             commands::auth::logout,
@@ -46,7 +52,24 @@ pub fn run() {
             commands::trading::trade_cancel,
             commands::overnight::get_overnight,
             commands::overnight::get_overnight_transactions,
+            commands::agents::agents_overview,
+            commands::agents::agents_strategy_set,
+            commands::agents::agents_journal,
+            commands::agents::agents_proposals,
+            commands::agents::agents_proposal_show,
+            commands::agents::agents_proposal_approve,
+            commands::agents::agents_proposal_reject,
+            commands::agents::agents_proposal_resolve,
+            commands::agents::agents_kill,
+            commands::agents::agents_run,
+            commands::agents::agents_run_log,
+            commands::agents::agents_chart,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Scalable Desktop");
+        .build(tauri::generate_context!())
+        .expect("error while running Scalable Desktop")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                commands::agents::shutdown(app); // stop the paper-trading mock we started
+            }
+        });
 }

@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import sys
 from pathlib import Path
 from typing import Any
 
-from . import prices, strategies, universe
+from . import agent, prices, strategies, universe
 from .cache import NullCache
 from .http import HttpError
-from .journal import Journal
+from .journal import Journal, data_dir
 from .research import ALL_SECTIONS, Research
 from .sc import ScError
 
@@ -44,13 +45,17 @@ def main(argv: list[str] | None = None) -> int:
     u.add_argument("action", choices=["list", "show", "build"])
     u.add_argument("names", nargs="*", help=f"{', '.join(universe.SOURCES)} (default: all)")
     st = sub.add_parser("strategy", help="investment strategies")
-    st.add_argument("action", choices=["list", "show", "set"])
+    st.add_argument("action", choices=["list", "show", "set", "due"])
     st.add_argument("id", nargs="?")
     st.add_argument("patch", nargs="?", help='for set: JSON object of fields to change, e.g. \'{"enabled": true}\'')
     j = sub.add_parser("journal", help="read the research journal")
     j.add_argument("view", choices=["runs", "ratings", "proposals", "orders", "positions"])
     j.add_argument("--strategy")
     j.add_argument("--isin")
+    a = sub.add_parser("run", help="one headless agent run of a strategy (Claude Code CLI), or the log of a run")
+    a.add_argument("action", choices=["start", "log"])
+    a.add_argument("id", help="start: strategy id; log: run id")
+    sub.add_parser("paths", help="where journal, strategies, charts and prices live")
     p = sub.add_parser("prices", help="real daily closes for the paper-trading mock (--prices-file)")
     p.add_argument("action", choices=["sync"])
     p.add_argument("--universe", action="append", choices=[*universe.DYNAMIC, *universe.SOURCES], help="repeatable; default: all")
@@ -90,6 +95,10 @@ def main(argv: list[str] | None = None) -> int:
             result = _strategy(args)
         elif args.cmd == "journal":
             result = _journal(args)
+        elif args.cmd == "run":
+            result = agent.run(args.id) if args.action == "start" else agent.read_log(int(args.id))
+        elif args.cmd == "paths":
+            result = {"data_dir": str(data_dir()), "prices_file": str(prices.default_path())}
         elif args.cmd == "prices":
             result = prices.sync(r.universes(args.universe or [*universe.SOURCES, *universe.DYNAMIC]), args.out)
         else:
@@ -105,6 +114,10 @@ def main(argv: list[str] | None = None) -> int:
 def _strategy(args: argparse.Namespace) -> Any:
     if args.action == "list":
         return strategies.load_all()
+    if args.action == "due":
+        journal = Journal()
+        last = {s["id"]: journal.runs(s["id"], limit=1) for s in strategies.load_all()}
+        return strategies.due(dt.datetime.now().astimezone(), {k: dt.datetime.fromisoformat(v[0]["started_at"]) for k, v in last.items() if v})
     if not args.id:
         raise ValueError("strategy id required")
     current = strategies.load(args.id)
