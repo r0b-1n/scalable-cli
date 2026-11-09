@@ -1,0 +1,12 @@
+{
+  "id": "dividend",
+  "name": "Dividende",
+  "enabled": false,
+  "approval_mode": "manual",
+  "live_enabled": false,
+  "budget_eur": 2000,
+  "universe": ["sp500", "dax40", "eurostoxx50", "holdings", "watchlist"],
+  "schedule": {"days": ["wed"], "times": ["10:00"]},
+  "criteria": {"max_volatility_pct": 35, "max_drawdown_1y_pct": 30},
+  "playbook": "Goal: reliable, growing income from dividends that the business can afford. Horizon: 3+ years.\nWhere SEC fundamentals are available, require dividends covered by free cash flow (dividends paid well below FCF), a sustainable dividend yield (very high yields usually signal a cut), stable or growing revenue and moderate debt. Where they are missing, say so and rate with lower confidence from price behaviour and news only.\nRate 4-5 only when the dividend is covered and the business is stable.\nKill criteria to record: a dividend cut or suspension, free cash flow falling below dividends paid, or rising debt funding the payout.\nPropose at most one new buy per run. Propose a sell only when a recorded kill criterion has occurred."
+}

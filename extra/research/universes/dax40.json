@@ -1,0 +1,208 @@
+{
+ "name": "dax40",
+ "source": "https://etf.dws.com/etfdata/export/DEU/DEU/excel/product/constituent/LU0274211480/",
+ "built_at": "2026-11-09T21:46:12+00:00",
+ "count": 40,
+ "items": [
+  {
+   "isin": "DE0007164600",
+   "name": "SAP",
+   "weight_pct": 11.9701
+  },
+  {
+   "isin": "DE0007236101",
+   "name": "SIEMENS N AG",
+   "weight_pct": 10.9347
+  },
+  {
+   "isin": "DE0008404005",
+   "name": "ALLIANZ",
+   "weight_pct": 9.6968
+  },
+  {
+   "isin": "NL0000235190",
+   "name": "AIRBUS",
+   "weight_pct": 6.5289
+  },
+  {
+   "isin": "DE000ENER6Y0",
+   "name": "SIEMENS ENERGY N AG",
+   "weight_pct": 5.7464
+  },
+  {
+   "isin": "DE0005557508",
+   "name": "DEUTSCHE TELEKOM N AG",
+   "weight_pct": 5.0701
+  },
+  {
+   "isin": "DE0008430026",
+   "name": "MUENCHENER RUECKVERSICHERUNGS-GESE",
+   "weight_pct": 4.083
+  },
+  {
+   "isin": "DE0005140008",
+   "name": "DEUTSCHE BANK AG",
+   "weight_pct": 3.4064
+  },
+  {
+   "isin": "DE0006231004",
+   "name": "INFINEON TECHNOLOGIES AG",
+   "weight_pct": 3.3758
+  },
+  {
+   "isin": "DE0005810055",
+   "name": "DEUTSCHE BOERSE AG",
+   "weight_pct": 3.3695
+  },
+  {
+   "isin": "DE0005552004",
+   "name": "DHL N AG",
+   "weight_pct": 3.1008
+  },
+  {
+   "isin": "DE000BAY0017",
+   "name": "BAYER AG",
+   "weight_pct": 3.0842
+  },
+  {
+   "isin": "DE000BASF111",
+   "name": "BASF N",
+   "weight_pct": 2.7364
+  },
+  {
+   "isin": "DE000ENAG999",
+   "name": "E.ON N",
+   "weight_pct": 2.4218
+  },
+  {
+   "isin": "DE0007037129",
+   "name": "RWE AG",
+   "weight_pct": 2.2902
+  },
+  {
+   "isin": "DE0007030009",
+   "name": "RHEINMETALL AG",
+   "weight_pct": 2.1492
+  },
+  {
+   "isin": "DE000A1EWWW0",
+   "name": "ADIDAS N AG",
+   "weight_pct": 1.7758
+  },
+  {
+   "isin": "DE0007100000",
+   "name": "MERCEDES-BENZ GROUP N AG",
+   "weight_pct": 1.6907
+  },
+  {
+   "isin": "DE0006047004",
+   "name": "HEIDELBERG MATERIALS AG",
+   "weight_pct": 1.2346
+  },
+  {
+   "isin": "DE000FRE5EN2",
+   "name": "FRESENIUS N",
+   "weight_pct": 1.2202
+  },
+  {
+   "isin": "DE000DTR0CK8",
+   "name": "DAIMLER TRUCK HOLDING E AG",
+   "weight_pct": 1.187
+  },
+  {
+   "isin": "DE0005190003",
+   "name": "BMW",
+   "weight_pct": 1.1215
+  },
+  {
+   "isin": "DE0006599905",
+   "name": "MERCK",
+   "weight_pct": 1.0866
+  },
+  {
+   "isin": "DE000A0D9PT0",
+   "name": "MTU AERO ENGINES HOLDING AG",
+   "weight_pct": 1.0563
+  },
+  {
+   "isin": "DE0008402215",
+   "name": "HANNOVER RUECK",
+   "weight_pct": 0.9942
+  },
+  {
+   "isin": "DE000SHL1006",
+   "name": "SIEMENS HEALTHINEERS AG",
+   "weight_pct": 0.939
+  },
+  {
+   "isin": "DE000CBK1001",
+   "name": "COMMERZBANK AG",
+   "weight_pct": 0.8655
+  },
+  {
+   "isin": "DE0007664039",
+   "name": "VOLKSWAGEN NON-VOTING PREF AG",
+   "weight_pct": 0.814
+  },
+  {
+   "isin": "DE000SYM9999",
+   "name": "SYMRISE AG",
+   "weight_pct": 0.7229
+  },
+  {
+   "isin": "DE0006048432",
+   "name": "HENKEL & KGAA PREF AG",
+   "weight_pct": 0.7123
+  },
+  {
+   "isin": "DE000A1ML7J1",
+   "name": "VONOVIA",
+   "weight_pct": 0.697
+  },
+  {
+   "isin": "DE0006602006",
+   "name": "GEA GROUP AG",
+   "weight_pct": 0.5935
+  },
+  {
+   "isin": "NL0015002SN0",
+   "name": "QIAGEN",
+   "weight_pct": 0.5284
+  },
+  {
+   "isin": "DE0005785802",
+   "name": "FRESENIUS MEDICAL CARE AG",
+   "weight_pct": 0.4808
+  },
+  {
+   "isin": "DE0005439004",
+   "name": "CONTINENTAL AG",
+   "weight_pct": 0.4294
+  },
+  {
+   "isin": "DE0005200000",
+   "name": "BEIERSDORF AG",
+   "weight_pct": 0.4244
+  },
+  {
+   "isin": "DE000A1DAHH0",
+   "name": "BRENNTAG",
+   "weight_pct": 0.4036
+  },
+  {
+   "isin": "DE0006070006",
+   "name": "HOCHTIEF AG",
+   "weight_pct": 0.3606
+  },
+  {
+   "isin": "DE000ZAL1111",
+   "name": "ZALANDO",
+   "weight_pct": 0.3496
+  },
+  {
+   "isin": "DE000A12DM80",
+   "name": "SCOUT24 N",
+   "weight_pct": 0.3444
+  }
+ ]
+}

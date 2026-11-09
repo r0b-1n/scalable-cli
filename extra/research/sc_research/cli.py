@@ -7,7 +7,10 @@ import json
 import sys
 from typing import Any
 
+from . import strategies, universe
 from .cache import NullCache
+from .http import HttpError
+from .journal import Journal
 from .research import ALL_SECTIONS, Research
 from .sc import ScError
 
@@ -24,13 +27,24 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--news-locale", default="en_DE", choices=["en_DE", "de_DE"])
     d.add_argument("--news-days", type=int, default=7)
     s = sub.add_parser("scan", help="triage many securities")
-    s.add_argument("--universe", choices=["holdings", "watchlist"], default="holdings")
+    s.add_argument("--universe", choices=[*universe.DYNAMIC, *universe.SOURCES], default="holdings")
     s.add_argument("--isin", action="append", dest="isins", help="custom ISINs (repeatable); overrides --universe")
     sub.add_parser("market", help="ECB FX and key rates")
     n = sub.add_parser("news", help="worldwide news via GDELT")
     n.add_argument("query")
     n.add_argument("--days", type=int, default=7)
     sub.add_parser("serve", help="run the MCP server on stdio (needs the `mcp` extra)")
+    u = sub.add_parser("universe", help="index universes (ISIN lists)")
+    u.add_argument("action", choices=["list", "show", "build"])
+    u.add_argument("names", nargs="*", help=f"{', '.join(universe.SOURCES)} (default: all)")
+    st = sub.add_parser("strategy", help="investment strategies")
+    st.add_argument("action", choices=["list", "show", "set"])
+    st.add_argument("id", nargs="?")
+    st.add_argument("patch", nargs="?", help='for set: JSON object of fields to change, e.g. \'{"enabled": true}\'')
+    j = sub.add_parser("journal", help="read the research journal")
+    j.add_argument("view", choices=["runs", "ratings", "proposals", "orders", "positions"])
+    j.add_argument("--strategy")
+    j.add_argument("--isin")
     args = parser.parse_args(argv)
 
     if args.cmd == "serve":
@@ -50,14 +64,51 @@ def main(argv: list[str] | None = None) -> int:
             result = r.scan(args.isins or r.universe(args.universe))
         elif args.cmd == "market":
             result = r.market_context()
+        elif args.cmd == "universe":
+            names = args.names or list(universe.SOURCES)
+            if args.action == "build":
+                result = [{k: v for k, v in universe.build(n).items() if k != "items"} for n in names]
+            elif args.action == "show":
+                result = [universe.load(n) for n in names]
+            else:
+                result = [{k: v for k, v in universe.load(n).items() if k != "items"} for n in names]
+        elif args.cmd == "strategy":
+            result = _strategy(args)
+        elif args.cmd == "journal":
+            result = _journal(args)
         else:
             result = r.news_global(args.query, args.days)
-    except (ScError, ValueError) as exc:
+    except (ScError, HttpError, ValueError) as exc:
         print(json.dumps({"ok": False, "error": str(exc)}), file=sys.stderr)
         return 1
     json.dump(result, sys.stdout, indent=2, ensure_ascii=False)
     print()
     return 0
+
+
+def _strategy(args: argparse.Namespace) -> Any:
+    if args.action == "list":
+        return strategies.load_all()
+    if not args.id:
+        raise ValueError("strategy id required")
+    current = strategies.load(args.id)
+    if args.action == "show":
+        return current
+    patch = json.loads(args.patch or "null")
+    if not isinstance(patch, dict) or patch.get("id", args.id) != args.id:
+        raise ValueError("set needs a JSON object; the id cannot be changed")
+    return strategies.save({**current, **patch, "limits": {**current["limits"], **(patch.get("limits") or {})}})
+
+
+def _journal(args: argparse.Namespace) -> Any:
+    journal = Journal()
+    if args.view == "positions":
+        if not args.strategy:
+            raise ValueError("positions needs --strategy")
+        return journal.positions(args.strategy)
+    if args.view == "runs":
+        return journal.runs(args.strategy)
+    return getattr(journal, args.view)(strategy_id=args.strategy, isin=args.isin)
 
 
 if __name__ == "__main__":

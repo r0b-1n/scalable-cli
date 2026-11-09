@@ -1,0 +1,73 @@
+import contextlib
+import io
+import json
+import os
+import tempfile
+import unittest
+from unittest import mock
+
+from sc_research import cli, strategies
+
+
+class StrategiesTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        env = mock.patch.dict(os.environ, {"SC_RESEARCH_DATA_DIR": tmp.name})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_templates_are_seeded_valid_and_safe(self):
+        loaded = strategies.load_all()
+        self.assertEqual({s["id"] for s in loaded}, {"quality-value", "momentum-trend", "dividend", "news-event"})
+        for s in loaded:
+            self.assertEqual((s["enabled"], s["approval_mode"], s["live_enabled"]), (False, "manual", False), s["id"])
+            self.assertEqual(s["limits"], strategies.DEFAULT_LIMITS)
+            self.assertTrue(s["playbook"])
+
+    def test_validate_rejects_bad_input(self):
+        ok = {"id": "x", "name": "X"}
+        strategies.validate(ok)
+        for bad in (
+            {"id": "Bad Id"},
+            {"name": ""},
+            {"approval_mode": "yolo"},
+            {"enabled": "yes"},
+            {"budget_eur": -1},
+            {"limits": {"max_order_eur": True}},
+            {"limits": {"max_position_weight_pct": 101}},
+            {"limits": {"surprise": 1}},
+            {"universe": []},
+            {"schedule": {"days": ["someday"], "times": ["09:30"]}},
+            {"schedule": {"days": ["mon"], "times": ["25:00"]}},
+            {"typo": 1},
+        ):
+            with self.assertRaises(ValueError, msg=bad):
+                strategies.validate({**ok, **bad})
+
+    def test_save_and_load(self):
+        strategies.save({"id": "mine", "name": "Mine", "limits": {"max_order_eur": 100}})
+        s = strategies.load("mine")
+        self.assertEqual((s["limits"]["max_order_eur"], s["limits"]["max_day_eur"]), (100, 500.0))
+        for bad in ("nope", "../x"):
+            with self.assertRaises(ValueError):
+                strategies.load(bad)
+
+    def run_cli(self, *argv):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = cli.main(list(argv))
+        return code, out.getvalue()
+
+    def test_cli_set_merges_and_validates(self):
+        code, out = self.run_cli("strategy", "set", "dividend", '{"enabled": true, "limits": {"max_order_eur": 100}}')
+        self.assertEqual(code, 0)
+        s = json.loads(out)
+        self.assertEqual((s["enabled"], s["limits"]["max_order_eur"], s["limits"]["max_week_eur"]), (True, 100, 1500.0))
+        self.assertEqual(self.run_cli("strategy", "set", "dividend", '{"approval_mode": "yolo"}')[0], 1)
+        self.assertEqual(self.run_cli("strategy", "set", "dividend", '{"id": "other"}')[0], 1)
+        self.assertEqual(strategies.load("dividend")["approval_mode"], "manual")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,513 @@
+{
+ "name": "nasdaq100",
+ "source": "https://etf.dws.com/etfdata/export/DEU/DEU/excel/product/constituent/IE00BMFKG444/",
+ "built_at": "2026-11-09T21:46:12+00:00",
+ "count": 101,
+ "items": [
+  {
+   "isin": "US0378331005",
+   "name": "APPLE",
+   "weight_pct": 8.5434
+  },
+  {
+   "isin": "US67066G1040",
+   "name": "NVIDIA",
+   "weight_pct": 7.6907
+  },
+  {
+   "isin": "US5949181045",
+   "name": "MICROSOFT",
+   "weight_pct": 6.734
+  },
+  {
+   "isin": "US0231351067",
+   "name": "AMAZON COM INC",
+   "weight_pct": 4.7834
+  },
+  {
+   "isin": "US5951121038",
+   "name": "MICRON TECHNOLOGY",
+   "weight_pct": 3.6772
+  },
+  {
+   "isin": "US0079031078",
+   "name": "ADVANCED MICRO DEVICES",
+   "weight_pct": 3.4604
+  },
+  {
+   "isin": "US88160R1014",
+   "name": "TESLA INC",
+   "weight_pct": 3.2178
+  },
+  {
+   "isin": "US30303M1027",
+   "name": "META PLATFORMS CLASS A",
+   "weight_pct": 3.1008
+  },
+  {
+   "isin": "US9311421039",
+   "name": "WALMART",
+   "weight_pct": 2.8817
+  },
+  {
+   "isin": "US02079K3059",
+   "name": "ALPHABET CLASS A",
+   "weight_pct": 2.8585
+  },
+  {
+   "isin": "US84615Q1031",
+   "name": "SPACE EXPLORATION TECHNOLOGIES COR",
+   "weight_pct": 2.7176
+  },
+  {
+   "isin": "US02079K1079",
+   "name": "ALPHABET CLASS C",
+   "weight_pct": 2.683
+  },
+  {
+   "isin": "US11135F1012",
+   "name": "BROADCOM INC",
+   "weight_pct": 2.3903
+  },
+  {
+   "isin": "US22160K1051",
+   "name": "COSTCO WHOLESALE CORP",
+   "weight_pct": 2.205
+  },
+  {
+   "isin": "US17275R1023",
+   "name": "CISCO SYSTEMS INC",
+   "weight_pct": 1.7471
+  },
+  {
+   "isin": "US69608A1088",
+   "name": "PALANTIR TECHNOLOGIES CLASS A",
+   "weight_pct": 1.742
+  },
+  {
+   "isin": "US4581401001",
+   "name": "INTEL CORPORATION CORP",
+   "weight_pct": 1.3963
+  },
+  {
+   "isin": "US64110L1061",
+   "name": "NETFLIX",
+   "weight_pct": 1.2457
+  },
+  {
+   "isin": "US0382221051",
+   "name": "APPLIED MATERIAL INC",
+   "weight_pct": 1.2454
+  },
+  {
+   "isin": "US6974351057",
+   "name": "PALO ALTO NETWORKS",
+   "weight_pct": 1.2071
+  },
+  {
+   "isin": "US8825081040",
+   "name": "TEXAS INSTRUMENT",
+   "weight_pct": 1.1951
+  },
+  {
+   "isin": "US5128073062",
+   "name": "LAM RESEARCH",
+   "weight_pct": 1.1834
+  },
+  {
+   "isin": "US0311621009",
+   "name": "AMGEN INC",
+   "weight_pct": 1.1745
+  },
+  {
+   "isin": "IE000S9YS762",
+   "name": "LINDE PLC",
+   "weight_pct": 1.12
+  },
+  {
+   "isin": "US22788C1053",
+   "name": "CROWDSTRIKE HOLDINGS CLASS A",
+   "weight_pct": 1.0478
+  },
+  {
+   "isin": "US3755581036",
+   "name": "GILEAD SCIENCES",
+   "weight_pct": 0.9765
+  },
+  {
+   "isin": "US7134481081",
+   "name": "PEPSICO",
+   "weight_pct": 0.9113
+  },
+  {
+   "isin": "US4824801009",
+   "name": "KLA",
+   "weight_pct": 0.8535
+  },
+  {
+   "isin": "CA82509L1076",
+   "name": "SHOPIFY SUBORDINATE VOTING CLASS A",
+   "weight_pct": 0.849
+  },
+  {
+   "isin": "US0326541051",
+   "name": "ANALOG DEVICES",
+   "weight_pct": 0.8308
+  },
+  {
+   "isin": "US8725901040",
+   "name": "T MOBILE US INC",
+   "weight_pct": 0.8199
+  },
+  {
+   "isin": "US7475251036",
+   "name": "QUALCOMM",
+   "weight_pct": 0.8194
+  },
+  {
+   "isin": "US46120E6023",
+   "name": "INTUITIVE SURGICAL",
+   "weight_pct": 0.7546
+  },
+  {
+   "isin": "US92532F1003",
+   "name": "VERTEX PHARMACEUTICALS",
+   "weight_pct": 0.6533
+  },
+  {
+   "isin": "USN070592100",
+   "name": "ASML HOLDING ADR REPRESENTING",
+   "weight_pct": 0.6299
+  },
+  {
+   "isin": "US5738741041",
+   "name": "MARVELL TECHNOLOGY",
+   "weight_pct": 0.5839
+  },
+  {
+   "isin": "US80004C2008",
+   "name": "SANDISK",
+   "weight_pct": 0.576
+  },
+  {
+   "isin": "US09857L1089",
+   "name": "BOOKING HOLDINGS",
+   "weight_pct": 0.5706
+  },
+  {
+   "isin": "US0530151036",
+   "name": "AUTOMATIC DATA PROCESSING INC",
+   "weight_pct": 0.5683
+  },
+  {
+   "isin": "US8552441094",
+   "name": "STARBUCKS CORP",
+   "weight_pct": 0.567
+  },
+  {
+   "isin": "US03831W1080",
+   "name": "APPLOVIN CLASS A",
+   "weight_pct": 0.562
+  },
+  {
+   "isin": "US5719032022",
+   "name": "MARRIOTT INTERNATIONAL CLASS A",
+   "weight_pct": 0.5124
+  },
+  {
+   "isin": "IE00BKVD2N49",
+   "name": "SEAGATE TECHNOLOGY HOLDINGS PLC",
+   "weight_pct": 0.4931
+  },
+  {
+   "isin": "US60770K1079",
+   "name": "MODERNA",
+   "weight_pct": 0.479
+  },
+  {
+   "isin": "US00724F1012",
+   "name": "ADOBE INC",
+   "weight_pct": 0.4501
+  },
+  {
+   "isin": "US9581021055",
+   "name": "WESTERN DIGITAL CORP",
+   "weight_pct": 0.4491
+  },
+  {
+   "isin": "US4612021034",
+   "name": "INTUIT",
+   "weight_pct": 0.4412
+  },
+  {
+   "isin": "US75886F1075",
+   "name": "REGENERON PHARMACEUTICALS",
+   "weight_pct": 0.4318
+  },
+  {
+   "isin": "US1264081035",
+   "name": "CSX",
+   "weight_pct": 0.4292
+  },
+  {
+   "isin": "US61174X1090",
+   "name": "MONSTER BEVERAGE",
+   "weight_pct": 0.422
+  },
+  {
+   "isin": "US1729081059",
+   "name": "CINTAS",
+   "weight_pct": 0.42
+  },
+  {
+   "isin": "US21037T1097",
+   "name": "CONSTELLATION ENERGY CORP",
+   "weight_pct": 0.4176
+  },
+  {
+   "isin": "US1273871087",
+   "name": "CADENCE DESIGN SYSTEMS",
+   "weight_pct": 0.4157
+  },
+  {
+   "isin": "US34959E1091",
+   "name": "FORTINET",
+   "weight_pct": 0.4114
+  },
+  {
+   "isin": "US8716071076",
+   "name": "SYNOPSYS",
+   "weight_pct": 0.4078
+  },
+  {
+   "isin": "US20030N1019",
+   "name": "COMCAST CLASS A",
+   "weight_pct": 0.4073
+  },
+  {
+   "isin": "US6092071058",
+   "name": "MONDELEZ INTERNATIONAL CLASS A",
+   "weight_pct": 0.3975
+  },
+  {
+   "isin": "US0090661010",
+   "name": "AIRBNB CLASS A",
+   "weight_pct": 0.3765
+  },
+  {
+   "isin": "US58733R1023",
+   "name": "MERCADOLIBRE",
+   "weight_pct": 0.3601
+  },
+  {
+   "isin": "US0420682058",
+   "name": "ARM HOLDINGS AMERICAN DEPOSITARY S",
+   "weight_pct": 0.3591
+  },
+  {
+   "isin": "US7782961038",
+   "name": "ROSS STORES INC",
+   "weight_pct": 0.3494
+  },
+  {
+   "isin": "US25809K1051",
+   "name": "DOORDASH INC",
+   "weight_pct": 0.347
+  },
+  {
+   "isin": "US67103H1077",
+   "name": "O REILLY AUTOMOTIVE",
+   "weight_pct": 0.3429
+  },
+  {
+   "isin": "US4385162056",
+   "name": "HONEYWELL INTERNATIONAL INC WHEN I",
+   "weight_pct": 0.3315
+  },
+  {
+   "isin": "US0255371017",
+   "name": "AMERICAN ELECTRIC POWER INC",
+   "weight_pct": 0.3253
+  },
+  {
+   "isin": "NL0009538784",
+   "name": "NXP SEMICONDUCTORS NV",
+   "weight_pct": 0.2952
+  },
+  {
+   "isin": "US3119001044",
+   "name": "FASTENAL",
+   "weight_pct": 0.2868
+  },
+  {
+   "isin": "US23804L1035",
+   "name": "DATADOG INC CLASS A",
+   "weight_pct": 0.2827
+  },
+  {
+   "isin": "US6098391054",
+   "name": "MONOLITHIC POWER SYSTEMS INC",
+   "weight_pct": 0.2753
+  },
+  {
+   "isin": "US7223041028",
+   "name": "PDD HOLDINGS ADS",
+   "weight_pct": 0.2616
+  },
+  {
+   "isin": "US0527691069",
+   "name": "AUTODESK",
+   "weight_pct": 0.2579
+  },
+  {
+   "isin": "US6937181088",
+   "name": "PACCAR INC",
+   "weight_pct": 0.2533
+  },
+  {
+   "isin": "US45168D1046",
+   "name": "IDEXX LABORATORIES",
+   "weight_pct": 0.2506
+  },
+  {
+   "isin": "US70450Y1038",
+   "name": "PAYPAL HOLDINGS",
+   "weight_pct": 0.2391
+  },
+  {
+   "isin": "GB00BDCPN049",
+   "name": "COCA COLA EUROPACIFIC PARTNERS PLC",
+   "weight_pct": 0.2383
+  },
+  {
+   "isin": "US25278X1090",
+   "name": "DIAMONDBACK ENERGY",
+   "weight_pct": 0.2365
+  },
+  {
+   "isin": "US49271V1008",
+   "name": "KEURIG DR PEPPER INC",
+   "weight_pct": 0.2352
+  },
+  {
+   "isin": "US98389B1008",
+   "name": "XCEL ENERGY INC",
+   "weight_pct": 0.2347
+  },
+  {
+   "isin": "US43849R1059",
+   "name": "HONEYWELL AEROSPACE INC",
+   "weight_pct": 0.2288
+  },
+  {
+   "isin": "US55024U1097",
+   "name": "LUMENTUM HOLDINGS",
+   "weight_pct": 0.2288
+  },
+  {
+   "isin": "US05722G1004",
+   "name": "BAKER HUGHES CLASS A",
+   "weight_pct": 0.2242
+  },
+  {
+   "isin": "US30161N1019",
+   "name": "EXELON CORP",
+   "weight_pct": 0.2222
+  },
+  {
+   "isin": "US7766961061",
+   "name": "ROPER TECHNOLOGIES",
+   "weight_pct": 0.2216
+  },
+  {
+   "isin": "US5949724083",
+   "name": "STRATEGY INC CLASS A",
+   "weight_pct": 0.2216
+  },
+  {
+   "isin": "NL0015001FS8",
+   "name": "FERROVIAL NV",
+   "weight_pct": 0.2023
+  },
+  {
+   "isin": "CA8849038812",
+   "name": "THOMSON REUTERS CORP",
+   "weight_pct": 0.2001
+  },
+  {
+   "isin": "US7043261079",
+   "name": "PAYCHEX",
+   "weight_pct": 0.1966
+  },
+  {
+   "isin": "US8740541094",
+   "name": "TAKE TWO INTERACTIVE SOFTWARE",
+   "weight_pct": 0.1898
+  },
+  {
+   "isin": "US98138H1014",
+   "name": "WORKDAY CLASS A",
+   "weight_pct": 0.1787
+  },
+  {
+   "isin": "US36266G1076",
+   "name": "GE HEALTHCARE TECHNOLOGIES",
+   "weight_pct": 0.1754
+  },
+  {
+   "isin": "US6795801009",
+   "name": "OLD DOMINION FREIGHT LINE",
+   "weight_pct": 0.1614
+  },
+  {
+   "isin": "US8807701029",
+   "name": "TERADYNE",
+   "weight_pct": 0.1607
+  },
+  {
+   "isin": "US04626A1034",
+   "name": "ASTERA LABS",
+   "weight_pct": 0.1566
+  },
+  {
+   "isin": "US7731211089",
+   "name": "ROCKET LAB CORP",
+   "weight_pct": 0.1499
+  },
+  {
+   "isin": "US5950171042",
+   "name": "MICROCHIP TECHNOLOGY INC",
+   "weight_pct": 0.1494
+  },
+  {
+   "isin": "NL0009805522",
+   "name": "NEBIUS NV CLASS A",
+   "weight_pct": 0.1455
+  },
+  {
+   "isin": "US2521311074",
+   "name": "DEXCOM INC",
+   "weight_pct": 0.1414
+  },
+  {
+   "isin": "US2172041061",
+   "name": "COPART INC",
+   "weight_pct": 0.1396
+  },
+  {
+   "isin": "US05464C1018",
+   "name": "AXON ENTERPRISE",
+   "weight_pct": 0.1202
+  },
+  {
+   "isin": "US21873S1087",
+   "name": "COREWEAVE CLASS A",
+   "weight_pct": 0.1005
+  },
+  {
+   "isin": "US02043Q1076",
+   "name": "ALNYLAM PHARMACEUTICALS",
+   "weight_pct": 0.0987
+  }
+ ]
+}

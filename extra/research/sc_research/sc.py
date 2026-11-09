@@ -29,6 +29,17 @@ def _binary() -> str:
     return found
 
 
+def is_paper() -> bool:
+    """True only when `sc` is pinned to the local mock (same rule as src/channel.rs).
+
+    An explicit SC_GRAPHQL_URL wins over SC_MOCK in the CLI and can point anywhere,
+    so it never counts as paper.
+    """
+    if os.environ.get("SC_GRAPHQL_URL", "").strip():
+        return False
+    return os.environ.get("SC_MOCK", "").strip().lower() in ("1", "true", "yes", "on")
+
+
 def run(args: list[str], *, timeout: float = 120.0) -> Any:
     """Run `sc <args> --json` and return the envelope's `data`.
 

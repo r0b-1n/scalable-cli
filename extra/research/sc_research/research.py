@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from . import metrics, sc
+from . import universe as universe_lists
 from .cache import Cache
 from .provenance import Unavailable, now_iso, section
 from .providers import ecb, edgar, gdelt, openfigi
@@ -365,7 +366,7 @@ class Research:
         if name == "watchlist":
             data, _ = self._sc(["broker", "watchlist"], SC_TTL["account"])
             return [i["isin"] for i in data.get("result", data).get("items") or [] if i.get("isin")]
-        raise ValueError("universe must be 'holdings' or 'watchlist'")
+        return universe_lists.isins(name)
 
     def market_context(self) -> dict[str, Any]:
         return {
