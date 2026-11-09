@@ -5,9 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 from typing import Any
 
-from . import strategies, universe
+from . import prices, strategies, universe
 from .cache import NullCache
 from .http import HttpError
 from .journal import Journal
@@ -50,6 +51,10 @@ def main(argv: list[str] | None = None) -> int:
     j.add_argument("view", choices=["runs", "ratings", "proposals", "orders", "positions"])
     j.add_argument("--strategy")
     j.add_argument("--isin")
+    p = sub.add_parser("prices", help="real daily closes for the paper-trading mock (--prices-file)")
+    p.add_argument("action", choices=["sync"])
+    p.add_argument("--universe", action="append", choices=[*universe.DYNAMIC, *universe.SOURCES], help="repeatable; default: all")
+    p.add_argument("--out", type=Path, help=f"default: <data dir>/{prices.default_path().name}")
     args = parser.parse_args(argv)
 
     if args.cmd == "serve":
@@ -85,6 +90,8 @@ def main(argv: list[str] | None = None) -> int:
             result = _strategy(args)
         elif args.cmd == "journal":
             result = _journal(args)
+        elif args.cmd == "prices":
+            result = prices.sync(r.universes(args.universe or [*universe.SOURCES, *universe.DYNAMIC]), args.out)
         else:
             result = r.news_global(args.query, args.days)
     except (ScError, HttpError, ValueError) as exc:

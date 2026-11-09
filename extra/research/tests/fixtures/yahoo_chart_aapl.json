@@ -1,0 +1,38 @@
+{
+ "chart": {
+  "result": [
+   {
+    "meta": {
+     "currency": "USD",
+     "symbol": "AAPL",
+     "exchangeName": "NMS",
+     "gmtoffset": -18000,
+     "exchangeTimezoneName": "America/New_York"
+    },
+    "timestamp": [
+     1793629800,
+     1793716200,
+     1793802600,
+     1793889000,
+     1793975400,
+     1794234600
+    ],
+    "indicators": {
+     "quote": [
+      {
+       "close": [
+        338.32000732421875,
+        331.8999938964844,
+        349.510009765625,
+        344.1700134277344,
+        342.3699951171875,
+        350.69000244140625
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "error": null
+ }
+}

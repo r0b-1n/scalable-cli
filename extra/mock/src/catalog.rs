@@ -55,7 +55,47 @@ const CRYPTO_VENUE: &[&str] = &["CRYPTO"];
 /// The full, fixed instrument universe (built once, then reused for the process lifetime).
 pub fn catalog() -> &'static [Instrument] {
     static CATALOG: OnceLock<Vec<Instrument>> = OnceLock::new();
-    CATALOG.get_or_init(build_catalog).as_slice()
+    CATALOG
+        .get_or_init(|| {
+            let mut all = build_catalog();
+            let extra = from_prices_file(&all);
+            all.extend(extra);
+            all
+        })
+        .as_slice()
+}
+
+/// Securities of `--prices-file` that the fixed catalog lacks (index constituents: plain
+/// equities). Built once, so the file must be loaded before the catalog is first used.
+fn from_prices_file(known: &[Instrument]) -> Vec<Instrument> {
+    fn leak(s: String) -> &'static str {
+        Box::leak(s.into_boxed_str())
+    }
+    crate::prices::securities()
+        .into_iter()
+        .filter(|(isin, ..)| !known.iter().any(|i| i.isin == isin))
+        .map(|(isin, name, symbol, currency, last_close)| Instrument {
+            wkn: leak(isin[5..11].to_string()),
+            isin: leak(isin),
+            symbol: leak(symbol),
+            name: leak(name),
+            security_type: "EQ",
+            asset_class: "EQUITY",
+            sector: "DIVERSIFIED",
+            region: if currency == "USD" { "NORTH_AMERICA" } else { "EUROPE" },
+            currency: if currency == "USD" { "USD" } else { "EUR" },
+            base_price: last_close,
+            annual_vol: 0.28,
+            annual_drift: 0.05,
+            dividend_yield: 0.0,
+            distributing: false,
+            ter: 0.0,
+            venues: XETR_GETTEX,
+            savings_plan_eligible: true,
+            is_derivative: false,
+            underlying_isin: None,
+        })
+        .collect()
 }
 
 /// Look up a single instrument by ISIN (case-insensitive).

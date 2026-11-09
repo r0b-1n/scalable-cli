@@ -2,6 +2,7 @@ mod auth;
 mod catalog;
 mod fixtures;
 mod graphql;
+mod prices;
 mod pricing;
 mod rng;
 mod state;
@@ -19,6 +20,7 @@ use clap::Parser;
 use serde_json::json;
 use state::{MockState, SharedState};
 use std::net::SocketAddr;
+use std::path::PathBuf;
 use std::sync::Arc;
 use tokio::sync::RwLock;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
@@ -35,6 +37,14 @@ struct Args {
     /// reproducible without having to remember to pass `--seed`.
     #[arg(long, default_value_t = DEFAULT_SEED)]
     seed: u64,
+    /// Keep portfolios, cash, orders and idempotency keys in this file across restarts. Created
+    /// from the seeded fixtures when missing.
+    #[arg(long)]
+    state_file: Option<PathBuf>,
+    /// Real daily closes written by `sc-research prices sync`; re-read whenever the file changes.
+    /// Its securities join the catalog at startup. Without it prices are a seeded random walk.
+    #[arg(long)]
+    prices_file: Option<PathBuf>,
 }
 
 /// Fixed default so `scalable-mock` with no `--seed` flag is still fully reproducible.
@@ -64,7 +74,19 @@ async fn main() -> anyhow::Result<()> {
     let audience = "https://de.scalable.capital/api-gateway".to_string();
     let client_id = "yBM3BrpRgwSTJZRdJllvtD6jJEmyxWfE".to_string();
 
-    let mock_state: SharedState = Arc::new(RwLock::new(MockState::new(args.seed, Utc::now())));
+    // Prices first: the catalog is built on first use and takes its extra securities from them.
+    let have_prices = args.prices_file.as_deref().is_some_and(prices::refresh);
+    let mut initial = match &args.state_file {
+        Some(path) if path.exists() => MockState::load(path)?,
+        _ => MockState::new(args.seed, Utc::now()),
+    };
+    if have_prices {
+        initial.fill_pending(Utc::now());
+    }
+    if let Some(path) = &args.state_file {
+        initial.save(path)?;
+    }
+    let mock_state: SharedState = Arc::new(RwLock::new(initial));
     let auth_state: SharedAuth = Arc::new(RwLock::new(AuthState::new(
         issuer.clone(),
         audience.clone(),
@@ -89,6 +111,8 @@ async fn main() -> anyhow::Result<()> {
     let combined_state = AppState {
         mock: mock_state,
         auth: auth_state,
+        state_file: args.state_file,
+        prices_file: args.prices_file,
     };
 
     let app_with_combined = Router::new()
@@ -115,6 +139,8 @@ async fn main() -> anyhow::Result<()> {
 struct AppState {
     mock: SharedState,
     auth: SharedAuth,
+    state_file: Option<PathBuf>,
+    prices_file: Option<PathBuf>,
 }
 
 async fn handle_graphql_combined(
@@ -122,7 +148,19 @@ async fn handle_graphql_combined(
     headers: axum::http::HeaderMap,
     body: Json<serde_json::Value>,
 ) -> impl IntoResponse {
-    graphql::graphql_handler(axum::extract::State(state.mock), headers, body).await
+    let is_mutation = body.get("query").and_then(|q| q.as_str()).is_some_and(|q| q.trim_start().starts_with("mutation"));
+    // New closes are the only moment a real-price quote moves, so that is when pending orders fill.
+    let filled = match state.prices_file.as_deref() {
+        Some(path) if prices::refresh(path) => state.mock.write().await.fill_pending(Utc::now()),
+        _ => 0,
+    };
+    let response = graphql::graphql_handler(axum::extract::State(state.mock.clone()), headers, body).await;
+    if let Some(path) = state.state_file.as_deref().filter(|_| is_mutation || filled > 0) {
+        if let Err(err) = state.mock.read().await.save(path) {
+            eprintln!("[mock] could not write state file {}: {err}", path.display());
+        }
+    }
+    response
 }
 
 async fn handle_device_code_combined(

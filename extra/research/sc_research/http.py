@@ -35,6 +35,8 @@ MIN_INTERVAL: dict[str, float] = {
     "api.openfigi.com": 2.5,  # 25 requests / minute without an API key
     "data.sec.gov": 0.15,  # SEC fair access: max 10 requests / second
     "www.sec.gov": 0.15,
+    "query1.finance.yahoo.com": 0.4,  # unofficial, no published limit: stay slow
+    "query2.finance.yahoo.com": 0.4,
 }
 
 

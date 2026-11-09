@@ -1422,7 +1422,7 @@ async fn handle_place_order(state: &SharedState, variables: &Value, headers: &He
     let idem_key = headers.get("x-sc-idempotency-id").and_then(|v| v.to_str().ok()).map(str::to_string);
 
     let mut st = state.write().await;
-    let (order_id, is_marketable) = st.place_order(
+    let placed = st.place_order(
         portfolio_id.as_deref(),
         &OrderRequest {
             isin: &isin,
@@ -1434,6 +1434,10 @@ async fn handle_place_order(state: &SharedState, variables: &Value, headers: &He
         },
         now,
     );
+    let (order_id, is_marketable) = match placed {
+        Ok(order) => order,
+        Err(message) => return graphql_error(message, "ORDER_REJECTED"),
+    };
     json!({
         "placeOrder": {
             "brokerPortfolio": {"id": portfolio_id.unwrap_or_else(|| st.default_portfolio_id.clone())},

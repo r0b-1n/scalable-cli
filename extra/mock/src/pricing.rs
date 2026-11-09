@@ -260,6 +260,15 @@ pub fn series(seed: u64, isin: &str, tf: Timeframe, now: DateTime<Utc>) -> Vec<P
         raw.push((prev * log_return.exp()).max(0.01));
     }
 
+    // Real daily closes (`--prices-file`): same timestamps, each carrying its day's close.
+    if let Some(points) = timestamps
+        .iter()
+        .map(|t| crate::prices::at(isin, t.date_naive()).map(|mid| Point { timestamp: *t, mid }))
+        .collect::<Option<Vec<_>>>()
+    {
+        return points;
+    }
+
     let target_last = current_price(seed, isin, now);
     let raw_last = *raw.last().expect("non-empty by construction");
     let scale = if raw_last > 0.0 { target_last / raw_last } else { 1.0 };
@@ -278,6 +287,9 @@ pub fn series(seed: u64, isin: &str, tf: Timeframe, now: DateTime<Utc>) -> Vec<P
 /// within a run/day (it hashes the calendar date, not the exact time-of-day) but differs per
 /// instrument. Always equals `series(...).last().mid` for every timeframe.
 pub fn current_price(seed: u64, isin: &str, now: DateTime<Utc>) -> f64 {
+    if let Some(close) = crate::prices::at(isin, now.date_naive()) {
+        return close;
+    }
     let (base_price, vol, drift) = instrument_params(isin);
     let day_key = now.format("%Y-%m-%d").to_string();
     let mut rng = Rng::for_key(seed, &format!("{isin}|current|{day_key}"));

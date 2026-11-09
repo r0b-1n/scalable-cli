@@ -15,6 +15,7 @@
 use crate::catalog::{self, Instrument};
 use crate::pricing;
 use chrono::{DateTime, NaiveDate, Utc};
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::sync::Arc;
 use tokio::sync::RwLock;
@@ -66,7 +67,7 @@ pub fn round2(x: f64) -> f64 {
 // Fixture entity types
 // ---------------------------------------------------------------------------------------------
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Holding {
     pub isin: String,
     pub quantity: f64,
@@ -75,7 +76,7 @@ pub struct Holding {
     pub fifo_price: f64,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PriceAlert {
     pub id: String,
     pub isin: Option<String>,
@@ -85,7 +86,7 @@ pub struct PriceAlert {
     pub is_active: bool,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PortfolioGroup {
     pub id: String,
     pub name: String,
@@ -93,7 +94,7 @@ pub struct PortfolioGroup {
     pub items: Vec<String>, // ISINs
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct SavingsPlan {
     pub isin: String,
     pub amount: f64,
@@ -105,7 +106,7 @@ pub struct SavingsPlan {
 }
 
 /// Which typed GraphQL union member a transaction summary/detail projects as.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TxnShape {
     /// `BrokerSecurityTransactionSummary` / `BrokerSecurityTransaction` — BUY/SELL/SAVINGS_PLAN.
     Security,
@@ -117,7 +118,7 @@ pub enum TxnShape {
     NonTradeSecurity,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Transaction {
     pub id: String,
     pub currency: String,
@@ -125,17 +126,33 @@ pub struct Transaction {
     /// Top-level GraphQL `type` — one of the CLI's accepted `--type-filter` values (BUY, SELL,
     /// SAVINGS_PLAN, DISTRIBUTION, INTEREST, DEPOSIT, WITHDRAWAL, FEE, TAX, CASH_TRANSFER_IN,
     /// CASH_TRANSFER_OUT).
-    pub type_: &'static str,
-    pub status: &'static str,
+    #[serde(deserialize_with = "leak")]
+    pub type_: StaticStr,
+    #[serde(deserialize_with = "leak")]
+    pub status: StaticStr,
     pub is_cancellation: bool,
     pub last_event: DateTime<Utc>,
     pub description: String,
     pub isin: Option<String>,
     pub quantity: Option<f64>,
     pub amount: f64,
-    pub side: Option<&'static str>,
+    #[serde(deserialize_with = "leak_opt")]
+    pub side: Option<StaticStr>,
     pub limit_price: Option<f64>,
     pub stop_price: Option<f64>,
+}
+
+/// Behind an alias so serde's derive does not see a borrow and demand `'de: 'static`.
+type StaticStr = &'static str;
+
+/// `--state-file` reload: these fields are `&'static str` because the code assigns literals; a
+/// loaded value is leaked once per start instead (a few KB).
+fn leak<'de, D: serde::Deserializer<'de>>(d: D) -> Result<&'static str, D::Error> {
+    Ok(Box::leak(String::deserialize(d)?.into_boxed_str()))
+}
+
+fn leak_opt<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<&'static str>, D::Error> {
+    Ok(Option::<String>::deserialize(d)?.map(|s| &*Box::leak(s.into_boxed_str())))
 }
 
 impl Transaction {
@@ -170,7 +187,7 @@ impl Transaction {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Portfolio {
     pub id: String,
     pub holdings: Vec<Holding>,
@@ -230,7 +247,7 @@ impl Portfolio {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct OvernightAccount {
     pub id: String,
     pub interest_rate: f64,
@@ -244,7 +261,7 @@ impl OvernightAccount {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct MockState {
     pub seed: u64,
     /// The instant fixtures were generated relative to — used only to build the frozen historical
@@ -307,6 +324,19 @@ pub struct OrderRequest<'a> {
 impl MockState {
     pub fn new(seed: u64, now: DateTime<Utc>) -> Self {
         crate::fixtures::build(seed, now)
+    }
+
+    /// Read a `--state-file` written by [`MockState::save`].
+    pub fn load(path: &std::path::Path) -> anyhow::Result<Self> {
+        Ok(serde_json::from_str(&std::fs::read_to_string(path)?)?)
+    }
+
+    /// Write the whole state; rename-into-place so a crash never leaves half a file.
+    pub fn save(&self, path: &std::path::Path) -> anyhow::Result<()> {
+        let tmp = path.with_extension("tmp");
+        std::fs::write(&tmp, serde_json::to_vec(self)?)?;
+        std::fs::rename(&tmp, path)?;
+        Ok(())
     }
 
     pub fn portfolio_ids(&self) -> Vec<String> {
@@ -813,42 +843,56 @@ impl MockState {
     }
 
     /// Places an order. Market orders (no limit/stop price) fill immediately and update the
-    /// holding + cash balance; limit/stop orders stay PENDING. Honours idempotency: the same
-    /// `idem_key` always returns the same order id without minting a new transaction.
+    /// holding + cash balance; limit/stop orders stay PENDING (see [`MockState::fill_pending`]).
+    /// Honours idempotency: the same `idem_key` always returns the same order id without minting
+    /// a new transaction. `Err` when the cash or the position does not cover the order.
     pub fn place_order(
         &mut self,
         portfolio_id: Option<&str>,
         req: &OrderRequest<'_>,
         now: DateTime<Utc>,
-    ) -> (String, bool) {
+    ) -> Result<(String, bool), String> {
         let OrderRequest { isin, side, shares, limit_price, stop_price, idem_key } = *req;
+        let is_market = limit_price.is_none() && stop_price.is_none();
         if let Some(key) = idem_key {
             if let Some(existing) = self.idempotency.get(key) {
-                let is_market = limit_price.is_none() && stop_price.is_none();
-                return (existing.clone(), is_market);
+                return Ok((existing.clone(), is_market));
             }
         }
 
         let inst = catalog::find(isin).unwrap_or(FALLBACK_INSTRUMENT);
         let mid = pricing::current_price(self.seed, isin, now);
         let (bid, ask) = pricing::spread(isin, mid);
-        let is_market = limit_price.is_none() && stop_price.is_none();
-        let fill_price = if side == "BUY" { ask } else { bid };
-        let amount = round2(shares * fill_price);
+        let side_static: &'static str = if side == "SELL" { "SELL" } else { "BUY" };
+        let fill_price = if side_static == "BUY" { ask } else { bid };
+        // A pending order reserves what it would cost at its own limit/stop price.
+        let amount = round2(shares * limit_price.or(stop_price).unwrap_or(fill_price));
+
+        let p = self.portfolio(portfolio_id);
+        if side_static == "BUY" {
+            let available = p.cash_balance_eur() - p.pending_buy_orders_amount_eur();
+            let cost = to_eur(amount, inst.currency);
+            if cost > available {
+                return Err(format!(
+                    "INSUFFICIENT_BUYING_POWER: the order needs {cost:.2} EUR, available are {available:.2} EUR"
+                ));
+            }
+        } else {
+            let held = p.holding(isin).map_or(0.0, |h| h.quantity);
+            if shares > held + 1e-9 {
+                return Err(format!("INSUFFICIENT_HOLDINGS: cannot sell {shares} shares, the position holds {held}"));
+            }
+        }
 
         let order_id = format!("order-{}", self.next_order_id);
         self.next_order_id += 1;
-
-        let status: &'static str = if is_market { "FILLED" } else { "PENDING" };
-        let side_static: &'static str = if side == "SELL" { "SELL" } else { "BUY" };
-        let type_static: &'static str = side_static;
 
         let txn = Transaction {
             id: order_id.clone(),
             currency: inst.currency.to_string(),
             shape: TxnShape::Security,
-            type_: type_static,
-            status,
+            type_: side_static,
+            status: if is_market { "FILLED" } else { "PENDING" },
             is_cancellation: false,
             last_event: now,
             description: format!("{} {} {}", if side_static == "BUY" { "Buy" } else { "Sell" }, shares, inst.name),
@@ -862,26 +906,55 @@ impl MockState {
 
         let p = self.portfolio_mut(portfolio_id);
         p.transactions.insert(0, txn);
-
         if is_market {
-            if side_static == "BUY" {
-                if let Some(h) = p.holdings.iter_mut().find(|h| h.isin.eq_ignore_ascii_case(isin)) {
-                    let new_qty = h.quantity + shares;
-                    h.fifo_price = (h.quantity * h.fifo_price + shares * fill_price) / new_qty;
-                    h.quantity = new_qty;
-                } else {
-                    p.holdings.push(Holding { isin: isin.to_string(), quantity: shares, fifo_price: fill_price });
-                }
-            } else if let Some(h) = p.holdings.iter_mut().find(|h| h.isin.eq_ignore_ascii_case(isin)) {
-                h.quantity = (h.quantity - shares).max(0.0);
-            }
+            apply_fill(&mut p.holdings, isin, side_static == "BUY", shares, fill_price);
         }
 
         if let Some(key) = idem_key {
             self.idempotency.insert(key.to_string(), order_id.clone());
         }
 
-        (order_id, is_market)
+        Ok((order_id, is_market))
+    }
+
+    /// Fill pending limit/stop orders that the current price triggers; returns how many. Called
+    /// when `--prices-file` brings new closes, the only moment a real-price quote moves.
+    pub fn fill_pending(&mut self, now: DateTime<Utc>) -> usize {
+        let seed = self.seed;
+        self.fill_pending_at(now, |isin| pricing::current_price(seed, isin, now))
+    }
+
+    fn fill_pending_at(&mut self, now: DateTime<Utc>, price_of: impl Fn(&str) -> f64) -> usize {
+        let mut filled = 0;
+        for p in &mut self.portfolios {
+            for i in (0..p.transactions.len()).rev() {
+                let t = &p.transactions[i];
+                if t.status != "PENDING" || t.shape != TxnShape::Security || !matches!(t.type_, "BUY" | "SELL") {
+                    continue;
+                }
+                if t.limit_price.is_none() && t.stop_price.is_none() {
+                    continue;
+                }
+                let (Some(isin), Some(shares)) = (t.isin.clone(), t.quantity) else {
+                    continue;
+                };
+                let buy = t.type_ == "BUY";
+                let price = price_of(&isin);
+                // Stop: triggers once the price moves through it. Limit: never fill at a worse price.
+                let stop_hit = t.stop_price.map_or(true, |s| if buy { price >= s } else { price <= s });
+                let limit_ok = t.limit_price.map_or(true, |l| if buy { price <= l } else { price >= l });
+                if !(stop_hit && limit_ok) {
+                    continue;
+                }
+                let t = &mut p.transactions[i];
+                t.status = "FILLED";
+                t.amount = round2(shares * price);
+                t.last_event = now;
+                apply_fill(&mut p.holdings, &isin, buy, shares, price);
+                filled += 1;
+            }
+        }
+        filled
     }
 
     pub fn cancel_order(&mut self, portfolio_id: Option<&str>, order_id: &str) -> bool {
@@ -894,6 +967,21 @@ impl MockState {
             }
         }
         false
+    }
+}
+
+/// Book an executed order into the position table (cash follows from the FILLED transaction).
+fn apply_fill(holdings: &mut Vec<Holding>, isin: &str, buy: bool, shares: f64, price: f64) {
+    let held = holdings.iter_mut().find(|h| h.isin.eq_ignore_ascii_case(isin));
+    match (held, buy) {
+        (Some(h), true) => {
+            let new_qty = h.quantity + shares;
+            h.fifo_price = (h.quantity * h.fifo_price + shares * price) / new_qty;
+            h.quantity = new_qty;
+        }
+        (Some(h), false) => h.quantity = (h.quantity - shares).max(0.0),
+        (None, true) => holdings.push(Holding { isin: isin.to_string(), quantity: shares, fifo_price: price }),
+        (None, false) => {}
     }
 }
 
@@ -978,3 +1066,76 @@ static FALLBACK_INSTRUMENT: &Instrument = &Instrument {
 };
 
 pub type SharedState = Arc<RwLock<MockState>>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const AAPL: &str = "US0378331005";
+
+    fn order<'a>(side: &'a str, shares: f64, limit_price: Option<f64>, stop_price: Option<f64>) -> OrderRequest<'a> {
+        OrderRequest { isin: AAPL, side, shares, limit_price, stop_price, idem_key: None }
+    }
+
+    fn state() -> (MockState, DateTime<Utc>) {
+        let now = Utc::now();
+        (MockState::new(7, now), now)
+    }
+
+    #[test]
+    fn buy_beyond_cash_is_rejected() {
+        let (mut st, now) = state();
+        let before = st.portfolio(None).transactions.len();
+        let err = st.place_order(None, &order("BUY", 1e9, None, None), now).unwrap_err();
+        assert!(err.starts_with("INSUFFICIENT_BUYING_POWER"), "{err}");
+        assert_eq!(st.portfolio(None).transactions.len(), before);
+        assert!(st.place_order(None, &order("BUY", 0.01, None, None), now).is_ok());
+    }
+
+    #[test]
+    fn sell_beyond_position_is_rejected() {
+        let (mut st, now) = state();
+        let held = st.portfolio(None).holding(AAPL).map_or(0.0, |h| h.quantity);
+        let err = st.place_order(None, &order("SELL", held + 1.0, None, None), now).unwrap_err();
+        assert!(err.starts_with("INSUFFICIENT_HOLDINGS"), "{err}");
+    }
+
+    #[test]
+    fn pending_orders_fill_when_the_price_triggers_them() {
+        let (mut st, now) = state();
+        // Only the orders placed below count, not the fixtures' own pending ones.
+        st.portfolios.iter_mut().for_each(|p| p.transactions.retain(|t| t.status != "PENDING"));
+        let held = |st: &MockState| st.portfolio(None).holding(AAPL).map_or(0.0, |h| h.quantity);
+        let start = held(&st);
+        let (limit_buy, marketable) = st.place_order(None, &order("BUY", 1.0, Some(100.0), None), now).unwrap();
+        assert!(!marketable);
+        let (stop_buy, _) = st.place_order(None, &order("BUY", 2.0, None, Some(120.0)), now).unwrap();
+        let status = |st: &MockState, id: &str| st.portfolio(None).transactions.iter().find(|t| t.id == id).unwrap().status;
+
+        assert_eq!(st.fill_pending_at(now, |_| 110.0), 0); // above the limit, below the stop
+        assert_eq!(held(&st), start);
+        assert_eq!(st.fill_pending_at(now, |_| 99.0), 1);
+        assert_eq!((status(&st, &limit_buy), status(&st, &stop_buy)), ("FILLED", "PENDING"));
+        assert_eq!(held(&st), start + 1.0);
+        assert_eq!(st.fill_pending_at(now, |_| 125.0), 1);
+        assert_eq!(held(&st), start + 3.0);
+        assert_eq!(st.fill_pending_at(now, |_| 125.0), 0); // nothing fills twice
+    }
+
+    #[test]
+    fn state_survives_a_save_and_load() {
+        let (mut st, now) = state();
+        let req = OrderRequest { idem_key: Some("key-1"), ..order("BUY", 1.0, None, None) };
+        let (id, _) = st.place_order(None, &req, now).unwrap();
+        let path = std::env::temp_dir().join(format!("scalable-mock-state-{}.json", std::process::id()));
+        st.save(&path).unwrap();
+        let mut loaded = MockState::load(&path).unwrap();
+        std::fs::remove_file(&path).unwrap();
+
+        assert_eq!(loaded.portfolio(None).cash_balance_eur(), st.portfolio(None).cash_balance_eur());
+        assert_eq!(loaded.portfolio(None).transactions[0].status, "FILLED");
+        assert_eq!(loaded.next_order_id, st.next_order_id);
+        // The idempotency key still answers with the original order.
+        assert_eq!(loaded.place_order(None, &req, now).unwrap().0, id);
+    }
+}
