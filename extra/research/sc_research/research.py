@@ -478,6 +478,7 @@ SCREEN: dict[str, Callable[[dict[str, Any], Any], bool]] = {
     "max_rsi": lambda m, v: m["rsi_14_samples"] <= v,
     "above_sma_50d": lambda m, v: not v or m["vs_sma_50d_pct"] > 0,
     "above_sma_200d": lambda m, v: not v or m["vs_sma_200d_pct"] > 0,
+    "min_above_sma_200d_pct": lambda m, v: m["vs_sma_200d_pct"] >= v,
 }
 
 ORDER_TYPES = {"market", "limit", "stop", "stop-limit"}

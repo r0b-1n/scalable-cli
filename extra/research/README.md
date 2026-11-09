@@ -218,6 +218,12 @@ The Scalable CLI asks for an explicit human confirmation between trade phase 1 a
 (`forbid_automatic_phase_2_execution`). Step 2 does not do that. Whether unattended orders are
 allowed for your account is between you and Scalable Capital; clarify it before you turn it on.
 
+## Strategy lab
+
+`sc-lab` replays the strategies' rules over synthetic and real market phases (crash, bear, bull,
+sideways, rate shock, ...) against an index, with the executor's limits and fees. No broker is
+involved. Results, what they changed in the playbooks and what they cannot show: [LAB.md](LAB.md).
+
 ## Caching
 
 Responses are cached in SQLite with source-specific lifetimes: quotes 60 s, account data 60 s,

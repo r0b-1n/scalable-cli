@@ -1,0 +1,251 @@
+"""Rule-based stand-ins for the four strategy playbooks.
+
+The real agent is a language model reading a playbook. It cannot be replayed over thousands
+of days, and on real history it would know how things turned out. These policies apply each
+playbook's screen and kill criteria mechanically, so they test the rules, not the model's
+judgement. Screening uses the same criteria and metrics as `screen_universe`.
+
+A policy is a strategy id plus parameters; variants differ only in parameters.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from statistics import median
+from typing import Any
+
+from sc_research.research import SCREEN
+
+from .backtest import View
+
+TEMPLATES = Path(__file__).resolve().parent.parent / "strategies"
+BAD_NEWS = ("warning", "dividend_cut")
+
+# Parameters that mirror the shipped playbooks. `every` is the schedule in trading days.
+BASELINE: dict[str, dict[str, Any]] = {
+    "momentum-trend": {"every": 5, "max_buys": 1, "rank": "return_pct", "stop_pct": 15, "exit_below_200d_pct": 3, "regime": "trend", "cooldown_days": 20},
+    "quality-value": {"every": 5, "max_buys": 1, "max_debt_years": 4, "pe_base": 12, "pe_per_growth_pct": 1.5},
+    "dividend": {"every": 5, "max_buys": 1, "min_yield_pct": 2.5, "max_yield_pct": 7.0, "max_payout_of_fcf": 0.7},
+    "news-event": {"every": 1, "max_buys": 1, "stop_pct": 8, "max_hold_days": 20, "min_sentiment": 0.5, "kinds": ("earnings",), "confirmed_only": True, "gap_pct": 5, "regime": "calm"},
+}
+# Shared optional parameters and their neutral values.
+NEUTRAL = {
+    "cooldown_days": 0,  # no rebuy this long after a sale
+    "regime": None,  # "trend": buy only while the index is above its 200-day average; "calm": also not in a sell-off
+    "trail_pct": None,  # sell this far below the highest close since the purchase
+    "max_volatility_pct": None,
+    "min_return_1m_pct": None,
+    "max_move_pct": None,  # news-event: skip if the price already moved this much on the news
+    "min_vs_sma_200d_pct": None,  # buy only this far above the 200-day average
+}
+
+
+class Policy:
+    def __init__(self, strategy: str, **params: Any) -> None:
+        template = json.loads((TEMPLATES / f"{strategy}.json").read_text(encoding="utf-8"))
+        self.strategy = strategy
+        self.budget: float = template["budget_eur"]
+        self.p = {**NEUTRAL, "criteria": template["criteria"], **BASELINE[strategy], **params}
+        self.every: int = self.p["every"]
+        self.max_buys: int = self.p["max_buys"]
+        self._entries, self._exit = RULES[strategy]
+
+    def entries(self, v: View) -> list[str]:
+        """Securities to buy, best first."""
+        p = self.p
+        if p["regime"] and not _market_ok(v, p["regime"]):
+            return []
+        scored = []
+        for isin in v.world.securities:
+            if isin in v.positions or v.day - v.closed.get(isin, -(10**9)) < p["cooldown_days"]:
+                continue
+            m = v.m(isin)
+            if not m or not all(SCREEN[key](m, value) for key, value in p["criteria"].items()):
+                continue
+            if p["max_volatility_pct"] is not None and m["volatility_annualized_pct"] > p["max_volatility_pct"]:
+                continue
+            if p["min_return_1m_pct"] is not None and m["return_1m_pct"] < p["min_return_1m_pct"]:
+                continue
+            if p["min_vs_sma_200d_pct"] is not None and m["vs_sma_200d_pct"] < p["min_vs_sma_200d_pct"]:
+                continue
+            score = self._entries(v, p, isin, m)
+            if score is not None:
+                scored.append((score, isin))
+        return [isin for _, isin in sorted(scored, reverse=True)]
+
+    def exits(self, v: View) -> list[tuple[str, str]]:
+        """(isin, reason) for every position with a kill criterion."""
+        out = []
+        for isin, pos in v.positions.items():
+            m = v.m(isin)
+            price = v.world.securities[isin].closes[v.day]
+            reason = self._exit(v, self.p, pos, m, price)
+            if not reason and self.p["trail_pct"] is not None and price <= pos.peak * (1 - self.p["trail_pct"] / 100):
+                reason = "trailing stop"
+            if reason:
+                out.append((isin, reason))
+        return out
+
+
+def _market_ok(v: View, mode: str) -> bool:
+    r = v.lens.regime(v.day)
+    if r["vs_sma_200d_pct"] <= 0:
+        return False
+    return mode != "calm" or (r["return_1m_pct"] > -6 and r["volatility_1m_pct"] < 30)
+
+
+def _bad_news(v: View, isin: str, since: int) -> bool:
+    """A confirmed profit warning, dividend cut or clear earnings miss after `since`."""
+    return any(e.confirmed and (e.kind in BAD_NEWS or (e.kind == "earnings" and e.sentiment <= -0.5)) for e in v.lens.events(isin, since, v.day))
+
+
+def _fundamentals(v: View, isin: str, price: float) -> dict[str, float] | None:
+    f = v.world.facts_at(isin, v.day)
+    if not f:
+        return None
+    shares, fcf = f["shares_outstanding_m"], f["free_cash_flow_ttm"]
+    return {
+        **f,
+        "pe": price / f["eps_ttm"] if f["eps_ttm"] > 0 else float("inf"),
+        "fcf_yield_pct": fcf / (price * shares) * 100,
+        "debt_years": f["net_debt"] / fcf if fcf > 0 else float("inf"),
+        "fcf_per_share": fcf / shares,
+        "dividend_yield_pct": f["dividend_per_share"] / price * 100,
+    }
+
+
+# ---------------------------------------------------------- momentum-trend
+
+
+def _momentum_entry(v: View, p: dict[str, Any], isin: str, m: dict[str, float]) -> float | None:
+    # "Prefer trends backed by news or results over unexplained spikes."
+    recent = v.lens.events(isin, v.day - 63, v.day)
+    if any(not e.confirmed for e in recent if e.day > v.day - 15):
+        return None
+    backed = any(e.confirmed and e.sentiment >= 0.3 for e in recent)
+    return m[p["rank"]] + (10 if backed else 0)
+
+
+def _momentum_exit(v: View, p: dict[str, Any], pos: Any, m: dict[str, float] | None, price: float) -> str | None:
+    if price <= pos.price * (1 - p["stop_pct"] / 100):
+        return f"{p['stop_pct']}% below purchase"
+    if m and m["vs_sma_200d_pct"] < -p["exit_below_200d_pct"]:
+        return "below 200-day average"
+    if _bad_news(v, pos.isin, pos.day - 1):
+        return "driver reversed"
+    return None
+
+
+# ----------------------------------------------------------- quality-value
+
+
+def _sector_margin(v: View, sector: str) -> float:
+    margins = [f["operating_margin_pct"] for s in v.world.securities.values() if s.sector == sector and (f := v.world.facts_at(s.isin, v.day))]
+    return median(margins)
+
+
+def _quality_entry(v: View, p: dict[str, Any], isin: str, m: dict[str, float]) -> float | None:
+    f = _fundamentals(v, isin, m["last"])
+    if not f:  # the playbook skips securities without fundamentals
+        return None
+    edge = f["operating_margin_pct"] - _sector_margin(v, v.world.securities[isin].sector)
+    solid = f["revenue_growth_yoy_pct"] > 0 and edge > 0 and f["free_cash_flow_ttm"] > 0 and f["debt_years"] < p["max_debt_years"]
+    fair = f["pe"] <= p["pe_base"] + p["pe_per_growth_pct"] * f["revenue_growth_yoy_pct"]
+    return f["fcf_yield_pct"] + 0.3 * edge if solid and fair else None
+
+
+def _quality_exit(v: View, p: dict[str, Any], pos: Any, m: dict[str, float] | None, price: float) -> str | None:
+    f = _fundamentals(v, pos.isin, price)
+    if f and (f["free_cash_flow_ttm"] <= 0 or f["debt_years"] > 2 * p["max_debt_years"]):
+        return "broken balance sheet"
+    if f and f["quarters_of_shrinking_revenue"] >= 2:
+        return "two quarters of shrinking revenue"
+    if any(e.kind == "warning" for e in v.lens.events(pos.isin, pos.day - 1, v.day)):
+        return "profit warning"
+    return None
+
+
+# ---------------------------------------------------------------- dividend
+
+
+def _paid(v: View, isin: str, day: int) -> tuple[float, float]:
+    """Dividends per share over the last year and the year before, from payments (real histories).
+
+    The recent window is 45 days longer than a year, so a payment that comes a few weeks
+    later than last year's does not look like a cut.
+    """
+    return v.lens.dividends(isin, day - 285, day), v.lens.dividends(isin, day - 545, day - 285)  # trading days
+
+
+def _dividend_entry(v: View, p: dict[str, Any], isin: str, m: dict[str, float]) -> float | None:
+    f = _fundamentals(v, isin, m["last"])
+    if f:
+        covered = 0 < f["dividend_per_share"] <= p["max_payout_of_fcf"] * f["fcf_per_share"]
+        stable = f["revenue_growth_yoy_pct"] >= 0 and f["debt_years"] < 5
+        y = f["dividend_yield_pct"]
+    else:  # price behaviour and payment history only: the playbook's low-confidence case
+        recent, before = _paid(v, isin, v.day)
+        covered, stable = True, before > 0 and recent >= 0.95 * before
+        y = v.lens.dividends(isin, v.day - 252, v.day) / m["last"] * 100
+    return y if covered and stable and p["min_yield_pct"] <= y <= p["max_yield_pct"] else None
+
+
+def _dividend_exit(v: View, p: dict[str, Any], pos: Any, m: dict[str, float] | None, price: float) -> str | None:
+    if any(e.kind == "dividend_cut" for e in v.lens.events(pos.isin, pos.day - 1, v.day)):
+        return "dividend cut"
+    f = _fundamentals(v, pos.isin, price)
+    if f:
+        return "free cash flow below dividends" if f["dividend_per_share"] > f["fcf_per_share"] else None
+    recent, before = _paid(v, pos.isin, v.day)
+    return "dividend cut" if recent < 0.7 * before else None
+
+
+# -------------------------------------------------------------- news-event
+
+
+def _news_entry(v: View, p: dict[str, Any], isin: str, m: dict[str, float]) -> float | None:
+    closes = v.world.securities[isin].closes
+    move = (closes[v.day] / closes[v.day - 1] - 1) * 100
+    if p["max_move_pct"] is not None and move > p["max_move_pct"]:
+        return None
+    if v.world.real:  # no news archive: a jump against the market stands in for "material news"
+        market = (v.lens.index[v.day] / v.lens.index[v.day - 1] - 1) * 100
+        return move - market if p["gap_pct"] <= move - market < 20 else None
+    news = [e for e in v.lens.events(isin, v.day - 1, v.day) if e.kind in p["kinds"] and e.sentiment >= p["min_sentiment"] and (e.confirmed or not p["confirmed_only"])]
+    return max(e.sentiment for e in news) if news else None
+
+
+def _news_exit(v: View, p: dict[str, Any], pos: Any, m: dict[str, float] | None, price: float) -> str | None:
+    if price <= pos.price * (1 - p["stop_pct"] / 100):
+        return f"{p['stop_pct']}% below purchase"
+    if _bad_news(v, pos.isin, pos.day - 1):
+        return "event reversed"
+    if v.day - pos.day >= p["max_hold_days"]:
+        return f"{p['max_hold_days']} days passed"
+    return None
+
+
+RULES = {
+    "momentum-trend": (_momentum_entry, _momentum_exit),
+    "quality-value": (_quality_entry, _quality_exit),
+    "dividend": (_dividend_entry, _dividend_exit),
+    "news-event": (_news_entry, _news_exit),
+}
+
+# Named parameter sets per strategy. "v2" is the shipped playbooks. "v1" is the first version
+# of them, kept so the comparison in LAB.md can be repeated.
+VARIANTS: dict[str, dict[str, dict[str, Any]]] = {
+    "v1": {
+        "momentum-trend": {
+            "every": 1,
+            "max_buys": 2,
+            "regime": None,
+            "cooldown_days": 0,
+            "exit_below_200d_pct": 0,
+            "criteria": {"min_return_1y_pct": 15, "above_sma_50d": True, "above_sma_200d": True, "max_rsi": 75, "max_below_high_pct": 12},
+        },
+        "news-event": {"regime": None},
+    },
+    "v2": {},
+}
