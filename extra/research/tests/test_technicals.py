@@ -132,6 +132,7 @@ class ResearchTechnicals(unittest.TestCase):
         r = research()
         isins = ["US0378331005", "DE0007164600"]
         self.assertEqual(len(r.screen(isins, {})["passed"]), 2)
+        self.assertEqual(set(r.screen(isins, {"min_return_1y_pct": 10_000})["return_1y_pct_of_scanned"]), set(isins))
         self.assertIn(r.screen(isins, {"min_return_1y_pct": 10_000})["above_sma_200d_pct_of_scanned"], (0, 50, 100))
         self.assertEqual(r.screen(isins, {"min_return_1y_pct": 10_000})["passed"], [])
         self.assertEqual(r.screen(["NOT-AN-ISIN"], {"max_rsi": 100})["no_data"], 1)

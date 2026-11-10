@@ -24,6 +24,66 @@ def default_path() -> Path:
     return data_dir() / "lab" / "real.json"
 
 
+def benchmarks_path() -> Path:
+    return default_path().with_name("benchmarks.json")
+
+
+# What a private investor would buy instead, as total-return series in EUR. Each entry lists
+# (symbol, currency) from oldest to newest source; a later one replaces the earlier from its
+# first day on, the earlier is scaled to meet it.
+BENCHMARKS = {
+    "sp500": {"note": "S&P 500 total return index, USD converted at the daily EUR/USD rate. No fund costs.", "sources": [("^SP500TR", "USD")]},
+    "msci_world": {
+        "note": "Xtrackers MSCI World Swap UCITS ETF 1C (accumulating, EUR) from 2008; before that the MSCI World price index in USD converted to EUR, which leaves out dividends (about 2% a year).",
+        "sources": [("^990100-USD-STRD", "USD"), ("DBXW.DE", "EUR")],
+    },
+}
+FX_SYMBOL = "EURUSD=X"  # USD per EUR, from December 2003
+
+
+def _history(symbol: str) -> list[list[Any]]:
+    url = f"{yahoo.CHART_URL}{urllib.parse.quote(symbol, safe='')}?period1=0&period2={int(time.time())}&interval=1d"
+    return yahoo.parse_history(http.get_json(url, retries=1))["history"]
+
+
+def to_eur(history: list[list[Any]], fx: list[list[Any]]) -> list[list[Any]]:
+    """USD closes in EUR at the latest rate on or before each day; days before the first rate are dropped."""
+    out, i, rate = [], 0, None
+    for day, close in history:
+        while i < len(fx) and fx[i][0] <= day:
+            rate, i = fx[i][1], i + 1
+        if rate:
+            out.append([day, close / rate])
+    return out
+
+
+def splice(older: list[list[Any]], newer: list[list[Any]]) -> list[list[Any]]:
+    """`newer`, preceded by `older` scaled to the level of `newer` on its first day."""
+    first = newer[0][0]
+    before = [row for row in older if row[0] < first]
+    at = [close for day, close in older if day <= first]
+    if not before or not at:
+        return newer
+    scale = newer[0][1] / at[-1]
+    return [[day, close * scale] for day, close in before] + newer
+
+
+def fetch_benchmarks(path: Path | None = None) -> dict[str, Any]:
+    path = path or benchmarks_path()
+    fx = _history(FX_SYMBOL)
+    items = {}
+    for name, spec in BENCHMARKS.items():
+        series: list[list[Any]] = []
+        for symbol, currency in spec["sources"]:
+            history = _history(symbol)
+            history = to_eur(history, fx) if currency == "USD" else history
+            series = splice(series, history) if series else history
+        items[name] = {"note": spec["note"], "history": [[day, round(close, 4)] for day, close in series]}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"source": "Yahoo Finance (unofficial)", "items": items}, separators=(",", ":")), encoding="utf-8")
+    return {"path": str(path), "benchmarks": {name: [item["history"][0][0], item["history"][-1][0]] for name, item in items.items()}}
+
+
 def parse_dividends(data: Any) -> list[list[Any]]:
     """`[["YYYY-MM-DD", amount], ...]` ascending from a chart answer requested with `events=div`."""
     result = data["chart"]["result"][0]

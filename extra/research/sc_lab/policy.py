@@ -24,7 +24,7 @@ BAD_NEWS = ("warning", "dividend_cut")
 
 # Parameters that mirror the shipped playbooks. `every` is the schedule in trading days.
 BASELINE: dict[str, dict[str, Any]] = {
-    "momentum-trend": {"every": 5, "max_buys": 1, "rank": "return_pct", "stop_pct": 15, "exit_below_200d_pct": 3, "regime": "trend", "cooldown_days": 20},
+    "momentum-trend": {"every": 5, "max_buys": 2, "rank": "return_pct", "entry_rank_pct": 20, "exit_rank_pct": 60, "regime": "trend", "stop_pct": None, "exit_below_200d_pct": None},
     "quality-value": {"every": 5, "max_buys": 1, "max_debt_years": 4, "pe_base": 12, "pe_per_growth_pct": 1.5},
     "dividend": {"every": 5, "max_buys": 1, "min_yield_pct": 2.5, "max_yield_pct": 7.0, "max_payout_of_fcf": 0.7},
     "news-event": {"every": 1, "max_buys": 1, "stop_pct": 8, "max_hold_days": 20, "min_sentiment": 0.5, "kinds": ("earnings",), "confirmed_only": True, "gap_pct": 5, "regime": "calm"},
@@ -38,6 +38,8 @@ NEUTRAL = {
     "min_return_1m_pct": None,
     "max_move_pct": None,  # news-event: skip if the price already moved this much on the news
     "min_vs_sma_200d_pct": None,  # buy only this far above the 200-day average
+    "entry_rank_pct": None,  # buy only among the best this many percent of the universe by the ranking metric
+    "exit_rank_pct": None,  # sell once a position is no longer among them
 }
 
 
@@ -50,6 +52,14 @@ class Policy:
         self.every: int = self.p["every"]
         self.max_buys: int = self.p["max_buys"]
         self._entries, self._exit = RULES[strategy]
+        self._ranks: tuple[int, dict[str, float]] = (-1, {})
+
+    def _rank_pct(self, v: View, isin: str) -> float:
+        """Where a security stands by the ranking metric: 0 is the best of the universe, 100 the worst."""
+        if self._ranks[0] != v.day:
+            order = sorted(((m[self.p["rank"]], i) for i in v.world.securities if (m := v.m(i))), reverse=True)
+            self._ranks = (v.day, {i: n / len(order) * 100 for n, (_, i) in enumerate(order)})
+        return self._ranks[1].get(isin, 100.0)
 
     def entries(self, v: View) -> list[str]:
         """Securities to buy, best first."""
@@ -69,6 +79,8 @@ class Policy:
                 continue
             if p["min_vs_sma_200d_pct"] is not None and m["vs_sma_200d_pct"] < p["min_vs_sma_200d_pct"]:
                 continue
+            if p["entry_rank_pct"] is not None and self._rank_pct(v, isin) >= p["entry_rank_pct"]:
+                continue
             score = self._entries(v, p, isin, m)
             if score is not None:
                 scored.append((score, isin))
@@ -83,6 +95,8 @@ class Policy:
             reason = self._exit(v, self.p, pos, m, price)
             if not reason and self.p["trail_pct"] is not None and price <= pos.peak * (1 - self.p["trail_pct"] / 100):
                 reason = "trailing stop"
+            if not reason and self.p["exit_rank_pct"] is not None and self._rank_pct(v, isin) >= self.p["exit_rank_pct"]:
+                reason = "no longer among the leaders"
             if reason:
                 out.append((isin, reason))
         return out
@@ -128,9 +142,9 @@ def _momentum_entry(v: View, p: dict[str, Any], isin: str, m: dict[str, float]) 
 
 
 def _momentum_exit(v: View, p: dict[str, Any], pos: Any, m: dict[str, float] | None, price: float) -> str | None:
-    if price <= pos.price * (1 - p["stop_pct"] / 100):
+    if p["stop_pct"] is not None and price <= pos.price * (1 - p["stop_pct"] / 100):
         return f"{p['stop_pct']}% below purchase"
-    if m and m["vs_sma_200d_pct"] < -p["exit_below_200d_pct"]:
+    if p["exit_below_200d_pct"] is not None and m and m["vs_sma_200d_pct"] < -p["exit_below_200d_pct"]:
         return "below 200-day average"
     if _bad_news(v, pos.isin, pos.day - 1):
         return "driver reversed"
@@ -233,19 +247,30 @@ RULES = {
     "news-event": (_news_entry, _news_exit),
 }
 
-# Named parameter sets per strategy. "v2" is the shipped playbooks. "v1" is the first version
-# of them, kept so the comparison in LAB.md can be repeated.
-VARIANTS: dict[str, dict[str, dict[str, Any]]] = {
+# Named parameter sets. "v3" is the shipped playbooks; "v3c" lets budget and limits grow with
+# the account (see `run`). "v1" and "v2" are the earlier momentum playbooks (stops and exits
+# around the 200-day average), kept so the comparison in LAB.md can be repeated.
+_NO_RANKS = {"entry_rank_pct": None, "exit_rank_pct": None, "stop_pct": 15}
+VARIANTS: dict[str, dict[str, Any]] = {
     "v1": {
         "momentum-trend": {
+            **_NO_RANKS,
             "every": 1,
-            "max_buys": 2,
             "regime": None,
-            "cooldown_days": 0,
             "exit_below_200d_pct": 0,
             "criteria": {"min_return_1y_pct": 15, "above_sma_50d": True, "above_sma_200d": True, "max_rsi": 75, "max_below_high_pct": 12},
         },
         "news-event": {"regime": None},
     },
-    "v2": {},
+    "v2": {
+        "momentum-trend": {
+            **_NO_RANKS,
+            "max_buys": 1,
+            "exit_below_200d_pct": 3,
+            "cooldown_days": 20,
+            "criteria": {"min_return_1y_pct": 15, "above_sma_50d": True, "min_above_sma_200d_pct": 3, "max_rsi": 75, "max_below_high_pct": 12},
+        },
+    },
+    "v3": {},
+    "v3c": {"compound": True},
 }

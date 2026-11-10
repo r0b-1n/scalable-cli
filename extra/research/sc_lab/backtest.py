@@ -32,11 +32,11 @@ class Lens:
         self.by_isin: dict[str | None, list[Event]] = {}
         for event in world.events:
             self.by_isin.setdefault(event.isin, []).append(event)
-        # Equal-weight index, rebalanced daily, over everything listed on both days.
+        # Equal-weight index with dividends, rebalanced daily, over everything listed on both days.
         self.index = [1.0]
-        closes = [s.closes for s in world.securities.values()]
+        members = [(s.closes, s.dividends) for s in world.securities.values()]
         for i in range(1, len(world.days)):
-            moves = [c[i] / c[i - 1] for c in closes if c[i - 1] and c[i]]
+            moves = [(c[i] + d.get(i, 0.0)) / c[i - 1] for c, d in members if c[i - 1] and c[i]]
             self.index.append(self.index[-1] * (fmean(moves) if moves else 1.0))
 
     def snapshot(self, isin: str, day: int) -> dict[str, float] | None:
@@ -116,9 +116,18 @@ class View:
         return self.lens.snapshot(isin, self.day)
 
 
-def run(lens: Lens, policy: Any, start: int, end: int, *, budget: float, sell_delay: int = 1, limits: dict[str, float] | None = None, fee: float = FEE) -> dict[str, Any]:
-    """Replay `policy` from day `start` to `end` (inclusive) and report how it did against the equal-weight index."""
+def run(
+    lens: Lens, policy: Any, start: int, end: int, *, budget: float, sell_delay: int = 1, limits: dict[str, float] | None = None, fee: float = FEE, park: str | None = None, compound: bool = False
+) -> dict[str, Any]:
+    """Replay `policy` from day `start` to `end` (inclusive) and report how it did against the equal-weight index.
+
+    `park` names a benchmark ("index" or one of the world's) that uninvested cash sits in,
+    moved in and out for free: an upper bound on what an ETF as the resting place would add.
+    `compound` lets budget and limits grow with the account. As shipped they are fixed euro
+    amounts, so over years the profits pile up as cash.
+    """
     world, limits = lens.world, {**LIMITS, **(limits or {})}
+    parking = lens.index if park == "index" else world.benchmarks[park] if park else None
     cash, positions, closed = budget, {}, {}
     pending: dict[str, tuple[int, str]] = {}  # isin -> (day the sell fills, reason)
     spend: dict[int, float] = {}
@@ -131,6 +140,8 @@ def run(lens: Lens, policy: Any, start: int, end: int, *, budget: float, sell_de
         return world.securities[isin].closes[day]
 
     for t in range(start, end + 1):
+        if parking and parking[t - 1] and parking[t]:
+            cash *= parking[t] / parking[t - 1]
         for isin, (due, reason) in list(pending.items()):
             if due <= t:
                 pos = positions.pop(isin)
@@ -158,12 +169,13 @@ def run(lens: Lens, policy: Any, start: int, end: int, *, budget: float, sell_de
                     continue
                 price = close(isin, t)
                 invested = sum(p.shares * p.price for p in positions.values())
+                scale = equity[-1] / budget if compound and equity else 1.0
                 room = min(
-                    limits["max_order_eur"],
-                    budget - invested,
+                    limits["max_order_eur"] * scale,
+                    cash if compound else budget - invested,
                     cash - fee,
-                    limits["max_day_eur"] - spend.get(t, 0.0),
-                    limits["max_week_eur"] - sum(spend.get(d, 0.0) for d in range(t - 4, t + 1)),
+                    limits["max_day_eur"] * scale - spend.get(t, 0.0),
+                    limits["max_week_eur"] * scale - sum(spend.get(d, 0.0) for d in range(t - 4, t + 1)),
                 )
                 shares = int(room // price)
                 if shares < 1:
@@ -184,7 +196,14 @@ def run(lens: Lens, policy: Any, start: int, end: int, *, budget: float, sell_de
     bench = [lens.index[i] / lens.index[start - 1] for i in range(start, end + 1)]
     ret, bench_ret, expo = (equity[-1] / budget - 1) * 100, (bench[-1] - 1) * 100, fmean(exposure) * 100
     invested_days = sum(t["cost"] * max(1, t["days"]) for t in trades)
+    held_instead = {}
+    for name, series in world.benchmarks.items():  # buy and hold with the whole budget from the first day
+        if series[start - 1] and series[end]:
+            values = [series[i] / series[start - 1] for i in range(start - 1, end + 1)]
+            held_instead[f"{name}_pct"] = round((values[-1] - 1) * 100, 2)
+            held_instead[f"{name}_drawdown_pct"] = round(_drawdown(values), 2)
     return {
+        **held_instead,
         "return_pct": round(ret, 2),
         "max_drawdown_pct": round(_drawdown([budget, *equity]), 2),
         "benchmark_pct": round(bench_ret, 2),

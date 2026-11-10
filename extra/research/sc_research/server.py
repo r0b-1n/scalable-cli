@@ -160,7 +160,9 @@ def screen_universe(strategy_id: str, offset: int = 0, limit: int = 100) -> dict
     securities: call again with next_offset until it is null. Securities with missing data never pass
     (counted in no_data). above_sma_200d_pct_of_scanned is market breadth: the share of the scanned
     securities above their 200-day average, whatever the criteria; below 50 the broad market is in
-    a downtrend. Candidates then need get_security_dossier."""
+    a downtrend. return_1y_pct_of_scanned maps every scanned ISIN with data to its 1-year return,
+    whatever the criteria, for ranking the whole universe across slices. Candidates then need
+    get_security_dossier."""
     strategy = _call(strategies.load, strategy_id)
     r = research()
     targets = _call(r.universes, strategy["universe"])

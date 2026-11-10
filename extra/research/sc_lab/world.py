@@ -71,6 +71,7 @@ class World:
     events: list[Event] = field(default_factory=list)
     start: int = 0  # first day of the phase under test; earlier days are history only
     real: bool = False
+    benchmarks: dict[str, list[float | None]] = field(default_factory=dict)  # name -> value per day, None before it starts
 
     def facts_at(self, isin: str, day: int) -> dict[str, Any] | None:
         """Latest fundamentals published on or before `day`."""
@@ -290,6 +291,8 @@ PHASES = {
     "bull_2023_24": ("2023-01-01", "2024-12-31"),
     "year_2025": ("2025-01-01", "2025-12-31"),
     "two_decades_2005_25": ("2005-01-01", "2025-12-31"),  # for the strategies with a horizon of years
+    "tune_2005_15": ("2005-01-01", "2015-12-31"),  # parameters are chosen on this one
+    "check_2016_25": ("2016-01-01", "2025-12-31"),  # and only checked on this one
 }
 
 
@@ -352,4 +355,15 @@ def window(world: World, first: str, last: str) -> tuple[int, int]:
 
 
 def load_real(path: Path) -> World:
-    return from_histories("real", json.loads(path.read_text(encoding="utf-8"))["items"])
+    """The fetched histories, with the benchmarks of `benchmarks.json` next to them if present."""
+    world = from_histories("real", json.loads(path.read_text(encoding="utf-8"))["items"])
+    extra = path.with_name("benchmarks.json")
+    for name, item in (json.loads(extra.read_text(encoding="utf-8"))["items"] if extra.exists() else {}).items():
+        history, i, last = item["history"], 0, None
+        series: list[float | None] = []
+        for day in world.days:
+            while i < len(history) and history[i][0] <= day.isoformat():
+                last, i = history[i][1], i + 1
+            series.append(last)
+        world.benchmarks[name] = series
+    return world

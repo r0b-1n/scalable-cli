@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from sc_lab import world
+from sc_lab import data, world
 from sc_lab.backtest import Lens, run
 from sc_lab.policy import BASELINE, VARIANTS, Policy
 
@@ -92,8 +92,45 @@ class ReplayTest(unittest.TestCase):
 
     def test_the_shipped_momentum_playbook_trades_less_than_the_first_one(self) -> None:
         v1 = run(self.lens, Policy("momentum-trend", **VARIANTS["v1"]["momentum-trend"]), *self.span, budget=2000)
-        v2 = run(self.lens, Policy("momentum-trend"), *self.span, budget=2000)
-        self.assertLess(v2["buys"], v1["buys"])
+        v3 = run(self.lens, Policy("momentum-trend"), *self.span, budget=2000)
+        self.assertLess(v3["buys"], v1["buys"])
+
+    def test_rank_exit_sells_what_fell_out_of_the_leaders(self) -> None:
+        loose = run(self.lens, Policy("momentum-trend", regime=None, exit_rank_pct=95), *self.span, budget=2000)
+        tight = run(self.lens, Policy("momentum-trend", regime=None, exit_rank_pct=25), *self.span, budget=2000)
+        self.assertGreater(tight["sells"], loose["sells"])
+        self.assertIn("no longer among the leaders", tight["exits"])
+
+    def test_parked_cash_follows_the_index_and_compounding_lifts_the_budget_cap(self) -> None:
+        class Idle(Hold):
+            def entries(self, v):
+                return []
+
+        parked = run(self.lens, Idle(), *self.span, budget=2000, park="index")
+        self.assertAlmostEqual(parked["return_pct"], parked["benchmark_pct"], places=1)
+        fixed = run(self.lens, Hold(), *self.span, budget=300)
+        grown = run(self.lens, Hold(), *self.span, budget=300, compound=True)
+        self.assertGreaterEqual(grown["buys"], fixed["buys"])
+
+
+class BenchmarkTest(unittest.TestCase):
+    def test_usd_series_is_converted_at_the_latest_rate_and_spliced_without_a_jump(self) -> None:
+        usd = [["2020-01-01", 100.0], ["2020-01-02", 110.0], ["2020-01-03", 120.0], ["2020-01-06", 130.0]]
+        eur = data.to_eur(usd, [["2020-01-02", 1.1], ["2020-01-05", 1.3]])
+        self.assertEqual([day for day, _ in eur], ["2020-01-02", "2020-01-03", "2020-01-06"])  # no rate on the first day
+        self.assertAlmostEqual(eur[0][1], 100.0)
+        self.assertAlmostEqual(eur[2][1], 100.0)
+        joined = data.splice(eur, [["2020-01-03", 50.0], ["2020-01-06", 55.0]])
+        self.assertEqual(joined[1:], [["2020-01-03", 50.0], ["2020-01-06", 55.0]])
+        self.assertAlmostEqual(joined[0][1], 50.0 * eur[0][1] / eur[1][1])
+
+    def test_benchmarks_are_reported_as_buy_and_hold(self) -> None:
+        w = world.synthetic("sideways", 1)
+        w.benchmarks["sp500"] = [None] * w.start + [100.0 + i for i in range(len(w.days) - w.start)]
+        result = run(Lens(w), Hold(), w.start + 1, w.start + 51, budget=2000)
+        self.assertAlmostEqual(result["sp500_pct"], 51.0)  # 100 the day before the start, 151 on the last day
+        self.assertEqual(result["sp500_drawdown_pct"], 0)
+        self.assertNotIn("msci_world_pct", result)
 
 
 if __name__ == "__main__":
