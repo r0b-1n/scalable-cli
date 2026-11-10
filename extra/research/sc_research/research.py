@@ -377,15 +377,19 @@ class Research:
         unknown = set(criteria) - set(SCREEN)
         if unknown:
             raise ValueError(f"unknown criteria: {sorted(unknown)}; valid: {sorted(SCREEN)}")
-        passed, no_data = [], 0
+        passed, no_data, trend = [], 0, []
         for row in self.scan(isins)["items"]:
             m = {**(row.get("metrics_1y") or {}), "max_drawdown_1y_pct": row.get("max_drawdown_1y_pct")}
+            if m.get("vs_sma_200d_pct") is not None:
+                trend.append(m["vs_sma_200d_pct"] > 0)
             try:
                 if all(SCREEN[key](m, value) for key, value in criteria.items()):
                     passed.append(row)
             except (KeyError, TypeError):
                 no_data += 1
-        return {"generated_at": now_iso(), "criteria": criteria, "scanned": len(isins), "no_data": no_data, "passed": passed, "guidance": GUIDANCE}
+        # Breadth of this slice, whatever the criteria: the market reading the playbooks ask for.
+        breadth = round(sum(trend) / len(trend) * 100) if trend else None
+        return {"generated_at": now_iso(), "criteria": criteria, "scanned": len(isins), "no_data": no_data, "above_sma_200d_pct_of_scanned": breadth, "passed": passed, "guidance": GUIDANCE}
 
     def technical_analysis(self, isin: str, timeframe: str = "max", swing_pct: float = 8.0) -> dict[str, Any]:
         """Weekly averages, swing pivots, Fibonacci levels, an Elliott candidate and an SVG chart."""

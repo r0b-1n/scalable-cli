@@ -158,7 +158,9 @@ def screen_universe(strategy_id: str, offset: int = 0, limit: int = 100) -> dict
     """Screen a strategy's universe against its criteria (1y metrics: return, volatility, distance
     from high, drawdown, RSI, trend vs 50/200-day averages). Works in slices of at most 100
     securities: call again with next_offset until it is null. Securities with missing data never pass
-    (counted in no_data). Candidates then need get_security_dossier."""
+    (counted in no_data). above_sma_200d_pct_of_scanned is market breadth: the share of the scanned
+    securities above their 200-day average, whatever the criteria; below 50 the broad market is in
+    a downtrend. Candidates then need get_security_dossier."""
     strategy = _call(strategies.load, strategy_id)
     r = research()
     targets = _call(r.universes, strategy["universe"])
