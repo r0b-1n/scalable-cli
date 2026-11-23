@@ -410,6 +410,26 @@ buying is at the bottom in every universe and period, leader rotation in the upp
 the market exit lowers the drawdown everywhere. An automatic selector that switches the
 agents to last year's winner would add trading and no return; it is not built.
 
+## Trading costs beyond the order fee
+
+Every replay above fills at the close and pays 0.99 EUR per order. `--slippage` adds a loss
+on every fill, as half a spread plus the move between decision and fill would. Both universes
+together, median of 12 samples, % a year:
+
+| lost per fill | momentum-defensive rule | the same, monthly | momentum-trend rule | 8 random stocks held |
+|---|---:|---:|---:|---:|
+| 0 % | 18.7 | 21.0 | 15.2 | 17.5 |
+| 0.2 % | 18.2 | 20.9 | 15.6 | 17.4 |
+| 0.5 % | 16.7 | 20.1 | 15.0 | 17.4 |
+| 1.0 % | 15.2 | 18.9 | 13.7 | 17.4 |
+
+The defensive rule trades most (every market exit sells and later rebuys eight positions) and
+loses about 0.35 points a year per 0.1 % of slippage; at 1 % per fill it is behind random
+picks. Liquid index members during exchange hours trade at spreads well below 0.2 %, so the
+ranking holds there. It would not hold for small caps or orders outside the main session. A
+monthly run is cheaper to trade and came out ahead here, but on Europe alone it was the worst
+of the market-exit versions, so the weekly schedule stays.
+
 ## Dividend tournament
 
 `sc-lab tournament --slot dividend`: fourteen variations of the dividend rules (yield bands,

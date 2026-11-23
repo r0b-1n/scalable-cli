@@ -38,7 +38,7 @@ def job(spec: dict[str, Any]) -> list[dict[str, Any]]:
     for variant, params in spec["variants"].items():
         for strategy in spec["strategies"]:
             policy = Policy(strategy, **params.get(strategy, {}))
-            result = run(lens, policy, start, end, budget=policy.budget, sell_delay=spec["sell_delay"], limits=params.get("limits"), park=params.get("park"), compound=params.get("compound", False))
+            result = run(lens, policy, start, end, budget=policy.budget, sell_delay=spec["sell_delay"], limits=params.get("limits"), park=params.get("park"), compound=params.get("compound", False), slippage_pct=params.get("slippage_pct", 0.0))
             rows.append({"kind": spec["kind"], "phase": spec["phase"], "seed": spec.get("seed"), "sample": spec.get("sample"), "strategy": strategy, "variant": variant, **result})
     return rows
 
@@ -47,7 +47,7 @@ def matrix(
     *, scenarios: list[str], phases: list[str], seeds: list[int], variants: dict[str, dict[str, Any]], strategies: list[str], sell_delay: int, real_paths: list[Path], workers: int | None = None,
     samples: int = 0, share: float = 0.7, sample_phase: str = "two_decades_2005_25",
 ) -> list[dict[str, Any]]:  # fmt: skip
-    """`variants` maps a name to `{strategy: parameters}`; optional entries "limits" (overrides the executor limits), "park" and "compound" (see `run`)."""
+    """`variants` maps a name to `{strategy: parameters}`; optional entries "limits" (overrides the executor limits), "park", "compound" and "slippage_pct" (see `run`)."""
     common = {"variants": variants, "strategies": strategies, "sell_delay": sell_delay}
     specs = [{"kind": "synthetic", "phase": s, "seed": seed, **common} for s in scenarios for seed in seeds]
     paths = [str(p) for p in real_paths]
@@ -190,6 +190,7 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--share", type=float, default=0.7, help="part of the universe in each sample")
     t.add_argument("--seeds", type=int, nargs="*", default=[4, 5, 6], help="seeds of the synthetic worlds")
     t.add_argument("--sell-delay", type=int, default=1, help="trading days the owner takes to approve a sell")
+    t.add_argument("--slippage", type=float, default=0.0, help="percent lost on every fill, buys and sells")
     t.add_argument("--fixed-budget", action="store_true", help="budget and limits as shipped instead of growing with the account")
     t.add_argument("--out", type=Path, help="write every row as JSON")
     t.add_argument("--data", nargs="+", default=["real"], help="fetched universes to replay together (see fetch --name)")
@@ -221,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "tournament":
         known = {**BY_SLOT[args.slot], **(json.loads(args.candidates_file.read_text(encoding="utf-8")) if args.candidates_file else {})}
-        variants = {name: {"compound": not args.fixed_budget, args.slot: known[name]} for name in args.only or known}
+        variants = {name: {"compound": not args.fixed_budget, "slippage_pct": args.slippage, args.slot: known[name]} for name in args.only or known}
         rows = matrix(
             scenarios=list(world.SCENARIOS) if args.seeds else [], phases=[TUNE, CHECK] if have else [], seeds=args.seeds, variants=variants,
             strategies=[args.slot], sell_delay=args.sell_delay, real_paths=real_paths, samples=args.samples if have else 0, share=args.share,

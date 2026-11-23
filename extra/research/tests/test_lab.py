@@ -89,6 +89,12 @@ class ReplayTest(unittest.TestCase):
         self.assertLess(fast["median_hold_days"], slow["median_hold_days"])
         self.assertGreater(fast["fees_eur"], 0)
 
+    def test_slippage_costs_on_every_fill(self) -> None:
+        free = run(self.lens, Greedy(), *self.span, budget=2000)
+        costly = run(self.lens, Greedy(), *self.span, budget=2000, slippage_pct=0.5)
+        self.assertLess(costly["return_pct"], free["return_pct"])
+        self.assertEqual(run(self.lens, Greedy(), *self.span, budget=2000, slippage_pct=0.0), free)
+
     def test_every_strategy_replays_in_both_versions(self) -> None:
         for variant, params in VARIANTS.items():
             for strategy in BASELINE:

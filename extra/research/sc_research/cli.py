@@ -100,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "paths":
             result = {"data_dir": str(data_dir()), "prices_file": str(prices.default_path())}
         elif args.cmd == "prices":
-            result = prices.sync(r.universes(args.universe or [*universe.SOURCES, *universe.DYNAMIC]), args.out)
+            result = prices.sync([*r.universes(args.universe or [*universe.SOURCES, *universe.DYNAMIC]), *prices.REFERENCE], args.out)
         else:
             result = r.news_global(args.query, args.days)
     except (ScError, HttpError, ValueError) as exc:

@@ -136,14 +136,16 @@ class View:
 
 
 def run(
-    lens: Lens, policy: Any, start: int, end: int, *, budget: float, sell_delay: int = 1, limits: dict[str, float] | None = None, fee: float = FEE, park: str | None = None, compound: bool = False
-) -> dict[str, Any]:
+    lens: Lens, policy: Any, start: int, end: int, *, budget: float, sell_delay: int = 1, limits: dict[str, float] | None = None, fee: float = FEE, park: str | None = None, compound: bool = False, slippage_pct: float = 0.0
+) -> dict[str, Any]:  # fmt: skip
     """Replay `policy` from day `start` to `end` (inclusive) and report how it did against the equal-weight index.
 
     `park` names a benchmark ("index" or one of the world's) that uninvested cash sits in,
     moved in and out for free: an upper bound on what an ETF as the resting place would add.
     `compound` lets budget and limits grow with the account. As shipped they are fixed euro
     amounts, so over years the profits pile up as cash.
+    `slippage_pct` is paid on every fill: buys above the close, sells below it (half the spread
+    plus whatever the price moves between decision and fill).
     """
     world, limits = lens.world, {**LIMITS, **(limits or {})}
     parking = lens.index if park == "index" else world.benchmarks[park] if park else None
@@ -155,6 +157,8 @@ def run(
     fees = dividends = 0.0
     buys = 0
 
+    slip = slippage_pct / 100
+
     def close(isin: str, day: int) -> float:
         return world.securities[isin].closes[day]
 
@@ -165,10 +169,11 @@ def run(
             if due <= t:
                 pos = positions.pop(isin)
                 del pending[isin]
-                cash += pos.shares * close(isin, t) - fee
+                sold = close(isin, t) * (1 - slip)
+                cash += pos.shares * sold - fee
                 fees += fee
                 closed[isin] = t
-                trades.append({"pnl": pos.shares * (close(isin, t) - pos.price) - 2 * fee, "cost": pos.shares * pos.price, "days": t - pos.day})
+                trades.append({"pnl": pos.shares * (sold - pos.price) - 2 * fee, "cost": pos.shares * pos.price, "days": t - pos.day})
                 reasons[reason] = reasons.get(reason, 0) + 1
         for isin, pos in positions.items():
             paid = pos.shares * world.securities[isin].dividends.get(t, 0.0)
@@ -186,7 +191,7 @@ def run(
                     break
                 if isin in positions:
                     continue
-                price = close(isin, t)
+                price = close(isin, t) * (1 + slip)
                 invested = sum(p.shares * p.price for p in positions.values())
                 scale = equity[-1] / budget if compound and equity else 1.0
                 room = min(

@@ -17,6 +17,9 @@ from .journal import data_dir
 from .providers import yahoo
 
 CURRENCIES = ("EUR", "USD")  # all the mock converts
+# Synced with every universe: instruments a playbook reads without trading them.
+# LU0274208692 is the MSCI World ETF that momentum-defensive uses as its market signal.
+REFERENCE = ("LU0274208692",)
 
 
 def default_path() -> Path:
