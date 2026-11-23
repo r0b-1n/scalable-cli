@@ -98,6 +98,16 @@ class Lens:
         return sum(amount for day, amount in self.world.securities[isin].dividends.items() if after < day <= until)
 
 
+def _by_year(world: World, start: int, values: list[float]) -> dict[str, float]:
+    """Return per calendar year of a value series whose first entry is the day before `start`."""
+    out, opened = {}, values[0]
+    for i, value in enumerate(values[1:]):
+        if i + 2 == len(values) or world.days[start + i + 1].year != world.days[start + i].year:
+            out[str(world.days[start + i].year)] = round((value / opened - 1) * 100, 2)
+            opened = value
+    return out
+
+
 @dataclass
 class Position:
     isin: str
@@ -211,6 +221,7 @@ def run(
             values = [series[i] / series[start - 1] for i in range(start - 1, end + 1)]
             held_instead[f"{name}_pct"] = round((values[-1] - 1) * 100, 2)
             held_instead[f"{name}_drawdown_pct"] = round(_drawdown(values), 2)
+    yearly, index_yearly = _by_year(world, start, [budget, *equity]), _by_year(world, start, [lens.index[start - 1], *lens.index[start : end + 1]])
     daily = [b / a - 1 for a, b in zip([budget, *equity], equity)]
     spread = pstdev(daily) if len(daily) > 1 else 0.0
     return {
@@ -235,6 +246,8 @@ def run(
         "dividends_eur": round(dividends, 2),
         "exits": dict(sorted(reasons.items())),
         "days": end - start + 1,
+        "yearly_pct": yearly,
+        "benchmark_yearly_pct": index_yearly,
     }
 
 

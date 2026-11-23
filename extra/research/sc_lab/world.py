@@ -355,9 +355,12 @@ def window(world: World, first: str, last: str) -> tuple[int, int]:
     return inside[0], inside[-1]
 
 
-def load_real(path: Path) -> World:
-    """The fetched histories, with the benchmarks of `benchmarks.json` next to them if present."""
-    world = from_histories("real", json.loads(path.read_text(encoding="utf-8"))["items"])
+def load_real(path: Path, *more: Path) -> World:
+    """The fetched histories of one or several universes, with the benchmarks of `benchmarks.json` next to them if present."""
+    items: dict[str, Any] = {}
+    for file in (path, *more):
+        items.update(json.loads(file.read_text(encoding="utf-8"))["items"])
+    world = from_histories("real", items)
     extra = path.with_name("benchmarks.json")
     for name, item in (json.loads(extra.read_text(encoding="utf-8"))["items"] if extra.exists() else {}).items():
         history, i, last = item["history"], 0, None

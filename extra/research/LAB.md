@@ -12,6 +12,8 @@ sc-lab run --strategies momentum-trend --variants-file my.json --variants a b   
 sc-lab tournament                 # 48 price-based algorithms against each other, with robustness checks
 sc-lab tournament --slot dividend # the same for variations of the dividend rules
 sc-lab fetch --universe sp500 --sample 150 --name us && sc-lab tournament --data us   # another universe
+sc-lab tournament --data real us  # both together
+sc-lab walkforward --data real us # each year, follow the algorithm with the best record: does choosing work?
 ```
 
 ## What is replayed, and what is not
@@ -318,6 +320,95 @@ in 2008. Since 2016 every sell-off turned within months, the rule sold near the 
 back higher, and it lost to plain rotation in both regions, as it does in the synthetic worlds.
 It is insurance against a long bear market, paid for in every short one. Approving its sells
 five days late changes little (median drawdown -33 % instead of -25 % in Europe).
+
+## Both universes together
+
+The shipped strategies trade European and US stocks from one budget, so this is the replay
+closest to what the agents do: 219 stocks, `--data real us`.
+
+| algorithm | 2005–15 % p.a. / drawdown | 2016–25 % p.a. / drawdown | samples: median % p.a. | worst % p.a. | beat S&P 500 | beat index | median drawdown | median Sharpe | synthetic return % | synthetic edge % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| flee_band3 | 26.4 / -23 | 26.3 / -38 | 18.4 | 13.0 | 12/12 | 9/12 | -43 | 0.86 | – | – |
+| flee_monthly | 25.0 / -24 | 24.8 / -35 | 21.0 | 17.7 | 12/12 | 12/12 | -37 | 0.96 | – | – |
+| leaders_blend_flee | 24.0 / -30 | 21.8 / -33 | 18.5 | 14.3 | 12/12 | 10/12 | -41 | 0.90 | – | – |
+| flee_exit80 | 23.4 / -29 | 21.9 / -32 | 20.2 | 16.0 | 12/12 | 12/12 | -41 | 0.97 | – | – |
+| flee_top10 | 23.1 / -30 | 21.8 / -33 | 19.5 | 14.5 | 12/12 | 10/12 | -40 | 0.93 | – | – |
+| flee_calm | 23.0 / -24 | 20.4 / -39 | 19.2 | 13.7 | 12/12 | 10/12 | -39 | 0.94 | – | – |
+| leaders_200d | 23.0 / -36 | 21.8 / -28 | 16.5 | 12.4 | 12/12 | 9/12 | -34 | 0.82 | – | – |
+| flee_breadth_band10 | 22.2 / -24 | 17.7 / -32 | 15.9 | 11.2 | 12/12 | 7/12 | -37 | 0.85 | – | – |
+| flee_trail25 | 21.8 / -30 | 21.0 / -27 | 19.0 | 13.6 | 12/12 | 11/12 | -35 | 0.95 | – | – |
+| flee_world | 21.8 / -17 | 19.3 / -27 | 18.7 | 15.0 | 12/12 | 10/12 | -33 | 1.02 | – | – |
+| flee_distance_band2 | 21.4 / -19 | 20.9 / -37 | 16.9 | 12.4 | 12/12 | 8/12 | -37 | 0.89 | – | – |
+| flee_band6 | 21.2 / -32 | 24.9 / -35 | 17.4 | 12.8 | 12/12 | 9/12 | -36 | 0.81 | – | – |
+| leaders_flee | 20.7 / -30 | 21.2 / -27 | 17.5 | 11.8 | 12/12 | 8/12 | -43 | 0.88 | – | – |
+| flee_sp500 | 19.7 / -17 | 24.8 / -29 | 18.0 | 13.2 | 12/12 | 10/12 | -32 | 0.96 | – | – |
+| trend_v2 | 19.6 / -34 | 20.6 / -28 | 16.9 | 12.8 | 12/12 | 8/12 | -33 | 0.89 | – | – |
+| flee_world_band2 | 19.4 / -21 | 23.9 / -26 | 20.6 | 16.2 | 12/12 | 12/12 | -31 | 1.02 | – | – |
+| flee_per_risk | 19.2 / -28 | 19.3 / -32 | 15.2 | 11.4 | 12/12 | 4/12 | -36 | 0.86 | – | – |
+| flee_12_1 | 19.0 / -30 | 21.5 / -41 | 16.9 | 12.3 | 12/12 | 9/12 | -40 | 0.86 | – | – |
+| leaders_blend | 19.0 / -55 | 23.7 / -35 | 16.7 | 11.7 | 12/12 | 9/12 | -54 | 0.77 | – | – |
+| leaders_6m | 18.9 / -49 | 23.4 / -31 | 18.0 | 13.1 | 12/12 | 9/12 | -46 | 0.85 | – | – |
+| flee_6m | 18.4 / -30 | 24.5 / -37 | 20.9 | 15.6 | 12/12 | 12/12 | -32 | 0.99 | – | – |
+| breakout | 18.4 / -27 | 15.8 / -27 | 16.3 | 12.9 | 12/12 | 7/12 | -31 | 0.96 | – | – |
+| leaders_world | 17.8 / -54 | 25.6 / -32 | 16.2 | 12.3 | 12/12 | 7/12 | -49 | 0.80 | – | – |
+| flee_breadth | 17.6 / -22 | 15.4 / -30 | 15.7 | 11.4 | 12/12 | 5/12 | -38 | 0.89 | – | – |
+| leaders_calm | 17.5 / -54 | 20.4 / -33 | 16.3 | 11.8 | 12/12 | 7/12 | -51 | 0.78 | – | – |
+| flee_distance | 16.7 / -23 | 19.2 / -32 | 15.5 | 11.1 | 11/12 | 4/12 | -42 | 0.86 | – | – |
+| leaders_breadth | 16.4 / -55 | 29.5 / -31 | 15.3 | 10.3 | 9/12 | 6/12 | -53 | 0.76 | – | – |
+| leaders_stop15 | 16.0 / -49 | 28.5 / -36 | 15.9 | 11.8 | 12/12 | 7/12 | -46 | 0.81 | – | – |
+| leaders_trail25 | 15.9 / -38 | 23.9 / -35 | 16.0 | 12.6 | 12/12 | 6/12 | -37 | 0.79 | – | – |
+| leaders_200d_wide | 15.4 / -35 | 24.9 / -30 | 16.9 | 12.1 | 12/12 | 7/12 | -36 | 0.83 | – | – |
+| leaders_3m | 15.2 / -41 | 17.3 / -42 | 15.4 | 11.3 | 12/12 | 6/12 | -39 | 0.78 | – | – |
+| leaders_12m | 14.8 / -54 | 23.5 / -33 | 15.2 | 11.0 | 11/12 | 6/12 | -51 | 0.74 | – | – |
+| leaders_per_risk | 14.7 / -54 | 21.1 / -30 | 14.2 | 10.5 | 11/12 | 2/12 | -50 | 0.72 | – | – |
+| leaders_exit40 | 14.6 / -46 | 29.7 / -29 | 16.9 | 11.3 | 12/12 | 8/12 | -46 | 0.80 | – | – |
+| leaders_no_filter | 14.4 / -62 | 22.7 / -36 | 13.6 | 12.1 | 12/12 | 4/12 | -63 | 0.70 | – | – |
+| leaders_monthly | 14.2 / -54 | 30.7 / -31 | 16.9 | 12.9 | 12/12 | 9/12 | -48 | 0.80 | – | – |
+| leaders_12_1 | 13.8 / -56 | 22.2 / -39 | 15.7 | 13.2 | 12/12 | 5/12 | -53 | 0.75 | – | – |
+| leaders_top30 | 13.8 / -54 | 24.0 / -31 | 15.5 | 10.0 | 9/12 | 5/12 | -52 | 0.73 | – | – |
+| leaders_top10 | 13.6 / -55 | 21.6 / -34 | 15.5 | 12.2 | 12/12 | 6/12 | -52 | 0.73 | – | – |
+| pullback | 13.4 / -21 | 10.8 / -28 | 11.5 | 9.1 | 6/12 | 0/12 | -25 | 0.76 | – | – |
+| control_random_hold | 12.3 / -52 | 17.9 / -37 | 17.5 | 12.8 | 12/12 | 9/12 | -51 | 0.83 | – | – |
+| calm_risers | 11.6 / -44 | 9.1 / -32 | 10.3 | 9.4 | 2/12 | 0/12 | -45 | 0.73 | – | – |
+| leaders_exit80 | 11.2 / -58 | 20.8 / -37 | 14.2 | 10.8 | 11/12 | 1/12 | -58 | 0.71 | – | – |
+| flee_random | 9.8 / -24 | -0.4 / -29 | 7.0 | 4.7 | 0/12 | 0/12 | -30 | 0.57 | – | – |
+| dip_20d | 8.3 / -25 | 8.0 / -33 | 5.2 | 1.7 | 0/12 | 0/12 | -37 | 0.40 | – | – |
+| control_random_rotate | 7.2 / -39 | 4.3 / -32 | 6.4 | 3.5 | 0/12 | 0/12 | -40 | 0.48 | – | – |
+| near_high | 7.0 / -45 | 11.0 / -34 | 10.8 | 8.6 | 5/12 | 0/12 | -42 | 0.67 | – | – |
+| dip_target | 6.7 / -23 | 9.2 / -30 | 5.1 | 2.9 | 0/12 | 0/12 | -32 | 0.41 | – | – |
+| *hold the index* | 15.8 / -50 | 16.1 / -38 | – | – | – | – | – | – | – | – |
+| *hold the S&P 500* | 9.0 / -51 | 13.6 / -33 | – | – | – | – | – | – | – | – |
+| *hold the MSCI World* | 3.2 / -68 | 11.0 / -34 | – | – | – | – | – | – | – | – |
+
+- The versions that leave with the market fill the top of the table and stay ahead of the
+  index in the check window, where they fell behind on each region alone. `flee_world`, the rule of
+  `momentum-defensive`, has the best Sharpe ratio (1.02) with a median of 18.7 % a year and a
+  median drawdown of -33 %.
+- `leaders_12m`, the rule of `momentum-trend`, is in the lower half: 15.2 % a year, drawdown
+  -51 %, behind eight random stocks held throughout (17.5 %).
+- Taken with the two regions alone: plain rotation is supported in Europe only; rotation with
+  a market exit is at least as good everywhere except Europe 2016–2025. If one of the two
+  templates is to be run on paper first, it should be `momentum-defensive`.
+
+## Is choosing by replay worth anything?
+
+`sc-lab walkforward` asks what all of the above assumes: that an algorithm with a good record
+keeps it. Each year from 2010 it follows the candidate with the best return over the previous
+three or five years (switching for free, which flatters it).
+
+| universe | following the best of 3 years | of 5 years | candidates held throughout: best / median / worst | index |
+|---|---:|---:|---:|---:|
+| Europe | 22.2 % p.a., rank 3 of 48 | 20.3 %, rank 4 | 22.9 / 15.2 / 3.2 | 13.9 |
+| US | 17.4 %, rank 34 | 25.3 %, rank 2 | 33.1 / 19.1 / 5.2 | 19.7 |
+| both | 18.8 %, rank 32 | 16.6 %, rank 38 | 24.7 / 20.1 / 6.5 | 18.2 |
+
+No. In Europe the follower ends near the top, in the US it depends on the lookback (and the
+good result comes from following the random control through its lucky years), on both together
+it ends below the median candidate. A record of three to five years does not tell which
+algorithm will be ahead next. What does carry over is coarser: families, not members. Dip
+buying is at the bottom in every universe and period, leader rotation in the upper half, and
+the market exit lowers the drawdown everywhere. An automatic selector that switches the
+agents to last year's winner would add trading and no return; it is not built.
 
 ## Dividend tournament
 

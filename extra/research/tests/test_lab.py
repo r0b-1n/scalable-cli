@@ -11,7 +11,7 @@ from unittest import mock
 from sc_lab import data, world
 from sc_lab.backtest import Lens, run
 from sc_lab.candidates import BY_SLOT, CANDIDATES
-from sc_lab.cli import leaderboard
+from sc_lab.cli import leaderboard, walk_forward
 from sc_lab.policy import BASELINE, VARIANTS, Policy
 
 
@@ -167,6 +167,37 @@ class TournamentTest(unittest.TestCase):
         self.assertTrue(lines[2].startswith("| b | 9.0 / -10 | 1.0 / -10 | 7.0 | 7.0 | 1/1 | 0/1 |"))
         self.assertTrue(lines[3].startswith("| a | 5.0 / -10 | – |"))
         self.assertIn("hold the S&P 500", lines[5])
+
+
+class WalkForwardTest(unittest.TestCase):
+    def test_follows_the_best_record_and_ranks_the_result(self) -> None:
+        index = {str(y): 5.0 for y in range(2001, 2007)}
+        steady = {"variant": "steady", "yearly_pct": {y: 10.0 for y in index}, "benchmark_yearly_pct": index}
+        fading = {"variant": "fading", "yearly_pct": {**{y: 30.0 for y in index}, "2005": -50.0, "2006": -50.0}, "benchmark_yearly_pct": index}
+        text = walk_forward([steady, fading], [2])
+        self.assertIn("| 2003 | fading | 30.0 |", text)
+        self.assertIn("| 2005 | fading | -50.0 |", text)  # the record still looked best
+        self.assertIn("| 2006 | steady | 10.0 |", text)
+        self.assertIn("rank 2 of 2", text)
+        self.assertIn("the index of the universe: 5.0", text)
+
+    def test_replay_reports_calendar_years_that_compound_to_the_total(self) -> None:
+        w = world.synthetic("bull", 1)
+        result = run(Lens(w), Hold(), w.start, len(w.days) - 1, budget=2000)
+        total = 1.0
+        for pct in result["yearly_pct"].values():
+            total *= 1 + pct / 100
+        self.assertAlmostEqual((total - 1) * 100, result["return_pct"], places=0)
+        self.assertEqual(list(result["yearly_pct"]), sorted(result["yearly_pct"]))
+        self.assertEqual(set(result["yearly_pct"]), set(result["benchmark_yearly_pct"]))
+
+    def test_universes_are_replayed_together(self) -> None:
+        history = [[f"2020-01-{d:02d}", 10.0 + d] for d in range(1, 29)]
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, isin in (("a", "DE0000000001"), ("b", "US0000000002")):
+                Path(tmp, f"{name}.json").write_text(json.dumps({"items": {isin: {"name": name, "history": history}}}), encoding="utf-8")
+            w = world.load_real(Path(tmp, "a.json"), Path(tmp, "b.json"))
+        self.assertEqual(sorted(w.securities), ["DE0000000001", "US0000000002"])
 
 
 class BenchmarkTest(unittest.TestCase):
