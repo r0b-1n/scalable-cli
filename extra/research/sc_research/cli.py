@@ -45,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     u.add_argument("action", choices=["list", "show", "build"])
     u.add_argument("names", nargs="*", help=f"{', '.join(universe.SOURCES)} (default: all)")
     st = sub.add_parser("strategy", help="investment strategies")
-    st.add_argument("action", choices=["list", "show", "set", "due"])
+    st.add_argument("action", choices=["list", "show", "set", "due", "outdated", "adopt"], help="outdated: copies that differ from the shipped template; adopt <id>: take its playbook, criteria and schedule")
     st.add_argument("id", nargs="?")
     st.add_argument("patch", nargs="?", help='for set: JSON object of fields to change, e.g. \'{"enabled": true}\'')
     j = sub.add_parser("journal", help="read the research journal")
@@ -118,8 +118,12 @@ def _strategy(args: argparse.Namespace) -> Any:
         journal = Journal()
         last = {s["id"]: journal.runs(s["id"], limit=1) for s in strategies.load_all()}
         return strategies.due(dt.datetime.now().astimezone(), {k: dt.datetime.fromisoformat(v[0]["started_at"]) for k, v in last.items() if v})
+    if args.action == "outdated":
+        return strategies.behind_template()
     if not args.id:
         raise ValueError("strategy id required")
+    if args.action == "adopt":
+        return strategies.adopt_template(args.id)
     current = strategies.load(args.id)
     if args.action == "show":
         return current

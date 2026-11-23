@@ -44,13 +44,45 @@ DEFAULTS: dict[str, Any] = {
 }
 
 
+RESEARCHED = ("playbook", "criteria", "schedule")  # what a template update changes; the rest is the owner's setup
+
+
 def strategies_dir() -> Path:
+    """The owner's strategies. Templates not there yet are copied in, so a new one shows up after an update."""
     path = data_dir() / "strategies"
-    if not path.exists():
-        path.mkdir(parents=True)
-        for template in sorted(TEMPLATES.glob("*.json")):
+    path.mkdir(parents=True, exist_ok=True)
+    for template in sorted(TEMPLATES.glob("*.json")):
+        if not (path / template.name).exists():
             shutil.copy(template, path / template.name)
     return path
+
+
+def _template(strategy_id: str) -> dict[str, Any] | None:
+    path = TEMPLATES / f"{strategy_id}.json"
+    return validate(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else None
+
+
+def behind_template() -> dict[str, list[str]]:
+    """Strategy id -> fields of `RESEARCHED` that differ from the shipped template.
+
+    A difference means the template was updated after the copy was made, or the owner edited
+    the copy; the files do not say which. Nothing is overwritten without `adopt_template`.
+    """
+    out = {}
+    for s in load_all():
+        template = _template(s["id"])
+        fields = [f for f in RESEARCHED if template and s[f] != template[f]]
+        if fields:
+            out[s["id"]] = fields
+    return out
+
+
+def adopt_template(strategy_id: str) -> dict[str, Any]:
+    """Take playbook, criteria and schedule from the shipped template; switches, budget, limits and universe stay."""
+    current, template = load(strategy_id), _template(strategy_id)
+    if not template:
+        raise ValueError(f"{strategy_id!r} has no shipped template")
+    return save({**current, **{f: template[f] for f in RESEARCHED}})
 
 
 def validate(raw: dict[str, Any]) -> dict[str, Any]:

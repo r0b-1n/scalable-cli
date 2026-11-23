@@ -27,6 +27,23 @@ class StrategiesTest(unittest.TestCase):
             self.assertEqual(s["limits"], strategies.DEFAULT_LIMITS)
             self.assertTrue(s["playbook"])
 
+    def test_new_templates_arrive_and_changed_ones_are_adopted_only_on_request(self):
+        path = strategies.strategies_dir() / "momentum-defensive.json"
+        path.unlink()  # an installation from before this template existed
+        self.assertIn("momentum-defensive", {s["id"] for s in strategies.load_all()})
+        self.assertEqual(strategies.behind_template(), {})
+
+        mine = strategies.save({**strategies.load("dividend"), "enabled": True, "budget_eur": 750, "playbook": "an older playbook"})
+        self.assertEqual(strategies.behind_template(), {"dividend": ["playbook"]})
+        self.assertEqual(strategies.load("dividend")["playbook"], "an older playbook")  # reading never overwrites
+        adopted = strategies.adopt_template("dividend")
+        self.assertEqual((adopted["enabled"], adopted["budget_eur"]), (mine["enabled"], mine["budget_eur"]))
+        self.assertNotEqual(adopted["playbook"], "an older playbook")
+        self.assertEqual(strategies.behind_template(), {})
+        strategies.save({"id": "own-idea", "name": "Mine"})
+        with self.assertRaises(ValueError):
+            strategies.adopt_template("own-idea")
+
     def test_validate_rejects_bad_input(self):
         ok = {"id": "x", "name": "X"}
         strategies.validate(ok)

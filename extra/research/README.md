@@ -163,6 +163,8 @@ portfolio weight per security), a universe (`dax40`, `eurostoxx50`, `sp500`, `na
 sc-research strategy list
 sc-research strategy set momentum-trend '{"enabled": true, "approval_mode": "manual"}'
 sc-research run start momentum-trend      # one headless agent run; needs a logged-in `claude`
+sc-research strategy outdated             # copies whose playbook, criteria or schedule differ from the shipped template
+sc-research strategy adopt momentum-trend # take those three from the template; switches, budget and limits stay
 sc-research journal proposals
 ```
 
