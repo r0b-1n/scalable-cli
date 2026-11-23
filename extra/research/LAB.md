@@ -6,7 +6,7 @@ to no broker and places no order.
 
 ```bash
 sc-lab fetch                      # once: daily histories + dividends, S&P 500 and MSCI World in EUR (Yahoo Finance)
-sc-lab run                        # all phases, shipped playbooks ("v3")
+sc-lab run --pivot                # all phases, shipped playbooks ("v3"), strategies as columns
 sc-lab run --variants v1 v2 v3 v3c --seeds 4 5 6 --out rows.json
 sc-lab run --strategies momentum-trend --variants-file my.json --variants a b   # try parameters
 sc-lab tournament                 # 48 price-based algorithms against each other, with robustness checks
@@ -32,7 +32,7 @@ sc-lab walkforward --data real us # each year, follow the algorithm with the bes
   12-1 month return with the next quarter: 0.045 synthetic, 0.049 real). These worlds encode
   assumptions: that quality and cheapness pay, and that confirmed earnings surprises drift. A
   strategy doing well there shows it harvests the assumed effect, not that the effect exists.
-- **Real histories** (71 DAX 40 / EURO STOXX 50 names, 14 phases from 2000 to 2025, plus
+- **Real histories** (72 DAX 40 / EURO STOXX 50 names, 14 phases from 2000 to 2025, plus
   2005–2025 as a whole and split into 2005–2015 and 2016–2025). Limits:
   - **Today's index members only.** Companies that went bankrupt or were dropped are missing
     (Wirecard is not in the data), and companies that were promoted because they rose
@@ -52,76 +52,79 @@ sc-lab walkforward --data real us # each year, follow the algorithm with the bes
 
 ## Results, shipped playbooks
 
-Return % / maximum drawdown %. Synthetic phases are the mean of seeds 4–6, which were not used
-for tuning. "Budget grows" lets budget and order limits grow with the account (`v3c`).
+Return % / maximum drawdown %, European universe, from `sc-lab run --seeds 4 5 6 --pivot`.
+Synthetic phases are the mean of seeds 4–6, which were not used for tuning. The second table
+lets budget and order limits grow with the account (`--variants v3c`). Histories as fetched on
+2026-11-23; the source revises them, and a refetch moves long results by around a tenth.
 
-| phase | index | S&P 500 | MSCI World | momentum-trend | quality-value | dividend | news-event |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| bull | +70 / -9 | – | – | +51 / -11 | +68 / -11 | +56 / -9 | +6 / -14 |
-| bear | -35 / -47 | – | – | -23 / -32 | -16 / -30 | -12 / -24 | -1 / -6 |
-| crash_v | +26 / -33 | – | – | +10 / -31 | +29 / -28 | +16 / -18 | +9 / -12 |
-| sideways | +15 / -16 | – | – | +4 / -19 | +14 / -19 | +12 / -12 | +9 / -6 |
-| bubble_burst | +5 / -45 | – | – | +20 / -37 | +11 / -37 | +10 / -32 | +21 / -7 |
-| rate_shock | +1 / -26 | – | – | +1 / -22 | +1 / -25 | +3 / -13 | +4 / -13 |
-| geo_shock | +22 / -22 | – | – | +11 / -23 | +20 / -23 | +19 / -21 | -12 / -20 |
-| rotation | +21 / -9 | – | – | +6 / -15 | +31 / -11 | +25 / -10 | +13 / -8 |
-| earnings_storm | +10 / -17 | – | – | +9 / -18 | +17 / -20 | +22 / -11 | +33 / -7 |
-| dotcom_bust_2000_03 | -27 / -45 | – | – | -35 / -39 | – | -23 / -30 | -59 / -65 |
-| bull_2003_07 | +251 / -14 | – | – | +155 / -17 | – | +148 / -8 | +42 / -11 |
-| financial_crisis_2007_09 | -49 / -57 | -43 / -51 | -64 / -68 | -42 / -46 | – | -45 / -54 | -7 / -15 |
-| recovery_2009_10 | +95 / -12 | +63 / -13 | +65 / -11 | +45 / -12 | – | +5 / -12 | +16 / -11 |
-| euro_crisis_2011_12 | -5 / -27 | +26 / -17 | +12 / -17 | -3 / -30 | – | +5 / -26 | -8 / -24 |
-| bull_2012_15 | +90 / -13 | +82 / -7 | +68 / -24 | +66 / -17 | – | +68 / -10 | +19 / -14 |
-| sideways_2015_16 | -1 / -22 | +4 / -18 | -2 / -23 | +1 / -17 | – | -6 / -22 | -14 / -22 |
-| bull_2017 | +19 / -5 | +8 / -9 | +8 / -7 | +49 / -5 | – | +9 / -5 | +23 / -12 |
-| selloff_2018 | -11 / -18 | -0 / -19 | -5 / -15 | -8 / -18 | – | -9 / -15 | -11 / -13 |
-| covid_2020 | +6 / -40 | +5 / -33 | +4 / -34 | +24 / -31 | – | -26 / -45 | -23 / -33 |
-| bull_2021 | +22 / -7 | +40 / -5 | +33 / -5 | +12 / -8 | – | +10 / -8 | +5 / -11 |
-| rate_shock_2022 | -6 / -22 | -13 / -17 | -14 / -17 | -17 / -25 | – | +4 / -18 | -13 / -14 |
-| bull_2023_24 | +50 / -10 | +62 / -9 | +51 / -8 | +52 / -8 | – | +18 / -8 | +4 / -23 |
-| year_2025 | +29 / -14 | +4 / -23 | +8 / -22 | +60 / -17 | – | +37 / -19 | +7 / -11 |
-| two_decades_2005_25 | +1268 / -57 | +877 / -51 | +316 / -68 | +536 / -32 | – | +257 / -53 | +19 / -45 |
-| tune_2005_15 | +280 / -57 | +163 / -51 | +42 / -68 | +181 / -32 | – | +133 / -53 | +38 / -23 |
-| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +183 / -32 | – | +84 / -40 | -30 / -54 |
-| two_decades_2005_25, budget grows | +1268 / -57 | +877 / -51 | +316 / -68 | +2698 / -39 | – | +553 / -60 | +27 / -51 |
-| tune_2005_15, budget grows | +280 / -57 | +163 / -51 | +42 / -68 | +281 / -36 | – | +182 / -60 | +50 / -25 |
-| check_2016_25, budget grows | +260 / -40 | +271 / -33 | +192 / -34 | +381 / -35 | – | +85 / -46 | -49 / -59 |
+| phase | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | quality-value | dividend | news-event |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| bull | +70 / -9 | – | – | +51 / -11 | +43 / -11 | +68 / -11 | +56 / -9 | +6 / -14 |
+| bear | -35 / -47 | – | – | -23 / -32 | -19 / -22 | -16 / -30 | -12 / -24 | -1 / -6 |
+| crash_v | +26 / -33 | – | – | +10 / -31 | +7 / -21 | +29 / -28 | +16 / -18 | +9 / -12 |
+| sideways | +15 / -16 | – | – | +4 / -19 | -3 / -21 | +14 / -19 | +12 / -12 | +9 / -6 |
+| bubble_burst | +5 / -45 | – | – | +20 / -37 | +26 / -22 | +11 / -37 | +10 / -32 | +21 / -7 |
+| rate_shock | +1 / -26 | – | – | +1 / -22 | -8 / -24 | +1 / -25 | +3 / -13 | +4 / -13 |
+| geo_shock | +22 / -22 | – | – | +11 / -23 | +3 / -26 | +20 / -23 | +19 / -21 | -12 / -20 |
+| rotation | +21 / -9 | – | – | +6 / -15 | +1 / -17 | +31 / -11 | +25 / -10 | +13 / -8 |
+| earnings_storm | +10 / -17 | – | – | +9 / -18 | -6 / -21 | +17 / -20 | +22 / -11 | +33 / -7 |
+| dotcom_bust_2000_03 | -26 / -44 | – | – | -35 / -38 | -30 / -31 | – | -23 / -30 | -57 / -61 |
+| bull_2003_07 | +252 / -14 | – | – | +154 / -17 | +96 / -12 | – | +158 / -8 | +39 / -11 |
+| financial_crisis_2007_09 | -49 / -57 | -43 / -51 | -64 / -68 | -42 / -47 | -4 / -7 | – | -48 / -57 | -3 / -12 |
+| recovery_2009_10 | +96 / -12 | +63 / -13 | +65 / -11 | +47 / -12 | +33 / -14 | – | +5 / -12 | +11 / -14 |
+| euro_crisis_2011_12 | -5 / -27 | +26 / -17 | +12 / -17 | -3 / -30 | +17 / -9 | – | +5 / -26 | -8 / -24 |
+| bull_2012_15 | +90 / -13 | +82 / -7 | +68 / -24 | +68 / -18 | +52 / -18 | – | +67 / -10 | +26 / -12 |
+| sideways_2015_16 | -1 / -22 | +4 / -18 | -2 / -23 | +1 / -17 | -2 / -17 | – | -11 / -23 | -14 / -22 |
+| bull_2017 | +19 / -5 | +8 / -9 | +8 / -7 | +49 / -5 | +15 / -5 | – | +11 / -4 | +23 / -12 |
+| selloff_2018 | -11 / -18 | -0 / -19 | -5 / -15 | -9 / -19 | -17 / -19 | – | -12 / -17 | -10 / -13 |
+| covid_2020 | +6 / -40 | +5 / -33 | +4 / -34 | +24 / -31 | +3 / -14 | – | -26 / -45 | -24 / -34 |
+| bull_2021 | +22 / -7 | +40 / -5 | +33 / -5 | +13 / -8 | +13 / -8 | – | +10 / -8 | +5 / -11 |
+| rate_shock_2022 | -5 / -22 | -13 / -17 | -14 / -17 | -16 / -25 | -14 / -15 | – | +4 / -18 | -13 / -14 |
+| bull_2023_24 | +49 / -10 | +62 / -9 | +51 / -8 | +54 / -7 | +55 / -9 | – | +18 / -8 | +3 / -23 |
+| year_2025 | +29 / -15 | +4 / -23 | +8 / -22 | +60 / -17 | +41 / -6 | – | +37 / -19 | +7 / -11 |
+| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +498 / -34 | +291 / -13 | – | +249 / -53 | +19 / -45 |
+| tune_2005_15 | +279 / -57 | +163 / -51 | +42 / -68 | +189 / -34 | +197 / -13 | – | +136 / -53 | +40 / -25 |
+| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +259 / -33 | +123 / -22 | – | +85 / -39 | -28 / -55 |
+
+Budget growing with the account:
+
+| phase | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | quality-value | dividend | news-event |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +2435 / -38 | +1578 / -27 | – | +589 / -59 | +12 / -53 |
+| tune_2005_15 | +279 / -57 | +163 / -51 | +42 / -68 | +308 / -38 | +441 / -18 | – | +197 / -59 | +43 / -29 |
+| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +423 / -34 | +128 / -27 | – | +78 / -47 | -52 / -61 |
 
 ## Did the strategies beat the S&P 500 and the MSCI World?
 
-**As shipped, with a fixed budget: no.** Over 2005–2025 the S&P 500 made +877 % in EUR and
-momentum +536 %, dividend +257 %, news-event +19 %. Momentum is ahead of the MSCI World
-(+316 %, understated before 2008) with half its drawdown.
+**As shipped, with a fixed budget: no.** Over 2005–2025 the S&P 500 made +877 % in EUR,
+momentum-trend +498 %, momentum-defensive +291 %, dividend +249 %, news-event +19 %. The two
+momentum templates are near or ahead of the MSCI World (+316 %, understated before 2008) with
+half and a fifth of its drawdown.
 
 The largest single reason is not stock picking. The budget is a fixed euro amount and orders are
 capped at 250 EUR, so profits are never reinvested: after a few good years most of the account
 is cash. Buy-and-hold compounds, the strategies do not. That is a deliberate safety choice, and
 it makes a 20-year comparison lopsided.
 
-**With a budget that grows with the account**, momentum reaches +2,698 % over 2005–2025
-(drawdown -39 %) against +877 % for the S&P 500 and +1,268 % for the equal-weight index, and is
-ahead of the S&P 500 in both halves (+281 % against +163 % in 2005–2015, +381 % against +271 %
-in 2016–2025). Dividend (+553 %) and news-event (+27 %) stay behind either way.
+**With a budget that grows with the account**, momentum-trend reaches +2,435 % over 2005–2025
+(drawdown -38 %) and momentum-defensive +1,578 % (-27 %), against +877 % for the S&P 500 and
++1,264 % for the equal-weight index. momentum-trend is ahead of the S&P 500 in both halves;
+momentum-defensive is far ahead in 2005–2015 and behind in 2016–2025 (+128 % against +271 %).
+Dividend (+589 %) and news-event (+12 %) stay behind either way.
 
-How much of that to believe:
+How much of that to believe is what the rest of this document is about. In short:
 
-- The rules were chosen on 2005–2015 and only checked on 2016–2025. The family they come from
-  (rank exit at 60–80 %, market filter on) beat the S&P 500 in both halves in all 12 members
-  tried, with returns between +238 % and +408 % in the first half and +380 % and +1,265 % in the
-  second. That spread is the noise: eight positions, and a handful of stocks carry the result.
-- Without the nine biggest winners of the universe (argenx, Rheinmetall, ASML, Ferrari, Hermès,
-  Fresenius, Inditex, AB InBev, Volkswagen) it is +1,410 % over 2005–2025 against +977 % for
-  the index and +877 % for the S&P 500, measured with an empty screen (the shipped screen asks
-  for a 1-year return of at least 10 %, which moved 2005–2015 from +381 % to +281 % on the full
-  universe: another view of the noise).
-- The survivorship bias described above is not removed by any of this. A momentum strategy in
-  2019 would have held Wirecard.
-- In short phases there is no pattern of beating the S&P 500: ahead in 2017, 2020 and 2025,
-  behind in most of the others.
+- Eight stocks picked at random from this universe and held also beat the S&P 500 in most
+  samples (see the tournament). The universe is today's index members; "beats the S&P 500"
+  mostly measures that.
+- Against the fair yardsticks, the index of the same universe and random picks, leader
+  rotation is ahead in Europe, not in the US, and with a market exit about level or ahead in
+  both.
+- In single phases there is no pattern of beating the S&P 500: momentum-trend is ahead in
+  2017, 2020 and 2025 and behind in most others.
 
-So: the rotation rule plus reinvested profits beat both benchmarks in this replay, on a biased
-universe, with a wide error band. It is a reason to run it on paper, not evidence that it will
-beat an ETF with real money.
+So: a reason to run the momentum templates on paper, not evidence that they will beat an ETF
+with real money.
 
 ## The momentum playbook, three versions
 
@@ -129,12 +132,12 @@ Mean over the phases without the long windows:
 
 | playbook | data | return % | edge % | max drawdown % | buys | fees EUR | win % |
 |---|---|---:|---:|---:|---:|---:|---:|
-| v1 | synthetic | 11.5 | -2.4 | -21.5 | 87.1 | 164.1 | 28.8 |
-| v2 | synthetic | 8.0 | -5.0 | -18.6 | 39.6 | 71.5 | 32.5 |
+| v1 | synthetic | 9.9 | -4.1 | -22.2 | 88.2 | 166.2 | 28.6 |
+| v2 | synthetic | 8.1 | -4.9 | -18.5 | 39.5 | 71.4 | 32.5 |
 | v3 | synthetic | 9.9 | -3.7 | -23.3 | 31.6 | 54.5 | 41.4 |
-| v1 | real | 11.4 | -18.3 | -20.1 | 80.6 | 148.3 | 30.0 |
-| v2 | real | 19.5 | -10.3 | -17.8 | 32.0 | 53.9 | 35.8 |
-| v3 | real | 25.6 | -4.7 | -20.7 | 26.3 | 39.8 | 46.0 |
+| v1 | real | 10.6 | -19.5 | -20.7 | 83.3 | 153.7 | 29.1 |
+| v2 | real | 19.8 | -10.0 | -17.5 | 32.6 | 54.9 | 36.0 |
+| v3 | real | 26.1 | -4.4 | -20.7 | 26.1 | 39.5 | 46.6 |
 
 - **v1** ran daily and sold on any close below the 200-day average. It bought 50–150 times per
   phase, won 30 % of its trades and paid 75–275 EUR in fees on a 2,000 EUR budget.
@@ -147,7 +150,7 @@ Mean over the phases without the long windows:
   recovered. Fewest trades, highest win rate, best return on real data (in the synthetic worlds between
   v1 and v2). The price is the
   drawdown: nothing sells in a crash except the ranking, so it loses about as much as the
-  market in 2007–09 (-42 % against -12 % for v2). Putting the 200-day exit back keeps the
+  market in 2007–09 (-42 %). Putting the 200-day exit back keeps the
   drawdown near -25 % and gives up about a third of the return.
 
 Also tried without a consistent benefit: ranking by 6-month or 12-1 month return, a 20 % trailing stop,
@@ -161,9 +164,7 @@ days late barely moves the means.
 budget that grows with the account. They are ranked by the tuning window 2005–2015 alone. The
 columns to its right were not used to rank: the check window 2016–2025, twelve replays of
 2005–2025 on a random 70 % of the universe each, and the synthetic worlds (seeds 4–6).
-% p.a. / maximum drawdown. Histories refetched on 2026-11-23; the tables above are from the
-fetch of 2026-11-10, and the refetch alone moved the shipped playbook over 2005–2025 from
-+2,698 % to +2,435 %.
+% p.a. / maximum drawdown.
 
 | algorithm | 2005–15 % p.a. / drawdown | 2016–25 % p.a. / drawdown | samples: median % p.a. | worst % p.a. | beat S&P 500 | beat index | median drawdown | median Sharpe | synthetic return % | synthetic edge % |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -480,21 +481,24 @@ were tried; none improved the edge on both data sets.
 
 - **Long bull markets** (2003–07, 2012–15, 2023–24): every strategy makes money and, with a
   fixed budget, nearly every one lags the index, because it is never fully invested.
-- **Long bear markets** (2000–03, 2007–09): the market filter stops new buys, but v3 holds what
-  it has. Momentum falls with the market; so does dividend, where the cut that triggers the
+- **Long bear markets** (2000–03, 2007–09): the market filter stops new buys, but
+  momentum-trend holds what it has and falls with the market (-42 % in 2007–09).
+  momentum-defensive is out of the market (-4 %). Dividend falls too: the cut that triggers the
   sale comes after the fall.
-- **Fast crash and rebound** (2020): v3's best phase against v2 (+24 % against -10 %), because
-  it does not sell at the low. Dividend (-26 %) and news-event (-23 %) do.
+- **Fast crash and rebound** (2020): momentum-trend's best phase (+24 %), because it does not
+  sell at the low. momentum-defensive sells and buys back higher (+3 %); dividend (-26 %) and
+  news-event (-24 %) sell on weakness.
 - **Sideways and rotation** (2015–16, synthetic rotation): momentum earns nothing; quality and
   dividend are indifferent to it.
-- **Rate shock** (2022): momentum's worst phase against the index (-17 % against -6 %): last
-  year's winners were what got sold. Dividend names held up (+4 %).
-- **Narrow trends** (2017, 2025): momentum is far ahead of every benchmark.
+- **Rate shock** (2022): momentum's worst phase against the index (-16 % and -14 % against
+  -5 %): last year's winners were what got sold. Dividend names held up (+4 %).
+- **Narrow trends** (2017, 2025): momentum-trend is far ahead of every benchmark.
 
 ## Conclusions by strategy
 
-- **momentum-trend**: the only strategy with a case against the benchmarks, and only with
-  reinvested profits. Expect drawdowns of 30–40 %.
+- **momentum-trend** and **momentum-defensive**: the only strategies with a case against the
+  benchmarks, and only with reinvested profits. Expect drawdowns of 30–50 % from the first and
+  25–35 % from the second, which trades more and lags in markets that recover quickly.
 - **quality-value**: best risk-adjusted result in the synthetic worlds, by construction.
   Untested on real data. The agent run on German names had no fundamentals either (SEC filings
   cover US issuers), so this strategy stands on the least evidence.

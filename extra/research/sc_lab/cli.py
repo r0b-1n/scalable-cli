@@ -81,6 +81,29 @@ def table(rows: list[dict[str, Any]]) -> str:
     return "\n".join(out)
 
 
+def pivot(rows: list[dict[str, Any]]) -> str:
+    """Markdown: one line per phase and variant, one column per strategy, as return % / maximum drawdown %."""
+    strategies = list(dict.fromkeys(r["strategy"] for r in rows))
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for row in rows:
+        groups.setdefault((row["phase"], row["variant"]), []).append(row)
+    several = len({variant for _, variant in groups}) > 1
+
+    def pair(g: list[dict[str, Any]], a: str, b: str) -> str:
+        g = [r for r in g if r.get(a) is not None]
+        return f"{fmean(r[a] for r in g):+.0f} / {fmean(r[b] for r in g):.0f}" if g else "–"
+
+    out = ["| phase | index | S&P 500 | MSCI World | " + " | ".join(strategies) + " |", "|---|---:|---:|---:|" + "---:|" * len(strategies)]
+    for (phase, variant), g in groups.items():
+        held = [pair(g[:1] if g[0]["kind"] == "real" else g, f"{k}_pct", f"{k}_drawdown_pct") for k in ("benchmark", "sp500", "msci_world")]
+        cells = []
+        for s in strategies:
+            mine = [r for r in g if r["strategy"] == s]
+            cells.append("–" if not any(r["buys"] for r in mine) else pair(mine, "return_pct", "max_drawdown_pct"))
+        out.append(f"| {phase}{f' ({variant})' if several else ''} | " + " | ".join(held + cells) + " |")
+    return "\n".join(out)
+
+
 TUNE, CHECK = "tune_2005_15", "check_2016_25"
 
 
@@ -181,6 +204,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--strategies", nargs="+", default=list(BASELINE), choices=list(BASELINE))
     r.add_argument("--sell-delay", type=int, default=1, help="trading days the owner takes to approve a sell")
     r.add_argument("--out", type=Path, help="write every row as JSON")
+    r.add_argument("--pivot", action="store_true", help="compact table: strategies as columns, return / drawdown")
     r.add_argument("--data", nargs="+", default=["real"], help="fetched universes to replay together (see fetch --name)")
     t = sub.add_parser("tournament", help="algorithms against each other: tuning window, check window, random parts of the universe, synthetic worlds")
     t.add_argument("--slot", default="momentum-trend", choices=SLOTS, help="strategy whose rules the candidates vary")
@@ -237,7 +261,7 @@ def main(argv: list[str] | None = None) -> int:
     rows = matrix(scenarios=args.scenarios, phases=phases, seeds=args.seeds, variants=variants, strategies=args.strategies, sell_delay=args.sell_delay, real_paths=real_paths)
     if args.out:
         args.out.write_text(json.dumps(rows, indent=1), encoding="utf-8")
-    print(table(rows))
+    print(pivot(rows) if args.pivot else table(rows))
     return 0
 
 

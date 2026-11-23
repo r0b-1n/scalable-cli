@@ -11,7 +11,7 @@ from unittest import mock
 from sc_lab import data, world
 from sc_lab.backtest import Lens, run
 from sc_lab.candidates import BY_SLOT, CANDIDATES
-from sc_lab.cli import leaderboard, walk_forward
+from sc_lab.cli import leaderboard, pivot, walk_forward
 from sc_lab.policy import BASELINE, VARIANTS, Policy
 
 
@@ -173,6 +173,17 @@ class TournamentTest(unittest.TestCase):
         self.assertTrue(lines[2].startswith("| b | 9.0 / -10 | 1.0 / -10 | 7.0 | 7.0 | 1/1 | 0/1 |"))
         self.assertTrue(lines[3].startswith("| a | 5.0 / -10 | – |"))
         self.assertIn("hold the S&P 500", lines[5])
+
+
+class PivotTest(unittest.TestCase):
+    def test_strategies_become_columns_and_idle_ones_a_dash(self) -> None:
+        def row(strategy, ret, buys, seed):
+            return {"kind": "synthetic", "phase": "bull", "variant": "v3", "seed": seed, "strategy": strategy, "return_pct": ret, "max_drawdown_pct": -10.0,
+                    "benchmark_pct": 20.0, "benchmark_drawdown_pct": -5.0, "buys": buys}  # fmt: skip
+
+        lines = pivot([row("a", 10.0, 3, 1), row("a", 30.0, 3, 2), row("b", 0.0, 0, 1), row("b", 0.0, 0, 2)]).splitlines()
+        self.assertEqual(lines[0], "| phase | index | S&P 500 | MSCI World | a | b |")
+        self.assertEqual(lines[2], "| bull | +20 / -5 | – | – | +20 / -10 | – |")
 
 
 class WalkForwardTest(unittest.TestCase):
