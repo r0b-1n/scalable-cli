@@ -11,8 +11,9 @@ A policy is a strategy id plus parameters; variants differ only in parameters.
 from __future__ import annotations
 
 import json
+import random
 from pathlib import Path
-from statistics import median
+from statistics import fmean, median
 from typing import Any
 
 from sc_research.research import SCREEN
@@ -32,7 +33,7 @@ BASELINE: dict[str, dict[str, Any]] = {
 # Shared optional parameters and their neutral values.
 NEUTRAL = {
     "cooldown_days": 0,  # no rebuy this long after a sale
-    "regime": None,  # "trend": buy only while the index is above its 200-day average; "calm": also not in a sell-off
+    "regime": None,  # buy only while: "trend" the index is above its 200-day average; "calm" and not in a sell-off; "breadth" half the universe is above its own; a benchmark's name: that one instead of the index
     "trail_pct": None,  # sell this far below the highest close since the purchase
     "max_volatility_pct": None,
     "min_return_1m_pct": None,
@@ -40,7 +41,20 @@ NEUTRAL = {
     "min_vs_sma_200d_pct": None,  # buy only this far above the 200-day average
     "entry_rank_pct": None,  # buy only among the best this many percent of the universe by the ranking metric
     "exit_rank_pct": None,  # sell once a position is no longer among them
+    "max_hold_days": None,  # sell after this many trading days
+    "take_profit_pct": None,  # sell this far above the purchase price
+    "market_exit": False,  # sell everything once the market filter (`regime`) fails
+    "market_exit_band_pct": 0,  # ... by this much: the index this far below its 200-day average
 }
+
+
+def score(p: dict[str, Any], isin: str, day: int, m: dict[str, float]) -> float:
+    """The ranking value, higher is better. `rank` names a metric, "-metric" prefers low values,
+    "random" is a control that reshuffles every 21 days."""
+    rank = p["rank"]
+    if rank == "random":
+        return random.Random(f"{isin}:{day // 21}").random()
+    return -m[rank[1:]] if rank.startswith("-") else m[rank]
 
 
 class Policy:
@@ -57,7 +71,7 @@ class Policy:
     def _rank_pct(self, v: View, isin: str) -> float:
         """Where a security stands by the ranking metric: 0 is the best of the universe, 100 the worst."""
         if self._ranks[0] != v.day:
-            order = sorted(((m[self.p["rank"]], i) for i in v.world.securities if (m := v.m(i))), reverse=True)
+            order = sorted(((score(self.p, i, v.day, m), i) for i in v.world.securities if (m := v.m(i))), reverse=True)
             self._ranks = (v.day, {i: n / len(order) * 100 for n, (_, i) in enumerate(order)})
         return self._ranks[1].get(isin, 100.0)
 
@@ -88,11 +102,18 @@ class Policy:
 
     def exits(self, v: View) -> list[tuple[str, str]]:
         """(isin, reason) for every position with a kill criterion."""
-        out = []
+        out, p = [], self.p
+        flee = p["market_exit"] and p["regime"] and not _market_ok(v, p["regime"], p["market_exit_band_pct"])
         for isin, pos in v.positions.items():
             m = v.m(isin)
             price = v.world.securities[isin].closes[v.day]
             reason = self._exit(v, self.p, pos, m, price)
+            if not reason and flee:
+                reason = "market below its 200-day average"
+            if not reason and p["max_hold_days"] is not None and v.day - pos.day >= p["max_hold_days"]:
+                reason = f"{p['max_hold_days']} days passed"
+            if not reason and p["take_profit_pct"] is not None and price >= pos.price * (1 + p["take_profit_pct"] / 100):
+                reason = "profit target"
             if not reason and self.p["trail_pct"] is not None and price <= pos.peak * (1 - self.p["trail_pct"] / 100):
                 reason = "trailing stop"
             if not reason and self.p["exit_rank_pct"] is not None and self._rank_pct(v, isin) >= self.p["exit_rank_pct"]:
@@ -102,9 +123,19 @@ class Policy:
         return out
 
 
-def _market_ok(v: View, mode: str) -> bool:
-    r = v.lens.regime(v.day)
-    if r["vs_sma_200d_pct"] <= 0:
+def _market_ok(v: View, mode: str, band: float = 0) -> bool:
+    if mode == "breadth":  # what the agent reads from screen_universe: half the universe above its 200-day average
+        above = [m["vs_sma_200d_pct"] > 0 for i in v.world.securities if (m := v.m(i))]
+        return bool(above) and sum(above) / len(above) * 100 >= 50 - band
+    if mode == "distance":  # the universe's average distance from the 200-day average, also in screen_universe
+        gaps = [m["vs_sma_200d_pct"] for i in v.world.securities if (m := v.m(i))]
+        return bool(gaps) and fmean(gaps) > -band
+    series = v.world.benchmarks.get(mode) or []  # a benchmark by name: an ETF the agent can look up
+    recent = [x for x in series[max(0, v.day - 199) : v.day + 1] if x]
+    if len(recent) == 200:
+        return (recent[-1] / fmean(recent) - 1) * 100 > -band
+    r = v.lens.regime(v.day)  # also for a benchmark without 200 days of history, and in synthetic worlds
+    if r["vs_sma_200d_pct"] <= -band:
         return False
     return mode != "calm" or (r["return_1m_pct"] > -6 and r["volatility_1m_pct"] < 30)
 
@@ -138,7 +169,7 @@ def _momentum_entry(v: View, p: dict[str, Any], isin: str, m: dict[str, float]) 
     if any(not e.confirmed for e in recent if e.day > v.day - 15):
         return None
     backed = any(e.confirmed and e.sentiment >= 0.3 for e in recent)
-    return m[p["rank"]] + (10 if backed else 0)
+    return score(p, isin, v.day, m) + (10 if backed and p["rank"] == "return_pct" else 0)
 
 
 def _momentum_exit(v: View, p: dict[str, Any], pos: Any, m: dict[str, float] | None, price: float) -> str | None:
@@ -235,9 +266,7 @@ def _news_exit(v: View, p: dict[str, Any], pos: Any, m: dict[str, float] | None,
         return f"{p['stop_pct']}% below purchase"
     if _bad_news(v, pos.isin, pos.day - 1):
         return "event reversed"
-    if v.day - pos.day >= p["max_hold_days"]:
-        return f"{p['max_hold_days']} days passed"
-    return None
+    return None  # the holding period is the shared `max_hold_days`
 
 
 RULES = {

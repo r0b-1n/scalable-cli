@@ -39,6 +39,7 @@ NAMES = (
 SUFFIX = {"Technology": "Systems", "Healthcare": "Pharma", "Financials": "Bank", "Industrials": "Industries", "Consumer": "Brands", "Energy": "Energy", "Utilities": "Utilities", "Telecom": "Telecom"}
 TREND = 0.15  # annual spread of company-specific trends; sets how well past returns predict future ones
 WARMUP = 560  # trading days of ordinary market before a scenario starts: enough for 200-day and 1-year metrics
+LAST_DAY = dt.date(2025, 12, 31)  # fixed: metrics look back by the calendar, so results would move with the run date
 
 
 @dataclass
@@ -164,12 +165,12 @@ def business_days(count: int, end: dt.date) -> list[dt.date]:
     return out[::-1]
 
 
-def synthetic(scenario: str, seed: int = 1, *, end: dt.date | None = None) -> World:
+def synthetic(scenario: str, seed: int = 1, *, end: dt.date = LAST_DAY) -> World:
     title, segments = SCENARIOS[scenario]
     rng = random.Random(f"{scenario}:{seed}")
     regimes = [NORMAL] * WARMUP + [s for s in segments for _ in range(s["days"])]
     n = len(regimes)
-    world = World(f"{scenario}#{seed}", business_days(n, end or dt.date.today()), {}, start=WARMUP)
+    world = World(f"{scenario}#{seed}", business_days(n, end), {}, start=WARMUP)
     ev = world.events
 
     # Market path: each regime's noise is centred, so the regime delivers exactly its return.

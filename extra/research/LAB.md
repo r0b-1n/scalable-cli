@@ -9,6 +9,7 @@ sc-lab fetch                      # once: daily histories + dividends, S&P 500 a
 sc-lab run                        # all phases, shipped playbooks ("v3")
 sc-lab run --variants v1 v2 v3 v3c --seeds 4 5 6 --out rows.json
 sc-lab run --strategies momentum-trend --variants-file my.json --variants a b   # try parameters
+sc-lab tournament                 # 48 price-based algorithms against each other, with robustness checks
 ```
 
 ## What is replayed, and what is not
@@ -149,6 +150,98 @@ Also tried without a consistent benefit: ranking by 6-month or 12-1 month return
 monthly instead of weekly runs, parking idle cash in an MSCI World ETF (it adds the ETF's
 drawdown to a strategy whose point is to be out of the market). Approving sells 0, 1, 3 or 5
 days late barely moves the means.
+
+## Tournament: 48 price-based algorithms against each other
+
+`sc-lab tournament` runs the candidates of `sc_lab/candidates.py` in the momentum slot, with a
+budget that grows with the account. They are ranked by the tuning window 2005–2015 alone. The
+columns to its right were not used to rank: the check window 2016–2025, twelve replays of
+2005–2025 on a random 70 % of the universe each, and the synthetic worlds (seeds 4–6).
+% p.a. / maximum drawdown. Histories refetched on 2026-11-23; the tables above are from the
+fetch of 2026-11-10, and the refetch alone moved the shipped playbook over 2005–2025 from
++2,698 % to +2,435 %.
+
+| algorithm | 2005–15 % p.a. / drawdown | 2016–25 % p.a. / drawdown | samples: median % p.a. | worst % p.a. | beat S&P 500 | beat index | median drawdown | median Sharpe | synthetic return % | synthetic edge % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| flee_top10 | 18.4 / -22 | 19.8 / -17 | 16.4 | 12.4 | 12/12 | 10/12 | -21 | 1.02 | 4.2 | -6.7 |
+| flee_exit80 | 18.1 / -20 | 21.7 / -18 | 18.0 | 15.0 | 12/12 | 12/12 | -20 | 1.12 | 4.8 | -8.5 |
+| flee_trail25 | 17.6 / -21 | 19.3 / -17 | 16.5 | 13.3 | 12/12 | 12/12 | -21 | 1.04 | 6.6 | -6.5 |
+| leaders_blend_flee | 17.3 / -21 | 19.6 / -17 | 16.8 | 13.3 | 12/12 | 12/12 | -21 | 1.05 | 6.3 | -6.8 |
+| flee_world | 16.8 / -18 | 8.2 / -28 | 13.9 | 12.8 | 12/12 | 10/12 | -26 | 0.96 | 5.0 | -8.0 |
+| leaders_flee | 16.1 / -18 | 17.9 / -17 | 16.5 | 13.6 | 12/12 | 12/12 | -21 | 1.05 | 5.0 | -8.0 |
+| leaders_trail25 | 16.1 / -22 | 13.9 / -29 | 16.1 | 12.8 | 12/12 | 11/12 | -33 | 0.94 | 8.6 | -5.4 |
+| flee_12_1 | 15.8 / -21 | 17.4 / -19 | 15.8 | 12.0 | 12/12 | 11/12 | -21 | 1.04 | 3.8 | -9.4 |
+| flee_world_band2 | 15.4 / -19 | 13.1 / -31 | 12.4 | 10.4 | 10/12 | 5/12 | -36 | 0.82 | 6.7 | -7.2 |
+| flee_sp500 | 15.2 / -16 | 11.3 / -25 | 11.7 | 9.5 | 7/12 | 1/12 | -34 | 0.80 | 5.0 | -8.0 |
+| leaders_stop15 | 15.0 / -37 | 21.5 / -33 | 15.9 | 13.9 | 12/12 | 12/12 | -39 | 0.90 | 10.9 | -3.7 |
+| flee_per_risk | 15.0 / -21 | 12.9 / -18 | 14.0 | 10.9 | 11/12 | 8/12 | -21 | 0.97 | 6.6 | -6.5 |
+| leaders_top10 | 14.9 / -38 | 27.0 / -33 | 15.7 | 14.1 | 12/12 | 12/12 | -40 | 0.90 | 8.9 | -3.4 |
+| flee_band3 | 14.9 / -29 | 18.6 / -22 | 14.7 | 12.4 | 12/12 | 9/12 | -31 | 0.89 | 8.8 | -5.4 |
+| leaders_blend | 14.8 / -37 | 23.0 / -39 | 17.1 | 15.8 | 12/12 | 12/12 | -38 | 0.92 | 10.9 | -3.4 |
+| breakout | 14.4 / -22 | 11.4 / -27 | 12.2 | 11.3 | 12/12 | 3/12 | -31 | 0.82 | 13.0 | -1.2 |
+| leaders_top30 | 14.4 / -36 | 21.1 / -34 | 16.0 | 13.8 | 12/12 | 12/12 | -42 | 0.88 | 9.9 | -4.7 |
+| leaders_calm | 14.2 / -38 | 18.9 / -34 | 17.0 | 13.9 | 12/12 | 12/12 | -42 | 0.93 | 12.0 | -2.2 |
+| leaders_world | 14.2 / -37 | 16.9 / -36 | 16.4 | 14.1 | 12/12 | 12/12 | -38 | 0.90 | 9.9 | -4.4 |
+| flee_breadth_band10 | 13.9 / -19 | 18.6 / -18 | 14.7 | 12.1 | 12/12 | 9/12 | -23 | 0.98 | 7.6 | -4.5 |
+| leaders_12m | 13.9 / -38 | 17.6 / -34 | 16.8 | 15.3 | 12/12 | 12/12 | -43 | 0.90 | 9.9 | -4.4 |
+| leaders_breadth | 13.9 / -40 | 24.2 / -33 | 17.1 | 14.8 | 12/12 | 12/12 | -40 | 0.91 | 12.0 | -1.5 |
+| leaders_200d_wide | 13.8 / -27 | 15.4 / -29 | 15.4 | 12.6 | 12/12 | 10/12 | -29 | 0.93 | 9.3 | -4.9 |
+| flee_band6 | 13.7 / -27 | 21.8 / -22 | 15.7 | 11.8 | 12/12 | 10/12 | -32 | 0.91 | 9.8 | -4.7 |
+| leaders_exit80 | 13.7 / -47 | 29.0 / -35 | 16.8 | 12.4 | 12/12 | 11/12 | -49 | 0.90 | 10.2 | -4.4 |
+| leaders_per_risk | 13.6 / -45 | 16.9 / -34 | 14.3 | 12.3 | 12/12 | 10/12 | -43 | 0.83 | 13.8 | -0.6 |
+| leaders_12_1 | 13.5 / -40 | 22.1 / -35 | 14.4 | 13.1 | 12/12 | 12/12 | -43 | 0.83 | 11.6 | -3.0 |
+| control_random_rotate | 13.5 / -18 | 0.1 / -44 | 10.2 | 7.0 | 1/12 | 0/12 | -38 | 0.74 | 2.8 | -9.7 |
+| flee_breadth | 13.1 / -14 | 14.4 / -18 | 12.1 | 10.1 | 11/12 | 5/12 | -22 | 0.89 | 3.7 | -6.8 |
+| flee_monthly | 13.1 / -27 | 23.1 / -26 | 11.8 | 8.4 | 8/12 | 1/12 | -33 | 0.77 | 6.2 | -5.1 |
+| leaders_exit40 | 13.0 / -37 | 20.8 / -25 | 14.9 | 11.5 | 12/12 | 10/12 | -37 | 0.85 | 9.6 | -4.2 |
+| leaders_monthly | 12.3 / -35 | 26.2 / -35 | 17.6 | 13.8 | 12/12 | 12/12 | -36 | 0.92 | 9.6 | -3.5 |
+| flee_6m | 12.3 / -20 | 10.8 / -19 | 12.2 | 10.5 | 9/12 | 3/12 | -22 | 0.82 | 5.4 | -7.9 |
+| leaders_6m | 12.1 / -28 | 13.7 / -36 | 15.4 | 12.5 | 12/12 | 11/12 | -36 | 0.88 | 10.4 | -4.0 |
+| leaders_no_filter | 12.0 / -56 | 20.1 / -37 | 15.6 | 13.5 | 12/12 | 12/12 | -55 | 0.82 | 14.5 | 0.4 |
+| flee_distance_band2 | 11.9 / -21 | 16.7 / -19 | 14.7 | 11.9 | 12/12 | 10/12 | -22 | 0.97 | 6.3 | -5.7 |
+| control_random_hold | 11.7 / -66 | 18.1 / -37 | 11.8 | 10.3 | 10/12 | 2/12 | -66 | 0.65 | 9.4 | -5.1 |
+| calm_risers | 11.6 / -41 | 5.7 / -34 | 10.1 | 8.6 | 4/12 | 0/12 | -42 | 0.69 | 9.3 | -1.2 |
+| flee_distance | 11.6 / -19 | 10.3 / -24 | 12.5 | 9.8 | 9/12 | 5/12 | -21 | 0.91 | 3.6 | -7.2 |
+| flee_calm | 11.6 / -23 | 15.5 / -17 | 13.0 | 9.8 | 9/12 | 7/12 | -23 | 0.88 | 9.9 | -2.9 |
+| trend_v2 | 11.1 / -24 | 13.1 / -25 | 11.4 | 8.0 | 6/12 | 0/12 | -28 | 0.79 | 8.1 | -5.3 |
+| leaders_200d | 10.8 / -25 | 14.7 / -25 | 13.4 | 12.3 | 12/12 | 8/12 | -27 | 0.85 | 6.6 | -6.7 |
+| flee_random | 10.7 / -21 | -2.3 / -45 | 9.0 | 5.2 | 0/12 | 0/12 | -31 | 0.73 | -0.8 | -12.3 |
+| near_high | 9.3 / -40 | 14.4 / -30 | 11.6 | 10.3 | 7/12 | 3/12 | -37 | 0.74 | 10.0 | -4.3 |
+| leaders_3m | 8.7 / -34 | 13.4 / -35 | 11.2 | 9.6 | 6/12 | 0/12 | -37 | 0.69 | 4.9 | -9.1 |
+| dip_target | 6.4 / -21 | 2.5 / -28 | 6.2 | 5.3 | 0/12 | 0/12 | -22 | 0.57 | -2.2 | -11.2 |
+| pullback | 5.9 / -24 | 7.6 / -20 | 6.5 | 5.2 | 0/12 | 0/12 | -23 | 0.60 | 0.5 | -8.9 |
+| dip_20d | 1.2 / -29 | -0.4 / -39 | 4.1 | 2.7 | 0/12 | 0/12 | -26 | 0.41 | -4.7 | -13.1 |
+| *hold the index* | 12.6 / -57 | 13.4 / -40 | – | – | – | – | – | – | – | – |
+| *hold the S&P 500* | 9.0 / -51 | 13.8 / -33 | – | – | – | – | – | – | – | – |
+| *hold the MSCI World* | 3.2 / -68 | 11.1 / -34 | – | – | – | – | – | – | – | – |
+
+What it shows:
+
+- **The universe does a lot of the work.** `control_random_hold` buys eight stocks at random and
+  keeps them: 11.8 % a year in the median sample, ahead of the S&P 500 in 10 of 12. "Beats the
+  S&P 500" is therefore not a test of an algorithm here. Beating the index of the same universe
+  and beating the random control are.
+- **Picking leaders is the part that holds up.** Every rotation by strength over 6 to 12 months, with any
+  of the entry filters, exit ranks from 40 to 80 and weekly or monthly runs, lands between 14.3
+  and 17.6 % a year in the median sample and beats the index in at least 10 of 12 samples: about
+  5 points a year over the random control. Rotating at random with the same rules
+  (`control_random_rotate`) loses to the index in all 12.
+- **Short lookbacks and dip buying do not work on this data.** 3-month leaders, stocks near
+  their high, low-volatility risers and all three buy-the-dip rules end below the random control.
+- **Leaving with the market halves the drawdown; whether it costs return depends on the
+  signal.** Selling everything when the universe's own index closes below its 200-day average
+  (`leaders_flee` and relatives) keeps the return and cuts the median drawdown from -43 % to
+  -21 %, also when sells are approved five days late. The same rule on a neighbouring signal
+  gives up 2 to 5 points a year: market breadth 12.1 %, average distance from the 200-day
+  average 12.5 %, the MSCI World 13.9 %, the S&P 500 11.7 %. One good result among six ways to
+  measure the same thing is not a finding, and the agent cannot compute the one that worked. In
+  the synthetic worlds the exit costs return in every version. Timing with random picks
+  (`flee_random`) is worth nothing. So the shipped playbook keeps the market filter for buys
+  only.
+- **Stops and trend exits per stock** give up return for a smaller drawdown, as before; the 15 %
+  stop changes little.
+- Nothing here is better than the shipped rule (`leaders_12m` with a small screen) by a margin
+  larger than the spread between neighbours. It stays.
 
 ## The other playbooks
 

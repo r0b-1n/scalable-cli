@@ -6,6 +6,8 @@ import unittest
 
 from sc_lab import data, world
 from sc_lab.backtest import Lens, run
+from sc_lab.candidates import CANDIDATES
+from sc_lab.cli import leaderboard
 from sc_lab.policy import BASELINE, VARIANTS, Policy
 
 
@@ -33,6 +35,7 @@ class WorldTest(unittest.TestCase):
         self.assertEqual(a.securities[isin].closes, b.securities[isin].closes)
         self.assertNotEqual(a.securities[isin].closes, c.securities[isin].closes)
         self.assertEqual(len(a.days), len(a.securities[isin].closes))
+        self.assertEqual(a.days[-1], world.LAST_DAY)  # not today: a replay gives the same numbers on any day
 
     def test_every_scenario_builds_with_fundamentals(self) -> None:
         for name in world.SCENARIOS:
@@ -111,6 +114,53 @@ class ReplayTest(unittest.TestCase):
         fixed = run(self.lens, Hold(), *self.span, budget=300)
         grown = run(self.lens, Hold(), *self.span, budget=300, compound=True)
         self.assertGreaterEqual(grown["buys"], fixed["buys"])
+
+
+class TournamentTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.world = world.synthetic("crash_v", 1)
+        cls.lens = Lens(cls.world)
+        cls.span = (cls.world.start, len(cls.world.days) - 1)
+
+    def play(self, name: str, **changes) -> dict:
+        return run(self.lens, Policy("momentum-trend", **{**CANDIDATES[name], **changes}), *self.span, budget=2000)
+
+    def test_every_candidate_replays(self) -> None:
+        for name in CANDIDATES:
+            result = self.play(name)
+            self.assertGreaterEqual(result["buys"], result["sells"], name)
+            self.assertIn("sharpe", result)
+
+    def test_market_exit_sells_when_the_market_breaks(self) -> None:
+        self.assertIn("market below its 200-day average", self.play("leaders_flee")["exits"])
+        self.assertNotIn("market below its 200-day average", self.play("leaders_12m")["exits"])
+
+    def test_holding_period_and_profit_target_close_positions(self) -> None:
+        self.assertIn("20 days passed", self.play("dip_20d")["exits"])
+        self.assertIn("profit target", self.play("dip_target", take_profit_pct=2)["exits"])
+
+    def test_random_control_ignores_prices_and_is_reproducible(self) -> None:
+        self.assertEqual(self.play("control_random_hold"), self.play("control_random_hold"))
+        self.assertNotIn("no longer among the leaders", self.play("control_random_hold")["exits"])  # only bad news sells
+
+    def test_subset_keeps_metrics_and_narrows_the_universe(self) -> None:
+        isins = sorted(self.world.securities)[:10]
+        part = self.lens.subset(isins)
+        self.assertEqual(part.snapshot(isins[0], self.world.start), self.lens.snapshot(isins[0], self.world.start))
+        self.assertEqual(len(part.world.securities), 10)
+        self.assertNotEqual(part.index, self.lens.index)
+
+    def test_leaderboard_ranks_by_the_tuning_window(self) -> None:
+        def row(variant, phase, cagr, sample=None):
+            return {"variant": variant, "kind": "real", "phase": phase, "sample": sample, "cagr_pct": cagr, "max_drawdown_pct": -10.0, "return_pct": 50.0,
+                    "sp500_pct": 40.0, "sp500_drawdown_pct": -5.0, "benchmark_pct": 60.0, "benchmark_drawdown_pct": -5.0, "sharpe": 1.0, "days": 252}  # fmt: skip
+
+        rows = [row("a", "tune_2005_15", 5.0), row("b", "tune_2005_15", 9.0), row("b", "check_2016_25", 1.0), row("b", "two_decades_2005_25", 7.0, sample=1)]
+        lines = leaderboard(rows).splitlines()
+        self.assertTrue(lines[2].startswith("| b | 9.0 / -10 | 1.0 / -10 | 7.0 | 7.0 | 1/1 | 0/1 |"))
+        self.assertTrue(lines[3].startswith("| a | 5.0 / -10 | – |"))
+        self.assertIn("hold the S&P 500", lines[5])
 
 
 class BenchmarkTest(unittest.TestCase):

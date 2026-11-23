@@ -4,16 +4,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from statistics import fmean
+from statistics import fmean, median
 from typing import Any
 
 from sc_research import universe
 
 from . import data, world
 from .backtest import Lens, run
+from .candidates import CANDIDATES
 from .policy import BASELINE, VARIANTS, Policy
 
 _real: Lens | None = None  # per worker process
@@ -26,6 +28,9 @@ def job(spec: dict[str, Any]) -> list[dict[str, Any]]:
         _real = _real or Lens(world.load_real(Path(spec["path"])))
         lens = _real
         start, end = world.window(lens.world, *world.PHASES[spec["phase"]])
+        if spec.get("sample"):  # a random part of the universe: how much hangs on a few names
+            isins = sorted(lens.world.securities)
+            lens = lens.subset(sorted(random.Random(spec["sample"]).sample(isins, round(len(isins) * spec["share"]))))
     else:
         lens = Lens(world.synthetic(spec["phase"], spec["seed"]))
         start, end = lens.world.start, len(lens.world.days) - 1
@@ -34,17 +39,20 @@ def job(spec: dict[str, Any]) -> list[dict[str, Any]]:
         for strategy in spec["strategies"]:
             policy = Policy(strategy, **params.get(strategy, {}))
             result = run(lens, policy, start, end, budget=policy.budget, sell_delay=spec["sell_delay"], limits=params.get("limits"), park=params.get("park"), compound=params.get("compound", False))
-            rows.append({"kind": spec["kind"], "phase": spec["phase"], "seed": spec.get("seed"), "strategy": strategy, "variant": variant, **result})
+            rows.append({"kind": spec["kind"], "phase": spec["phase"], "seed": spec.get("seed"), "sample": spec.get("sample"), "strategy": strategy, "variant": variant, **result})
     return rows
 
 
 def matrix(
-    *, scenarios: list[str], phases: list[str], seeds: list[int], variants: dict[str, dict[str, Any]], strategies: list[str], sell_delay: int, real_path: Path, workers: int | None = None
-) -> list[dict[str, Any]]:
+    *, scenarios: list[str], phases: list[str], seeds: list[int], variants: dict[str, dict[str, Any]], strategies: list[str], sell_delay: int, real_path: Path, workers: int | None = None,
+    samples: int = 0, share: float = 0.7, sample_phase: str = "two_decades_2005_25",
+) -> list[dict[str, Any]]:  # fmt: skip
     """`variants` maps a name to `{strategy: parameters}`; optional entries "limits" (overrides the executor limits), "park" and "compound" (see `run`)."""
     common = {"variants": variants, "strategies": strategies, "sell_delay": sell_delay}
     specs = [{"kind": "synthetic", "phase": s, "seed": seed, **common} for s in scenarios for seed in seeds]
     specs += [{"kind": "real", "phase": p, "path": str(real_path), **common} for p in phases]
+    # `samples` replays of `sample_phase`, each on a random `share` of the universe.
+    specs += [{"kind": "real", "phase": sample_phase, "path": str(real_path), "sample": k, "share": share, **common} for k in range(1, samples + 1)]
     with ProcessPoolExecutor(workers) as pool:
         return [row for rows in pool.map(job, specs) for row in rows]
 
@@ -72,6 +80,51 @@ def table(rows: list[dict[str, Any]]) -> str:
     return "\n".join(out)
 
 
+TUNE, CHECK = "tune_2005_15", "check_2016_25"
+
+
+def _cagr(total_pct: float, days: int) -> float:
+    return ((1 + total_pct / 100) ** (252 / days) - 1) * 100
+
+
+def leaderboard(rows: list[dict[str, Any]]) -> str:
+    """Markdown ranking of a tournament, best first by the tuning window. Everything right of it was not used to rank."""
+    by: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        by.setdefault(row["variant"], []).append(row)
+
+    def line(name: str, g: list[dict[str, Any]]) -> tuple[float, str]:
+        whole = {r["phase"]: r for r in g if r["kind"] == "real" and not r["sample"]}
+        drawn = [r for r in g if r["sample"]]
+        made_up = [r for r in g if r["kind"] == "synthetic"]
+        cells = [f"{whole[p]['cagr_pct']:.1f} / {whole[p]['max_drawdown_pct']:.0f}" if p in whole else "–" for p in (TUNE, CHECK)]
+        if drawn:
+            rates = sorted(r["cagr_pct"] for r in drawn)
+            cells += [
+                f"{median(rates):.1f}",
+                f"{rates[0]:.1f}",
+                f"{sum(r['return_pct'] > r['sp500_pct'] for r in drawn)}/{len(drawn)}",
+                f"{sum(r['return_pct'] > r['benchmark_pct'] for r in drawn)}/{len(drawn)}",
+                f"{median(r['max_drawdown_pct'] for r in drawn):.0f}",
+                f"{median(r['sharpe'] for r in drawn):.2f}",
+            ]
+        else:
+            cells += ["–"] * 6
+        cells += [f"{fmean(r['return_pct'] for r in made_up):.1f}", f"{fmean(r['edge_pct'] for r in made_up):.1f}"] if made_up else ["–", "–"]
+        return (whole[TUNE]["cagr_pct"] if TUNE in whole else 0.0), f"| {name} | " + " | ".join(cells) + " |"
+
+    out = [
+        "| algorithm | 2005–15 % p.a. / drawdown | 2016–25 % p.a. / drawdown | samples: median % p.a. | worst % p.a. | beat S&P 500 | beat index | median drawdown | median Sharpe | synthetic return % | synthetic edge % |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    out += [text for _, text in sorted((line(name, g) for name, g in by.items()), reverse=True)]
+    any_row = {r["phase"]: r for r in rows if r["kind"] == "real" and not r["sample"]}
+    for label, key in (("*hold the index*", "benchmark"), ("*hold the S&P 500*", "sp500"), ("*hold the MSCI World*", "msci_world")):
+        cells = [f"{_cagr(any_row[p][key + '_pct'], any_row[p]['days']):.1f} / {any_row[p][key + '_drawdown_pct']:.0f}" if p in any_row and any_row[p].get(key + "_pct") is not None else "–" for p in (TUNE, CHECK)]
+        out.append(f"| {label} | " + " | ".join(cells + ["–"] * 8) + " |")
+    return "\n".join(out)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="sc-lab", description="Replay the investment strategies against market phases. No broker involved.")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -87,6 +140,15 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--strategies", nargs="+", default=list(BASELINE), choices=list(BASELINE))
     r.add_argument("--sell-delay", type=int, default=1, help="trading days the owner takes to approve a sell")
     r.add_argument("--out", type=Path, help="write every row as JSON")
+    t = sub.add_parser("tournament", help="price-based algorithms against each other: tuning window, check window, random parts of the universe, synthetic worlds")
+    t.add_argument("--only", nargs="+", help="names to run (default: all)")
+    t.add_argument("--candidates-file", type=Path, help='JSON {"name": {parameter: value}} added to the built-in candidates')
+    t.add_argument("--samples", type=int, default=8, help="replays of 2005-2025 on random parts of the universe")
+    t.add_argument("--share", type=float, default=0.7, help="part of the universe in each sample")
+    t.add_argument("--seeds", type=int, nargs="*", default=[4, 5, 6], help="seeds of the synthetic worlds")
+    t.add_argument("--sell-delay", type=int, default=1, help="trading days the owner takes to approve a sell")
+    t.add_argument("--fixed-budget", action="store_true", help="budget and limits as shipped instead of growing with the account")
+    t.add_argument("--out", type=Path, help="write every row as JSON")
     args = parser.parse_args(argv)
 
     if args.cmd == "fetch":
@@ -95,6 +157,18 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({**result, **data.fetch_benchmarks()}, indent=1))
         return 0
     real_path = data.default_path()
+    if args.cmd == "tournament":
+        known = {**CANDIDATES, **(json.loads(args.candidates_file.read_text(encoding="utf-8")) if args.candidates_file else {})}
+        variants = {name: {"compound": not args.fixed_budget, "momentum-trend": known[name]} for name in args.only or known}
+        have = real_path.exists()
+        rows = matrix(
+            scenarios=list(world.SCENARIOS) if args.seeds else [], phases=[TUNE, CHECK] if have else [], seeds=args.seeds, variants=variants,
+            strategies=["momentum-trend"], sell_delay=args.sell_delay, real_path=real_path, samples=args.samples if have else 0, share=args.share,
+        )  # fmt: skip
+        if args.out:
+            args.out.write_text(json.dumps(rows, indent=1), encoding="utf-8")
+        print(leaderboard(rows))
+        return 0
     phases = args.phases if args.phases is not None else list(world.PHASES) if real_path.exists() else []
     known = {**VARIANTS, **(json.loads(args.variants_file.read_text(encoding="utf-8")) if args.variants_file else {})}
     variants = {name: known[name] for name in args.variants}

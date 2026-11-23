@@ -10,8 +10,8 @@ from __future__ import annotations
 import bisect
 import datetime as dt
 import math
-from dataclasses import dataclass
-from statistics import fmean, median
+from dataclasses import dataclass, replace
+from statistics import fmean, median, pstdev
 from typing import Any
 
 from sc_research import metrics
@@ -58,6 +58,7 @@ class Lens:
             "return_pct": (last / prices[0] - 1) * 100,
             "return_6m_pct": (last / prices[-127] - 1) * 100,
             "return_1m_pct": (last / prices[-22] - 1) * 100,
+            "return_3m_pct": (last / prices[-64] - 1) * 100,
             "return_12_1_pct": (prices[-22] / prices[0] - 1) * 100,  # the year without its last month
             "below_high_pct": (last / max(prices) - 1) * 100,
             "volatility_annualized_pct": metrics.realised_volatility(points),
@@ -66,7 +67,15 @@ class Lens:
         }
         for days in (20, 50, 200):
             out[f"vs_sma_{days}d_pct"] = (last / metrics.sma_days(points, days) - 1) * 100
+        out["return_blend_pct"] = (out["return_12_1_pct"] + out["return_6m_pct"] + out["return_3m_pct"]) / 3
+        out["return_per_risk"] = out["return_pct"] / max(1.0, out["volatility_annualized_pct"])
         return out
+
+    def subset(self, isins: list[str]) -> Lens:
+        """The same history with fewer securities. Shares the metrics cache; the index is the subset's."""
+        lens = Lens(replace(self.world, securities={i: self.world.securities[i] for i in isins}))
+        lens._snapshots = self._snapshots
+        return lens
 
     def regime(self, day: int) -> dict[str, float]:
         """State of the market index: against its 200-day average, 1-month return, recent volatility, drawdown."""
@@ -202,9 +211,13 @@ def run(
             values = [series[i] / series[start - 1] for i in range(start - 1, end + 1)]
             held_instead[f"{name}_pct"] = round((values[-1] - 1) * 100, 2)
             held_instead[f"{name}_drawdown_pct"] = round(_drawdown(values), 2)
+    daily = [b / a - 1 for a, b in zip([budget, *equity], equity)]
+    spread = pstdev(daily) if len(daily) > 1 else 0.0
     return {
         **held_instead,
         "return_pct": round(ret, 2),
+        "cagr_pct": round(((equity[-1] / budget) ** (252 / len(equity)) - 1) * 100, 2) if equity[-1] > 0 else -100.0,
+        "sharpe": round(fmean(daily) / spread * math.sqrt(252), 2) if spread else 0.0,  # no risk-free rate
         "max_drawdown_pct": round(_drawdown([budget, *equity]), 2),
         "benchmark_pct": round(bench_ret, 2),
         "benchmark_drawdown_pct": round(_drawdown([1.0, *bench]), 2),

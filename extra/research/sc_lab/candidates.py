@@ -1,0 +1,91 @@
+"""Price-based algorithms that compete in `sc-lab tournament`.
+
+Each is a parameter set for the momentum-trend rules (`policy.py`). They cover different ideas
+of what to buy (leaders, steady risers, pullbacks, breakouts, calm stocks) and when to leave
+(rank, trend, time, market). Two controls pick at random: what they earn is what the universe
+and eight concentrated positions give without any skill.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+# Rank rotation as shipped (playbook v3), with an empty screen.
+ROTATE: dict[str, Any] = {
+    "criteria": {},
+    "rank": "return_pct",
+    "entry_rank_pct": 20,
+    "exit_rank_pct": 60,
+    "regime": "trend",
+    "every": 5,
+    "max_buys": 2,
+    "cooldown_days": 0,
+    "stop_pct": None,
+    "exit_below_200d_pct": None,
+}
+UPTREND = {"above_sma_200d": True}
+
+
+def _c(**changes: Any) -> dict[str, Any]:
+    return {**ROTATE, **changes}
+
+
+CANDIDATES: dict[str, dict[str, Any]] = {
+    # --- leaders by different measures of strength
+    "leaders_12m": _c(),
+    "leaders_6m": _c(rank="return_6m_pct"),
+    "leaders_3m": _c(rank="return_3m_pct"),
+    "leaders_12_1": _c(rank="return_12_1_pct"),
+    "leaders_blend": _c(rank="return_blend_pct"),
+    "leaders_per_risk": _c(rank="return_per_risk"),
+    "near_high": _c(rank="below_high_pct"),
+    # --- how long to hold a leader
+    "leaders_exit40": _c(exit_rank_pct=40),
+    "leaders_exit80": _c(exit_rank_pct=80),
+    "leaders_top10": _c(entry_rank_pct=10),
+    "leaders_top30": _c(entry_rank_pct=30),
+    "leaders_monthly": _c(every=21),
+    # --- protection
+    "leaders_no_filter": _c(regime=None),
+    "leaders_calm": _c(regime="calm"),
+    "leaders_flee": _c(market_exit=True),
+    "leaders_blend_flee": _c(rank="return_blend_pct", market_exit=True),
+    "leaders_200d": _c(exit_below_200d_pct=3),
+    "leaders_200d_wide": _c(exit_below_200d_pct=10),
+    "leaders_trail25": _c(trail_pct=25),
+    "leaders_stop15": _c(stop_pct=15),
+    # --- leave with the market, variations
+    "flee_band3": _c(rank="return_blend_pct", market_exit=True, market_exit_band_pct=3),
+    "flee_band6": _c(rank="return_blend_pct", market_exit=True, market_exit_band_pct=6),
+    "flee_calm": _c(rank="return_blend_pct", market_exit=True, regime="calm"),
+    "flee_top10": _c(rank="return_blend_pct", market_exit=True, entry_rank_pct=10),
+    "flee_exit80": _c(rank="return_blend_pct", market_exit=True, exit_rank_pct=80),
+    "flee_monthly": _c(rank="return_blend_pct", market_exit=True, every=21),
+    "flee_12_1": _c(rank="return_12_1_pct", market_exit=True),
+    "flee_6m": _c(rank="return_6m_pct", market_exit=True),
+    "flee_per_risk": _c(rank="return_per_risk", market_exit=True),
+    "flee_trail25": _c(rank="return_blend_pct", market_exit=True, trail_pct=25),
+    "flee_random": _c(rank="random", market_exit=True),  # what the market timing alone is worth
+    "flee_breadth": _c(regime="breadth", market_exit=True),
+    "flee_breadth_band10": _c(regime="breadth", market_exit=True, market_exit_band_pct=10),
+    "leaders_breadth": _c(regime="breadth"),
+    "flee_distance": _c(regime="distance", market_exit=True),
+    "flee_distance_band2": _c(regime="distance", market_exit=True, market_exit_band_pct=2),
+    "flee_world": _c(regime="msci_world", market_exit=True),
+    "flee_world_band2": _c(regime="msci_world", market_exit=True, market_exit_band_pct=2),
+    "flee_sp500": _c(regime="sp500", market_exit=True),
+    "leaders_world": _c(regime="msci_world"),
+    # --- other ideas
+    "calm_risers": _c(rank="-volatility_annualized_pct", criteria={"min_return_1y_pct": 10, **UPTREND}),
+    "breakout": _c(rank="return_6m_pct", criteria={"max_below_high_pct": 3, **UPTREND}, entry_rank_pct=None, exit_rank_pct=None, trail_pct=20),
+    "pullback": _c(rank="-return_1m_pct", criteria={"min_return_1y_pct": 20, **UPTREND}, entry_rank_pct=30, exit_rank_pct=None, max_hold_days=60, exit_below_200d_pct=3),
+    "dip_20d": _c(rank="-return_1m_pct", criteria=UPTREND, exit_rank_pct=None, max_hold_days=20),
+    "dip_target": _c(rank="-return_1m_pct", criteria=UPTREND, exit_rank_pct=None, max_hold_days=40, take_profit_pct=8, stop_pct=10),
+    "trend_v2": _c(
+        criteria={"min_return_1y_pct": 15, "above_sma_50d": True, "min_above_sma_200d_pct": 3, "max_rsi": 75, "max_below_high_pct": 12},
+        entry_rank_pct=None, exit_rank_pct=None, max_buys=1, stop_pct=15, exit_below_200d_pct=3, cooldown_days=20,
+    ),  # fmt: skip
+    # --- controls
+    "control_random_hold": _c(rank="random", regime=None, exit_rank_pct=None),
+    "control_random_rotate": _c(rank="random"),
+}
