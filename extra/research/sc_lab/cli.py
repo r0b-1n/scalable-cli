@@ -15,7 +15,7 @@ from sc_research import universe
 
 from . import data, world
 from .backtest import Lens, run
-from .candidates import CANDIDATES
+from .candidates import BY_SLOT, SLOTS
 from .policy import BASELINE, VARIANTS, Policy
 
 _real: Lens | None = None  # per worker process
@@ -128,8 +128,10 @@ def leaderboard(rows: list[dict[str, Any]]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="sc-lab", description="Replay the investment strategies against market phases. No broker involved.")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    f = sub.add_parser("fetch", help="full daily histories with dividends (Yahoo Finance, EUR listings), plus S&P 500 and MSCI World in EUR")
+    f = sub.add_parser("fetch", help="full daily histories with dividends (Yahoo Finance, EUR, USD listings converted), plus S&P 500 and MSCI World in EUR")
     f.add_argument("--universe", nargs="+", default=["dax40", "eurostoxx50"])
+    f.add_argument("--name", default="real", help="file name of this universe in the lab's data directory; use it with --data")
+    f.add_argument("--sample", type=int, help="fetch only this many securities, drawn at random with a fixed seed")
     f.add_argument("--prices", type=Path, help="prices file of `sc-research prices sync`, saves symbol lookups")
     r = sub.add_parser("run", help="replay; prints a markdown table")
     r.add_argument("--scenarios", nargs="*", default=list(world.SCENARIOS), help="synthetic scenarios")
@@ -140,7 +142,9 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--strategies", nargs="+", default=list(BASELINE), choices=list(BASELINE))
     r.add_argument("--sell-delay", type=int, default=1, help="trading days the owner takes to approve a sell")
     r.add_argument("--out", type=Path, help="write every row as JSON")
-    t = sub.add_parser("tournament", help="price-based algorithms against each other: tuning window, check window, random parts of the universe, synthetic worlds")
+    r.add_argument("--data", default="real", help="fetched universe to replay (see fetch --name)")
+    t = sub.add_parser("tournament", help="algorithms against each other: tuning window, check window, random parts of the universe, synthetic worlds")
+    t.add_argument("--slot", default="momentum-trend", choices=SLOTS, help="strategy whose rules the candidates vary")
     t.add_argument("--only", nargs="+", help="names to run (default: all)")
     t.add_argument("--candidates-file", type=Path, help='JSON {"name": {parameter: value}} added to the built-in candidates')
     t.add_argument("--samples", type=int, default=8, help="replays of 2005-2025 on random parts of the universe")
@@ -149,21 +153,25 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--sell-delay", type=int, default=1, help="trading days the owner takes to approve a sell")
     t.add_argument("--fixed-budget", action="store_true", help="budget and limits as shipped instead of growing with the account")
     t.add_argument("--out", type=Path, help="write every row as JSON")
+    t.add_argument("--data", default="real", help="fetched universe to replay (see fetch --name)")
     args = parser.parse_args(argv)
 
     if args.cmd == "fetch":
         known = json.loads(args.prices.read_text(encoding="utf-8"))["items"] if args.prices else None
-        result = data.fetch([i for name in args.universe for i in universe.isins(name)], known=known)
+        isins = list(dict.fromkeys(i for name in args.universe for i in universe.isins(name)))
+        if args.sample:
+            isins = random.Random(1).sample(isins, min(args.sample, len(isins)))
+        result = data.fetch(isins, data.default_path(args.name), known=known)
         print(json.dumps({**result, **data.fetch_benchmarks()}, indent=1))
         return 0
-    real_path = data.default_path()
+    real_path = data.default_path(args.data)
     if args.cmd == "tournament":
-        known = {**CANDIDATES, **(json.loads(args.candidates_file.read_text(encoding="utf-8")) if args.candidates_file else {})}
-        variants = {name: {"compound": not args.fixed_budget, "momentum-trend": known[name]} for name in args.only or known}
+        known = {**BY_SLOT[args.slot], **(json.loads(args.candidates_file.read_text(encoding="utf-8")) if args.candidates_file else {})}
+        variants = {name: {"compound": not args.fixed_budget, args.slot: known[name]} for name in args.only or known}
         have = real_path.exists()
         rows = matrix(
             scenarios=list(world.SCENARIOS) if args.seeds else [], phases=[TUNE, CHECK] if have else [], seeds=args.seeds, variants=variants,
-            strategies=["momentum-trend"], sell_delay=args.sell_delay, real_path=real_path, samples=args.samples if have else 0, share=args.share,
+            strategies=[args.slot], sell_delay=args.sell_delay, real_path=real_path, samples=args.samples if have else 0, share=args.share,
         )  # fmt: skip
         if args.out:
             args.out.write_text(json.dumps(rows, indent=1), encoding="utf-8")

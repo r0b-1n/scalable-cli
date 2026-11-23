@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from sc_lab import data, world
 from sc_lab.backtest import Lens, run
-from sc_lab.candidates import CANDIDATES
+from sc_lab.candidates import BY_SLOT, CANDIDATES
 from sc_lab.cli import leaderboard
 from sc_lab.policy import BASELINE, VARIANTS, Policy
 
@@ -127,10 +131,12 @@ class TournamentTest(unittest.TestCase):
         return run(self.lens, Policy("momentum-trend", **{**CANDIDATES[name], **changes}), *self.span, budget=2000)
 
     def test_every_candidate_replays(self) -> None:
-        for name in CANDIDATES:
-            result = self.play(name)
-            self.assertGreaterEqual(result["buys"], result["sells"], name)
-            self.assertIn("sharpe", result)
+        for slot, candidates in BY_SLOT.items():
+            for name, params in candidates.items():
+                policy = Policy(slot, **params)
+                result = run(self.lens, policy, *self.span, budget=policy.budget)
+                self.assertGreaterEqual(result["buys"], result["sells"], name)
+                self.assertIn("sharpe", result)
 
     def test_market_exit_sells_when_the_market_breaks(self) -> None:
         self.assertIn("market below its 200-day average", self.play("leaders_flee")["exits"])
@@ -173,6 +179,26 @@ class BenchmarkTest(unittest.TestCase):
         joined = data.splice(eur, [["2020-01-03", 50.0], ["2020-01-06", 55.0]])
         self.assertEqual(joined[1:], [["2020-01-03", 50.0], ["2020-01-06", 55.0]])
         self.assertAlmostEqual(joined[0][1], 50.0 * eur[0][1] / eur[1][1])
+
+    def test_fetch_converts_usd_listings_and_their_dividends(self) -> None:
+        day0 = 1_577_923_200  # 2020-01-02 00:00 UTC
+        stamps = [day0 + 86_400 * i for i in range(700)]
+
+        def chart(currency: str, closes: list[float], dividends: dict | None = None) -> dict:
+            result = {"meta": {"currency": currency, "gmtoffset": 0}, "timestamp": stamps, "indicators": {"quote": [{"close": closes}]}, "events": {"dividends": dividends or {}}}
+            return {"chart": {"result": [result]}}
+
+        def get_json(url: str, **_: object) -> dict:
+            if "EURUSD" in url:
+                return chart("USD", [2.0] * 700)
+            return chart("USD", [100.0] * 700, {"x": {"date": stamps[10], "amount": 1.0}})
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("sc_research.http.get_json", get_json):
+            path = Path(tmp) / "us.json"
+            result = data.fetch(["US0378331005"], path, known={"US0378331005": {"symbol": "AAPL", "name": "Apple"}})
+            item = json.loads(path.read_text(encoding="utf-8"))["items"]["US0378331005"]
+        self.assertEqual((result["fetched"], result["failed"]), (1, []))
+        self.assertEqual((item["currency"], item["history"][0][1], item["dividends"][0][1]), ("EUR", 50.0, 0.5))
 
     def test_benchmarks_are_reported_as_buy_and_hold(self) -> None:
         w = world.synthetic("sideways", 1)

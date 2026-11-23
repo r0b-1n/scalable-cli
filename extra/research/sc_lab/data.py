@@ -20,8 +20,9 @@ from sc_research.journal import data_dir
 from sc_research.providers import yahoo
 
 
-def default_path() -> Path:
-    return data_dir() / "lab" / "real.json"
+def default_path(name: str = "real") -> Path:
+    """File of a fetched universe; "real" is the European default."""
+    return data_dir() / "lab" / f"{name}.json"
 
 
 def benchmarks_path() -> Path:
@@ -97,7 +98,10 @@ def parse_dividends(data: Any) -> list[list[Any]]:
 
 
 def fetch(isins: Iterable[str], path: Path | None = None, *, known: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Fetch the full daily history of each ISIN into `path`. EUR listings only: the lab has no FX history.
+    """Fetch the full daily history of each ISIN into `path`, in EUR.
+
+    USD listings are converted at the daily EUR/USD rate, closes and dividends alike, and
+    therefore start in December 2003. Other currencies are skipped.
 
     Securities already in the file are skipped, so an interrupted run resumes. `known` maps
     ISIN to `{"symbol", "name"}` (a prices file of `sc-research prices sync`) and saves the lookups.
@@ -105,6 +109,7 @@ def fetch(isins: Iterable[str], path: Path | None = None, *, known: dict[str, An
     path = path or default_path()
     items: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))["items"] if path.exists() else {}
     fetched, failed, stopped = 0, [], None
+    fx: list[list[Any]] | None = None
     for isin in dict.fromkeys(isins):
         if isin in items:
             continue
@@ -116,10 +121,15 @@ def fetch(isins: Iterable[str], path: Path | None = None, *, known: dict[str, An
             url = f"{yahoo.CHART_URL}{urllib.parse.quote(found['symbol'], safe='')}?period1=0&period2={int(time.time())}&interval=1d&events=div"  # range=max answers in months
             data = http.get_json(url, retries=1)
             parsed = yahoo.parse_history(data)
+            dividends = parse_dividends(data)
+            if parsed["currency"] == "USD":
+                fx = fx or _history(FX_SYMBOL)
+                parsed = {"currency": "EUR", "history": [[day, round(close, 4)] for day, close in to_eur(parsed["history"], fx)]}
+                dividends = [[day, round(amount, 6)] for day, amount in to_eur(dividends, fx)]
             if parsed["currency"] != "EUR" or len(parsed["history"]) < 600:
                 failed.append({"isin": isin, "error": f"{found['symbol']}: {parsed['currency']}, {len(parsed['history'])} closes"})
                 continue
-            items[isin] = {"name": found["name"], "symbol": found["symbol"], **parsed, "dividends": parse_dividends(data)}
+            items[isin] = {"name": found["name"], "symbol": found["symbol"], **parsed, "dividends": dividends}
             fetched += 1
         except http.RateLimited as exc:
             stopped = f"rate limited, run again later: {exc}"

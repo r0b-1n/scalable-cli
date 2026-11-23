@@ -25,13 +25,15 @@ BAD_NEWS = ("warning", "dividend_cut")
 
 # Parameters that mirror the shipped playbooks. `every` is the schedule in trading days.
 BASELINE: dict[str, dict[str, Any]] = {
-    "momentum-trend": {"every": 5, "max_buys": 2, "rank": "return_pct", "entry_rank_pct": 20, "exit_rank_pct": 60, "regime": "trend", "stop_pct": None, "exit_below_200d_pct": None},
+    "momentum-trend": {"every": 5, "max_buys": 2, "rank": "return_pct", "entry_rank_pct": 20, "exit_rank_pct": 60, "regime": "trend", "market_exit": False, "stop_pct": None, "exit_below_200d_pct": None},
+    "momentum-defensive": {"every": 5, "max_buys": 2, "rank": "return_pct", "entry_rank_pct": 20, "exit_rank_pct": 60, "regime": "msci_world", "market_exit": True, "stop_pct": None, "exit_below_200d_pct": None},
     "quality-value": {"every": 5, "max_buys": 1, "max_debt_years": 4, "pe_base": 12, "pe_per_growth_pct": 1.5},
-    "dividend": {"every": 5, "max_buys": 1, "min_yield_pct": 2.5, "max_yield_pct": 7.0, "max_payout_of_fcf": 0.7},
+    "dividend": {"every": 5, "max_buys": 1, "min_yield_pct": 2.5, "max_yield_pct": 7.0, "max_payout_of_fcf": 0.7, "min_growth": 0.95},
     "news-event": {"every": 1, "max_buys": 1, "stop_pct": 8, "max_hold_days": 20, "min_sentiment": 0.5, "kinds": ("earnings",), "confirmed_only": True, "gap_pct": 5, "regime": "calm"},
 }
 # Shared optional parameters and their neutral values.
 NEUTRAL = {
+    "rank": "return_pct",  # metric behind entry_rank_pct and exit_rank_pct
     "cooldown_days": 0,  # no rebuy this long after a sale
     "regime": None,  # buy only while: "trend" the index is above its 200-day average; "calm" and not in a sell-off; "breadth" half the universe is above its own; a benchmark's name: that one instead of the index
     "trail_pct": None,  # sell this far below the highest close since the purchase
@@ -231,7 +233,7 @@ def _dividend_entry(v: View, p: dict[str, Any], isin: str, m: dict[str, float]) 
         y = f["dividend_yield_pct"]
     else:  # price behaviour and payment history only: the playbook's low-confidence case
         recent, before = _paid(v, isin, v.day)
-        covered, stable = True, before > 0 and recent >= 0.95 * before
+        covered, stable = True, before > 0 and recent >= p["min_growth"] * before  # payments against the year before
         y = v.lens.dividends(isin, v.day - 252, v.day) / m["last"] * 100
     return y if covered and stable and p["min_yield_pct"] <= y <= p["max_yield_pct"] else None
 
@@ -271,6 +273,7 @@ def _news_exit(v: View, p: dict[str, Any], pos: Any, m: dict[str, float] | None,
 
 RULES = {
     "momentum-trend": (_momentum_entry, _momentum_exit),
+    "momentum-defensive": (_momentum_entry, _momentum_exit),
     "quality-value": (_quality_entry, _quality_exit),
     "dividend": (_dividend_entry, _dividend_exit),
     "news-event": (_news_entry, _news_exit),

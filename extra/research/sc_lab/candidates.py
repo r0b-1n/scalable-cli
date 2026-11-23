@@ -10,13 +10,16 @@ from __future__ import annotations
 
 from typing import Any
 
-# Rank rotation as shipped (playbook v3), with an empty screen.
+SLOTS = ("momentum-trend", "dividend")  # strategies whose rules the tournament can vary
+
+# Rank rotation of playbook v3, with an empty screen. `flee_world` plus a small screen is the momentum-defensive template.
 ROTATE: dict[str, Any] = {
     "criteria": {},
     "rank": "return_pct",
     "entry_rank_pct": 20,
     "exit_rank_pct": 60,
     "regime": "trend",
+    "market_exit": False,
     "every": 5,
     "max_buys": 2,
     "cooldown_days": 0,
@@ -89,3 +92,23 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     "control_random_hold": _c(rank="random", regime=None, exit_rank_pct=None),
     "control_random_rotate": _c(rank="random"),
 }
+
+# Variations of the dividend rules. On real histories the screen is the payment record:
+# a yield in a band and payments not below the year before (`min_growth` 0.95).
+DIVIDEND: dict[str, dict[str, Any]] = {
+    "dividend_shipped": {},
+    "dividend_two_buys": {"max_buys": 2},
+    "dividend_low_yield": {"min_yield_pct": 1.5, "max_yield_pct": 4.0},
+    "dividend_high_yield": {"min_yield_pct": 4.0, "max_yield_pct": 9.0},
+    "dividend_growers": {"min_growth": 1.05, "min_yield_pct": 1.5},
+    "dividend_fast_growers": {"min_growth": 1.10, "min_yield_pct": 1.0},
+    "dividend_uptrend": {"min_vs_sma_200d_pct": 0},
+    "dividend_market_filter": {"regime": "trend"},
+    "dividend_calm": {"max_volatility_pct": 25},
+    "dividend_leaders": {"entry_rank_pct": 40},
+    "dividend_leaders_rotate": {"entry_rank_pct": 40, "exit_rank_pct": 80},
+    "dividend_growers_leaders": {"min_growth": 1.05, "min_yield_pct": 1.5, "entry_rank_pct": 40, "exit_rank_pct": 80},
+    "dividend_laggards": {"rank": "-return_pct", "entry_rank_pct": 40},  # the classic contrarian yield play
+    "dividend_flee": {"regime": "trend", "market_exit": True},
+}
+BY_SLOT = {"momentum-trend": CANDIDATES, "dividend": DIVIDEND}

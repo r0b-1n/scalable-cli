@@ -1,6 +1,6 @@
 # Strategy lab: replays across market phases
 
-`sc-lab` replays the four strategies day by day over market phases and compares them with an
+`sc-lab` replays the strategies day by day over market phases and compares them with an
 equal-weight index of the same universe and with holding the S&P 500 or the MSCI World. It talks
 to no broker and places no order.
 
@@ -10,6 +10,8 @@ sc-lab run                        # all phases, shipped playbooks ("v3")
 sc-lab run --variants v1 v2 v3 v3c --seeds 4 5 6 --out rows.json
 sc-lab run --strategies momentum-trend --variants-file my.json --variants a b   # try parameters
 sc-lab tournament                 # 48 price-based algorithms against each other, with robustness checks
+sc-lab tournament --slot dividend # the same for variations of the dividend rules
+sc-lab fetch --universe sp500 --sample 150 --name us && sc-lab tournament --data us   # another universe
 ```
 
 ## What is replayed, and what is not
@@ -236,12 +238,118 @@ What it shows:
   average 12.5 %, the MSCI World 13.9 %, the S&P 500 11.7 %. One good result among six ways to
   measure the same thing is not a finding, and the agent cannot compute the one that worked. In
   the synthetic worlds the exit costs return in every version. Timing with random picks
-  (`flee_random`) is worth nothing. So the shipped playbook keeps the market filter for buys
-  only.
+  (`flee_random`) is worth nothing. So `momentum-trend` keeps the market filter for buys
+  only; see the US cross-check and `momentum-defensive` below.
 - **Stops and trend exits per stock** give up return for a smaller drawdown, as before; the 15 %
   stop changes little.
 - Nothing here is better than the shipped rule (`leaders_12m` with a small screen) by a margin
   larger than the spread between neighbours. It stays.
+
+## Cross-check on US stocks
+
+The same tournament on 147 stocks drawn at random from today's S&P 500, in EUR
+(`sc-lab fetch --universe sp500 --sample 150 --name us`, then `--data us`). No synthetic worlds.
+
+| algorithm | 2005–15 % p.a. / drawdown | 2016–25 % p.a. / drawdown | samples: median % p.a. | worst % p.a. | beat S&P 500 | beat index | median drawdown | median Sharpe | synthetic return % | synthetic edge % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| leaders_blend_flee | 22.3 / -33 | 20.6 / -36 | 18.5 | 13.5 | 12/12 | 8/12 | -38 | 0.84 | – | – |
+| trend_v2 | 22.1 / -34 | 18.2 / -27 | 17.2 | 10.0 | 11/12 | 6/12 | -32 | 0.81 | – | – |
+| flee_world | 20.3 / -21 | 16.1 / -35 | 18.6 | 13.2 | 12/12 | 7/12 | -33 | 0.93 | – | – |
+| leaders_flee | 19.4 / -29 | 16.2 / -36 | 17.6 | 12.8 | 12/12 | 7/12 | -35 | 0.82 | – | – |
+| flee_sp500 | 18.9 / -19 | 25.5 / -39 | 18.2 | 12.6 | 12/12 | 7/12 | -32 | 0.91 | – | – |
+| leaders_trail25 | 17.3 / -40 | 21.6 / -36 | 16.8 | 11.4 | 11/12 | 4/12 | -42 | 0.76 | – | – |
+| leaders_top10 | 16.9 / -48 | 23.7 / -37 | 15.5 | 12.1 | 12/12 | 1/12 | -56 | 0.69 | – | – |
+| leaders_3m | 16.1 / -43 | 20.2 / -33 | 14.0 | 10.3 | 10/12 | 2/12 | -45 | 0.69 | – | – |
+| leaders_200d | 15.9 / -48 | 15.9 / -37 | 17.9 | 10.7 | 11/12 | 9/12 | -38 | 0.79 | – | – |
+| pullback | 15.7 / -22 | 11.7 / -28 | 11.4 | 8.6 | 4/12 | 0/12 | -24 | 0.71 | – | – |
+| leaders_12_1 | 15.7 / -49 | 23.9 / -38 | 15.2 | 11.7 | 12/12 | 1/12 | -56 | 0.68 | – | – |
+| breakout | 14.4 / -38 | 21.2 / -34 | 14.1 | 10.8 | 11/12 | 0/12 | -33 | 0.76 | – | – |
+| flee_breadth | 14.3 / -32 | 12.2 / -35 | 12.3 | 8.8 | 8/12 | 0/12 | -33 | 0.68 | – | – |
+| leaders_6m | 14.0 / -65 | 24.6 / -36 | 17.6 | 13.9 | 12/12 | 7/12 | -57 | 0.76 | – | – |
+| leaders_12m | 13.9 / -61 | 26.9 / -40 | 14.8 | 11.2 | 11/12 | 1/12 | -59 | 0.67 | – | – |
+| leaders_no_filter | 13.7 / -62 | 23.4 / -37 | 14.1 | 11.9 | 12/12 | 1/12 | -62 | 0.64 | – | – |
+| leaders_blend | 13.5 / -63 | 22.8 / -38 | 17.3 | 11.0 | 11/12 | 6/12 | -57 | 0.72 | – | – |
+| control_random_hold | 12.4 / -66 | 21.5 / -40 | 27.1 | 12.9 | 12/12 | 9/12 | -60 | 0.88 | – | – |
+| leaders_monthly | 12.3 / -56 | 29.6 / -38 | 15.8 | 14.3 | 12/12 | 1/12 | -53 | 0.71 | – | – |
+| calm_risers | 11.6 / -32 | 10.4 / -31 | 11.1 | 10.4 | 1/12 | 0/12 | -38 | 0.67 | – | – |
+| near_high | 9.8 / -50 | 17.7 / -34 | 10.8 | 8.2 | 3/12 | 0/12 | -42 | 0.61 | – | – |
+| leaders_exit80 | 7.9 / -66 | 21.3 / -35 | 14.4 | 9.7 | 10/12 | 0/12 | -62 | 0.65 | – | – |
+| dip_20d | 4.2 / -36 | 8.5 / -26 | 7.4 | 4.6 | 0/12 | 0/12 | -35 | 0.52 | – | – |
+| flee_random | 3.8 / -49 | 4.0 / -26 | 9.4 | 7.0 | 1/12 | 0/12 | -39 | 0.66 | – | – |
+| control_random_rotate | 3.7 / -48 | 2.7 / -38 | 8.2 | 4.2 | 0/12 | 0/12 | -40 | 0.54 | – | – |
+| *hold the index* | 16.9 / -50 | 17.4 / -38 | – | – | – | – | – | – | – | – |
+| *hold the S&P 500* | 9.2 / -51 | 14.0 / -33 | – | – | – | – | – | – | – | – |
+| *hold the MSCI World* | 3.3 / -68 | 11.3 / -34 | – | – | – | – | – | – | – | – |
+
+- **The bias is larger here.** Today's S&P 500 members at equal weight made 16.9 % a year in
+  2005–2015 against 9.2 % for the real S&P 500: seven points a year from knowing who is still
+  in the index. Eight random stocks held for 20 years have a median of 27 % a year (one of
+  them is usually a Nvidia).
+- **The European result for plain leader rotation does not repeat.** `leaders_12m`, the shipped
+  rule, beats the index of its own universe in 1 of 12 samples (12 of 12 in Europe) and has a
+  median drawdown of -59 %.
+- **Leaving with the market does repeat, as protection.** Every version that sells when a market
+  index is below its 200-day average has a median drawdown of -32 to -38 % instead of -59 %,
+  and here it also earns more (17.6 to 18.6 % against 14.8 %). Which index is used matters
+  less than in Europe.
+- Dip buying, stocks near their high and low-volatility risers fail here too.
+
+## A second momentum template: momentum-defensive
+
+`momentum-defensive` is the shipped rotation plus one rule: when an MSCI World ETF closes below
+its 200-day average, buy nothing and sell everything. The agent can read that signal with
+`scan_securities`. It is a separate template because the evidence does not decide between the
+two; the owner's tolerance for drawdowns does.
+
+| | momentum-trend | momentum-defensive |
+|---|---:|---:|
+| Europe, 12 samples of 2005–2025: median % p.a. / drawdown / Sharpe | 15.4 / -40 / 0.84 | 13.4 / -25 / 0.94 |
+| US, the same | 14.5 / -59 / 0.66 | 18.4 / -33 / 0.92 |
+| Europe 2005–2015 (rules chosen here) | +308 % / -38 | +441 % / -18 |
+| Europe 2016–2025 (check) | +423 % / -34 | +128 % / -28 |
+| US 2005–2015 | +241 % / -61 | +661 % / -21 |
+| US 2016–2025 | +758 % / -35 | +342 % / -35 |
+| 2007–09, Europe / US | -42 % / -44 % | -4 % / +2 % |
+| 2020, Europe / US | +24 % / +13 % | +3 % / -6 % |
+| synthetic worlds: mean return / drawdown | +9.9 % / -23 | +5.0 % / -21 |
+
+Budget growing with the account, except the last row. The defensive rule earned its keep once,
+in 2008. Since 2016 every sell-off turned within months, the rule sold near the low and bought
+back higher, and it lost to plain rotation in both regions, as it does in the synthetic worlds.
+It is insurance against a long bear market, paid for in every short one. Approving its sells
+five days late changes little (median drawdown -33 % instead of -25 % in Europe).
+
+## Dividend tournament
+
+`sc-lab tournament --slot dividend`: fourteen variations of the dividend rules (yield bands,
+dividend growth, trend and market filters, combined with strength or weakness of the price).
+
+| algorithm | 2005–15 % p.a. / drawdown | 2016–25 % p.a. / drawdown | samples: median % p.a. | worst % p.a. | beat S&P 500 | beat index | median drawdown | median Sharpe | synthetic return % | synthetic edge % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| dividend_two_buys | 11.4 / -57 | 7.3 / -43 | 9.5 | 7.9 | 2/12 | 0/12 | -56 | 0.58 | 16.0 | 5.2 |
+| dividend_growers | 11.3 / -59 | 10.4 / -42 | 10.5 | 8.7 | 2/12 | 0/12 | -50 | 0.65 | 21.3 | 7.6 |
+| dividend_uptrend | 11.1 / -54 | 8.2 / -41 | 9.3 | 8.0 | 0/12 | 0/12 | -45 | 0.60 | 12.4 | 3.6 |
+| dividend_market_filter | 10.9 / -53 | 3.4 / -44 | 9.2 | 8.3 | 0/12 | 0/12 | -44 | 0.60 | 13.2 | 3.5 |
+| dividend_fast_growers | 10.7 / -55 | 10.6 / -41 | 9.9 | 9.3 | 2/12 | 0/12 | -49 | 0.63 | 20.1 | 5.7 |
+| dividend_shipped | 10.2 / -59 | 5.8 / -47 | 9.4 | 8.2 | 0/12 | 0/12 | -55 | 0.58 | 16.6 | 5.9 |
+| dividend_calm | 9.5 / -63 | 5.7 / -43 | 7.5 | 6.6 | 0/12 | 0/12 | -53 | 0.52 | 7.1 | 2.8 |
+| dividend_high_yield | 9.4 / -60 | 6.0 / -44 | 8.1 | 6.9 | 0/12 | 0/12 | -57 | 0.54 | 7.4 | 3.4 |
+| dividend_growers_leaders | 9.3 / -54 | 14.8 / -38 | 10.7 | 8.2 | 0/12 | 0/12 | -50 | 0.66 | 14.3 | 3.5 |
+| dividend_laggards | 9.1 / -49 | 9.0 / -43 | 8.9 | 7.0 | 0/12 | 0/12 | -47 | 0.60 | 11.8 | 3.8 |
+| dividend_low_yield | 9.0 / -50 | 8.9 / -36 | 8.9 | 8.0 | 0/12 | 0/12 | -49 | 0.56 | 18.3 | 4.7 |
+| dividend_flee | 8.9 / -16 | 5.1 / -23 | 7.2 | 6.0 | 0/12 | 0/12 | -22 | 0.67 | 5.8 | -1.5 |
+| dividend_leaders | 7.7 / -48 | 7.5 / -40 | 9.4 | 7.4 | 0/12 | 0/12 | -53 | 0.59 | 10.9 | 4.1 |
+| dividend_leaders_rotate | 7.2 / -50 | 7.9 / -43 | 8.9 | 6.9 | 0/12 | 0/12 | -49 | 0.59 | 8.4 | 2.4 |
+| *hold the index* | 12.6 / -57 | 13.4 / -40 | – | – | – | – | – | – | – | – |
+| *hold the S&P 500* | 9.0 / -51 | 13.8 / -33 | – | – | – | – | – | – | – | – |
+| *hold the MSCI World* | 3.2 / -68 | 11.1 / -34 | – | – | – | – | – | – | – | – |
+
+None beats the index of its universe in any of the 12 samples, and none reaches the
+random control of the momentum table (11.8 % a year). Requiring growing dividends is the best
+of them, a market exit halves the drawdown at the usual cost. On real data this strategy is
+replayed from payment history alone, without the cash-flow cover the playbook asks for, so this
+is a verdict on the price-and-payment screen, not on the agent reading a balance sheet. The
+template stays unchanged.
 
 ## The other playbooks
 

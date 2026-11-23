@@ -153,8 +153,8 @@ sc-executor                      the only program that runs trade phase 2; check
 journal (SQLite)                 ratings, proposals, decisions, orders, per-strategy positions
 ```
 
-**Strategies** are JSON files in the data directory, created from the four templates in
-`strategies/` (quality-value, momentum-trend, dividend, news-event). Each has a budget, limits
+**Strategies** are JSON files in the data directory, created from the templates in
+`strategies/` (quality-value, momentum-trend, momentum-defensive, dividend, news-event). Each has a budget, limits
 (defaults: 250 EUR per order, 500 EUR per day, 1,500 EUR per week, 2 orders per day, 10 %
 portfolio weight per security), a universe (`dax40`, `eurostoxx50`, `sp500`, `nasdaq100`,
 `holdings`, `watchlist`), a schedule, a playbook for the agent, and an approval mode.
