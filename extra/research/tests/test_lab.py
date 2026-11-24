@@ -11,7 +11,7 @@ from unittest import mock
 from sc_lab import data, world
 from sc_lab.backtest import Lens, run
 from sc_lab.candidates import BY_SLOT, CANDIDATES
-from sc_lab.cli import calendar, leaderboard, pivot, walk_forward
+from sc_lab.cli import calendar, leaderboard, pivot, scoreboard, walk_forward
 from sc_lab.policy import BASELINE, VARIANTS, Policy
 
 
@@ -244,6 +244,19 @@ class CalendarTest(unittest.TestCase):
         self.assertIn("| 2021 | -10 | +20 | -5 |", text)
         self.assertIn("| **worst year** | -10 | +10 | -5 |", text)
         self.assertIn("| **years ahead of the S&P 500** (of 2) | 0 | – | 1 |", text)
+
+
+class ScoreboardTest(unittest.TestCase):
+    def test_every_universe_is_judged_against_its_own_control(self) -> None:
+        def rows(rule, control):
+            def row(variant, cagr, sharpe, sample):
+                return {"variant": variant, "sample": sample, "cagr_pct": cagr, "max_drawdown_pct": -20.0, "sharpe": sharpe, "return_pct": cagr * 10, "benchmark_pct": 100.0}
+            return [row("rule", rule[0], rule[1], k) for k in (1, 2)] + [row("control_random_hold", control[0], control[1], k) for k in (1, 2)]
+
+        lines = scoreboard({"a": rows((12.0, 1.0), (8.0, 0.5)), "b": rows((6.0, 0.9), (9.0, 0.7))}).splitlines()
+        self.assertEqual(lines[0], "| rule | a | b | more return than the control in | more return per risk in |")
+        self.assertEqual(lines[2], "| rule | 12.0 / -20 / 1.00 (2/2) | 6.0 / -20 / 0.90 (0/2) | 1 of 2 | 2 of 2 |")
+        self.assertTrue(lines[3].endswith("| – | – |"))
 
 
 class WalkForwardTest(unittest.TestCase):

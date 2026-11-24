@@ -171,6 +171,38 @@ def leaderboard(rows: list[dict[str, Any]]) -> str:
     return "\n".join(out)
 
 
+CONTROL = "control_random_hold"
+SCOREBOARD = ["leaders_12m", "leaders_diverse_40", "flee_world", "flee_world_diverse_40", CONTROL, "control_random_rotate", "dip_20d"]
+
+
+def scoreboard(by_universe: dict[str, list[dict[str, Any]]]) -> str:
+    """Markdown: candidates as lines, universes as columns, from the sampled replays of each universe.
+
+    A cell is median % a year / median drawdown / median Sharpe and, in brackets, in how many
+    samples the candidate beat the index of the universe. The last columns count the universes
+    in which it is ahead of the random control, by return and by Sharpe.
+    """
+
+    def stats(rows: list[dict[str, Any]], name: str) -> tuple[float, float, float, int, int] | None:
+        g = [r for r in rows if r["variant"] == name and r["sample"]]
+        if not g:
+            return None
+        return median(r["cagr_pct"] for r in g), median(r["max_drawdown_pct"] for r in g), median(r["sharpe"] for r in g), sum(r["return_pct"] > r["benchmark_pct"] for r in g), len(g)
+
+    names = list(dict.fromkeys(r["variant"] for rows in by_universe.values() for r in rows))
+    out = ["| rule | " + " | ".join(by_universe) + " | more return than the control in | more return per risk in |", "|---|" + "---:|" * (len(by_universe) + 2)]
+    for name in names:
+        cells, more, better, of = [], 0, 0, 0
+        for rows in by_universe.values():
+            mine, control = stats(rows, name), stats(rows, CONTROL)
+            cells.append("–" if not mine else f"{mine[0]:.1f} / {mine[1]:.0f} / {mine[2]:.2f} ({mine[3]}/{mine[4]})")
+            if mine and control:
+                more, better, of = more + (mine[0] > control[0]), better + (mine[2] > control[2]), of + 1
+        tail = ["–", "–"] if name == CONTROL or not of else [f"{more} of {of}", f"{better} of {of}"]
+        out.append(f"| {name} | " + " | ".join(cells + tail) + " |")
+    return "\n".join(out)
+
+
 def _compound(returns: list[float]) -> float:
     """% a year of a list of yearly returns in %."""
     total = 1.0
@@ -245,6 +277,13 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--reinvest", action="store_true", help="the budget grows with the account, the order limits stay: the setting reinvest_profits")
     t.add_argument("--out", type=Path, help="write every row as JSON")
     t.add_argument("--data", nargs="+", default=["real"], help="fetched universes to replay together (see fetch --name)")
+    b = sub.add_parser("scoreboard", help="the same candidates on several universes, each against the random control of its universe")
+    b.add_argument("--data", nargs="+", default=["real"], help="fetched universes, replayed one by one (see fetch --name)")
+    b.add_argument("--slot", default="momentum-trend", choices=SLOTS)
+    b.add_argument("--only", nargs="+", default=SCOREBOARD, help="candidates (the random control is always added)")
+    b.add_argument("--samples", type=int, default=12, help="replays of 2005-2025 on random parts of each universe")
+    b.add_argument("--share", type=float, default=0.7)
+    b.add_argument("--out", type=Path, help="write every row as JSON")
     w = sub.add_parser("walkforward", help="each year, follow the candidate that did best over the years before: is choosing by replay worth anything?")
     w.add_argument("--slot", default="momentum-trend", choices=SLOTS)
     w.add_argument("--lookback", type=int, nargs="+", default=[3, 5], help="years of track record to choose by")
@@ -268,6 +307,20 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     real_paths = [data.default_path(name) for name in args.data]
     have = all(p.exists() for p in real_paths)
+    if args.cmd == "scoreboard":
+        if not have:
+            parser.error("scoreboard needs fetched histories: run `sc-lab fetch` first")
+        known = BY_SLOT[args.slot]
+        chosen = list(dict.fromkeys([*args.only, CONTROL])) if args.slot == "momentum-trend" else args.only
+        variants = {name: {"compound": True, args.slot: known[name]} for name in chosen}
+        by_universe = {
+            name: matrix(scenarios=[], phases=[], seeds=[], variants=variants, strategies=[args.slot], sell_delay=1, real_paths=[path], samples=args.samples, share=args.share)
+            for name, path in zip(args.data, real_paths)
+        }
+        if args.out:
+            args.out.write_text(json.dumps(by_universe, indent=1), encoding="utf-8")
+        print(scoreboard(by_universe))
+        return 0
     if args.cmd == "walkforward":
         if not have:
             parser.error("walkforward needs fetched histories: run `sc-lab fetch` first")

@@ -16,6 +16,7 @@ sc-lab tournament --data real us  # both together
 sc-lab fetch --universe sp500 --sample 150 --exclude us --name us2   # a second sample without overlap, to see what repeats
 sc-lab fetch --universe sp500 --exclude us us2 --name us3              # the rest: untouched data to check a rule after it was chosen
 sc-lab walkforward --data real us # each year, follow the algorithm with the best record: does choosing work?
+sc-lab scoreboard --data real us us2 us3   # the table of "The short version"
 ```
 
 ## The short version
