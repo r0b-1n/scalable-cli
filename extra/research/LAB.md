@@ -437,8 +437,9 @@ made; nothing was tuned on it.
 | dip_20d | 4.5 / -26 / 0.43 (0/8) | 7.1 / -36 / 0.49 (0/8) | 7.2 / -33 / 0.51 (0/8) | 12.1 / -37 / 0.73 (0/8) | 0 of 4 | 1 of 4 |
 | control_random_hold | 12.2 / -66 / 0.66 (2/8) | 27.1 / -62 / 0.88 (6/8) | 13.4 / -51 / 0.67 (0/8) | 13.4 / -51 / 0.70 (0/8) | – | – |
 
-- **The family that leaves with the world market fills the top**: every member with the MSCI
-  World as the signal has more return per risk than random picks in all four universes. The
+- **The family that leaves with the world market fills the top**: eleven candidates have more
+  return per risk than random picks in all four universes, and ten of them sell when the MSCI
+  World is below its 200-day average. The
   shipped momentum-defensive rule (`flee_world_diverse_40`) has the highest mean Sharpe ratio of
   them (0.97) and the highest worst-case one (0.81).
 - **Buying daily while reviewing weekly** (`flee_world_buy_daily_one`) is a little ahead on
@@ -448,9 +449,9 @@ made; nothing was tuned on it.
   has the best mean Sharpe ratio (0.83), ahead of random picks in three of four universes.
 - **At the bottom**, as everywhere before: dip buying, pullbacks, stocks near their high, calm
   risers, and rotating without a reason to pick.
-- Random picks held (the last line) have the highest mean return of the lower half of the table
-  and the deepest drawdown of all of it. A rule earns its place by what it does to the
-  drawdown at least as much as by its return.
+- Random picks held (the last line) earn about as much as the average rule, 16.5 % a year over
+  the four universes, with the deepest drawdown of the table (-58 % on average). A rule earns
+  its place by what it does to the drawdown at least as much as by its return.
 
 ## Cross-check on US stocks
 
