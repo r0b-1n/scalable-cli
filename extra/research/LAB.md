@@ -48,8 +48,9 @@ list, to the end of 2025:
   replayed for 20 months only; **news-event** has no evidence behind it.
 - **momentum-hold** (buy leaders, keep them) beats the rotation on a fixed budget from every
   start, and is otherwise one basket among baskets: first or last, never in between.
-- On the DAX with join dates the rotation still beats every random basket. That is the one
-  result that points the other way, on forty stocks.
+- On the DAX with join dates the rotation beats every random basket over the twenty years.
+  By stretch it is the same picture as in the US: ahead in 2005-2010 and 2023-2025, in the
+  middle or behind in the three stretches between.
 - 209 of the 307 companies that left the S&P 500 since 2011 have no prices any more and are
   still missing. They are the takeovers and the bankruptcies.
 
