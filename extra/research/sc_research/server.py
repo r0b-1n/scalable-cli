@@ -161,13 +161,15 @@ def screen_universe(strategy_id: str, offset: int = 0, limit: int = 100) -> dict
     (counted in no_data). above_sma_200d_pct_of_scanned is market breadth: the share of the scanned
     securities above their 200-day average, whatever the criteria; below 50 the broad market is in
     a downtrend. return_1y_pct_of_scanned maps every scanned ISIN with data to its 1-year return,
-    whatever the criteria, for ranking the whole universe across slices. Candidates then need
-    get_security_dossier."""
+    whatever the criteria, for ranking the whole universe across slices. one_share_above_max_order
+    lists the scanned securities of which a single share costs more than the strategy's
+    max_order_eur: only whole shares can be ordered, so leave them out before you rank. Candidates
+    then need get_security_dossier."""
     strategy = _call(strategies.load, strategy_id)
     r = research()
     targets = _call(r.universes, strategy["universe"])
     offset, limit = max(0, offset), max(1, min(limit, 100))
-    result = _call(r.screen, targets[offset : offset + limit], strategy["criteria"])
+    result = _call(r.screen, targets[offset : offset + limit], strategy["criteria"], strategy["limits"]["max_order_eur"])
     end = offset + limit
     return {**result, "strategy_id": strategy_id, "universe_size": len(targets), "offset": offset, "next_offset": end if end < len(targets) else None}
 

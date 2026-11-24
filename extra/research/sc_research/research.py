@@ -409,13 +409,28 @@ class Research:
             out[other] = None if value is None else round(value, 2)
         return {"isin": isin, "generated_at": now_iso(), "period": "returns of the last six months", "correlations": out, "guidance": GUIDANCE}
 
-    def screen(self, isins: list[str], criteria: dict[str, Any]) -> dict[str, Any]:
-        """Scan `isins` and keep those meeting every criterion; missing data never passes."""
+    def screen(self, isins: list[str], criteria: dict[str, Any], max_share_eur: float | None = None) -> dict[str, Any]:
+        """Scan `isins` and keep those meeting every criterion; missing data never passes.
+
+        With `max_share_eur`, also names the securities of which one share costs more than that.
+        """
         unknown = set(criteria) - set(SCREEN)
         if unknown:
             raise ValueError(f"unknown criteria: {sorted(unknown)}; valid: {sorted(SCREEN)}")
-        passed, no_data, trend, returns = [], 0, [], {}
-        for row in self.scan(isins)["items"]:
+        passed, no_data, trend, returns, dear = [], 0, [], {}, []
+        rates: dict[str, Any] | None = None
+        rows = self.scan(isins)["items"]
+        for row in rows:
+            price, currency = row.get("price"), (row.get("currency") or "EUR").upper()
+            if max_share_eur is not None and price:
+                if currency != "EUR" and rates is None:
+                    try:
+                        rates, _ = self._fx([r.get("currency") or "EUR" for r in rows])
+                    except Exception:  # noqa: BLE001 - without rates only EUR prices are judged
+                        rates = {}
+                in_eur = price if currency == "EUR" else ecb.convert(price, currency, "EUR", rates or {})
+                if in_eur is not None and in_eur > max_share_eur:
+                    dear.append(row["isin"])
             m = {**(row.get("metrics_1y") or {}), "max_drawdown_1y_pct": row.get("max_drawdown_1y_pct")}
             if m.get("vs_sma_200d_pct") is not None:
                 trend.append(m["vs_sma_200d_pct"] > 0)
@@ -428,7 +443,7 @@ class Research:
                 no_data += 1
         # Breadth of this slice, whatever the criteria: the market reading the playbooks ask for.
         breadth = round(sum(trend) / len(trend) * 100) if trend else None
-        return {"generated_at": now_iso(), "criteria": criteria, "scanned": len(isins), "no_data": no_data, "above_sma_200d_pct_of_scanned": breadth, "return_1y_pct_of_scanned": returns, "passed": passed, "guidance": GUIDANCE}
+        return {"generated_at": now_iso(), "criteria": criteria, "scanned": len(isins), "no_data": no_data, "above_sma_200d_pct_of_scanned": breadth, "return_1y_pct_of_scanned": returns, "passed": passed, "guidance": GUIDANCE} | ({"one_share_above_max_order": dear} if max_share_eur is not None else {})
 
     def technical_analysis(self, isin: str, timeframe: str = "max", swing_pct: float = 8.0) -> dict[str, Any]:
         """Weekly averages, swing pivots, Fibonacci levels, an Elliott candidate and an SVG chart."""
