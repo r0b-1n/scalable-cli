@@ -116,5 +116,27 @@ class DueTest(unittest.TestCase):
         self.assertEqual(strategies.due(mon(9, 30), {}), [])
 
 
+class OnPathTest(unittest.TestCase):
+    def test_a_file_in_the_current_directory_is_never_taken(self):
+        from sc_research import sc
+
+        name = "zzagent.exe" if os.name == "nt" else "zzagent"
+        with tempfile.TemporaryDirectory() as here, tempfile.TemporaryDirectory() as real:
+            for folder in (here, real):
+                path = os.path.join(folder, name)
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write("#!/bin/sh\n")
+                os.chmod(path, 0o755)
+            old = os.getcwd()
+            os.chdir(here)
+            try:
+                with mock.patch.dict(os.environ, {"PATH": os.pathsep.join(["", "."])}):
+                    self.assertIsNone(sc.on_path("zzagent"))  # only planted in the current directory
+                with mock.patch.dict(os.environ, {"PATH": os.pathsep.join([".", real])}):
+                    self.assertEqual(os.path.dirname(sc.on_path("zzagent")), real)
+            finally:
+                os.chdir(old)
+
+
 if __name__ == "__main__":
     unittest.main()

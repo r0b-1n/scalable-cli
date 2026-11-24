@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import subprocess
+import sys
 from typing import Any
 
 
@@ -19,11 +19,29 @@ class ScError(Exception):
         self.hints = hints or []
 
 
+def on_path(name: str) -> str | None:
+    """The executable `name` in a directory of PATH, never in the current directory.
+
+    `shutil.which` follows Windows and looks in the current directory first. A file planted in
+    the directory a command happens to be run from would then be started with the broker session.
+    """
+    windows = sys.platform == "win32"
+    suffixes = [e for e in os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD").split(os.pathsep) if e] if windows and not os.path.splitext(name)[1] else [""]
+    for folder in os.environ.get("PATH", "").split(os.pathsep):
+        if not folder or not os.path.isabs(folder):  # "", "." and other relative entries mean the current directory
+            continue
+        for suffix in suffixes:
+            candidate = os.path.join(folder, name + suffix)
+            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+                return candidate
+    return None
+
+
 def _binary() -> str:
     configured = os.environ.get("SC_BIN")
     if configured:
         return configured
-    found = shutil.which("sc")
+    found = on_path("sc")
     if not found:
         raise ScError("sc_not_found", "Scalable CLI `sc` not found on PATH; set SC_BIN.")
     return found

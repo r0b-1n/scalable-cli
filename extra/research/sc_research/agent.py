@@ -9,14 +9,13 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import threading
 from pathlib import Path
 from typing import Any
 
-from . import strategies
+from . import sc, strategies
 from .journal import Journal, data_dir
 
 WEB_TOOLS = "WebSearch,WebFetch"
@@ -46,7 +45,7 @@ def _mcp_config() -> Path:
 
 def command(mcp_config: Path) -> list[str]:
     """The prompt goes in on stdin: it is long, multi-line and must not pass through a shell."""
-    claude = os.environ.get("SC_CLAUDE_BIN") or shutil.which("claude")
+    claude = os.environ.get("SC_CLAUDE_BIN") or sc.on_path("claude")
     if not claude:
         raise ValueError("Claude Code CLI `claude` not found on PATH; set SC_CLAUDE_BIN")
     return [
