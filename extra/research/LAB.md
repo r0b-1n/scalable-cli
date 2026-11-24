@@ -1264,6 +1264,15 @@ rule on the same universe without the dates, from the tables above.
   over, shrunk, bankrupt) are not in the list at all, for the rules and the baskets alike.
 - The European universes have no such dates. Their results, the strongest in this document,
   have the same flaw and could not be tested for it.
+- Every momentum candidate of the lab on the three dated universes (109 rules, 60 draws,
+  budget and limits growing): two are ahead of more than half the draws by return in all
+  three, and two by return per risk. Two of 109 is what chance gives. Both are forms of
+  buy-and-keep (leaders by 6-month return; leaders without correlated names), which is one
+  purchase in 2005 and so one draw itself. No rotation, with or without market exit, is ahead
+  in all three; the best of them by its worst universe beats 28 of 60.
+- What does survive is on the risk side: momentum-defensive has a maximum drawdown of 26 to
+  34 % where the median random basket has 44 to 51 %, and earns 8 to 11 % a year where the
+  basket earns 12 to 13 %.
 - The dated copies are `us_m`, `us2_m` and `us3_m`; the tables above this section were made
   without the dates and are kept as they were measured.
 
