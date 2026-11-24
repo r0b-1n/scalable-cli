@@ -104,6 +104,28 @@ def pivot(rows: list[dict[str, Any]]) -> str:
     return "\n".join(out)
 
 
+def calendar(rows: list[dict[str, Any]]) -> str:
+    """Markdown per real phase and variant: calendar years as lines, what was held instead and the strategies as columns."""
+    out: list[str] = []
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for row in rows:
+        if row["kind"] == "real" and any(row["yearly_pct"].values()):
+            groups.setdefault((row["phase"], row["variant"]), []).append(row)
+    for (phase, variant), g in groups.items():
+        held = {"index": g[0]["benchmark_yearly_pct"], "S&P 500": g[0].get("sp500_yearly_pct"), "MSCI World": g[0].get("msci_world_yearly_pct")}
+        columns = {**{k: v for k, v in held.items() if v}, **{r["strategy"]: r["yearly_pct"] for r in g if r["buys"]}}
+        years = sorted(g[0]["yearly_pct"])
+        out += [f"{phase} ({variant}), % per calendar year:", "", "| year | " + " | ".join(columns) + " |", "|---|" + "---:|" * len(columns)]
+        out += [f"| {year} | " + " | ".join(f"{c[year]:+.0f}" if year in c else "–" for c in columns.values()) + " |" for year in years]
+        out.append("| **worst year** | " + " | ".join(f"{min(c.values()):+.0f}" for c in columns.values()) + " |")
+        out.append("| **years below zero** | " + " | ".join(str(sum(v < 0 for v in c.values())) for c in columns.values()) + " |")
+        if held["S&P 500"]:
+            ahead = [sum(c[y] > held["S&P 500"][y] for y in years if y in c and y in held["S&P 500"]) for c in columns.values()]
+            out.append(f"| **years ahead of the S&P 500** (of {len(years)}) | " + " | ".join("–" if name == "S&P 500" else str(n) for name, n in zip(columns, ahead)) + " |")
+        out.append("")
+    return "\n".join(out).rstrip()
+
+
 TUNE, CHECK = "tune_2005_15", "check_2016_25"
 
 
@@ -206,6 +228,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--sell-delay", type=int, default=1, help="trading days the owner takes to approve a sell")
     r.add_argument("--out", type=Path, help="write every row as JSON")
     r.add_argument("--pivot", action="store_true", help="compact table: strategies as columns, return / drawdown")
+    r.add_argument("--yearly", action="store_true", help="real phases by calendar year, against the index, the S&P 500 and the MSCI World")
     r.add_argument("--data", nargs="+", default=["real"], help="fetched universes to replay together (see fetch --name)")
     t = sub.add_parser("tournament", help="algorithms against each other: tuning window, check window, random parts of the universe, synthetic worlds")
     t.add_argument("--slot", default="momentum-trend", choices=SLOTS, help="strategy whose rules the candidates vary")
@@ -270,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
     rows = matrix(scenarios=args.scenarios, phases=phases, seeds=args.seeds, variants=variants, strategies=args.strategies, sell_delay=args.sell_delay, real_paths=real_paths)
     if args.out:
         args.out.write_text(json.dumps(rows, indent=1), encoding="utf-8")
-    print(pivot(rows) if args.pivot else table(rows))
+    print(calendar(rows) if args.yearly else pivot(rows) if args.pivot else table(rows))
     return 0
 
 

@@ -11,7 +11,7 @@ from unittest import mock
 from sc_lab import data, world
 from sc_lab.backtest import Lens, run
 from sc_lab.candidates import BY_SLOT, CANDIDATES
-from sc_lab.cli import leaderboard, pivot, walk_forward
+from sc_lab.cli import calendar, leaderboard, pivot, walk_forward
 from sc_lab.policy import BASELINE, VARIANTS, Policy
 
 
@@ -221,6 +221,19 @@ class PivotTest(unittest.TestCase):
         lines = pivot([row("a", 10.0, 3, 1), row("a", 30.0, 3, 2), row("b", 0.0, 0, 1), row("b", 0.0, 0, 2)]).splitlines()
         self.assertEqual(lines[0], "| phase | index | S&P 500 | MSCI World | a | b |")
         self.assertEqual(lines[2], "| bull | +20 / -5 | – | – | +20 / -10 | – |")
+
+
+class CalendarTest(unittest.TestCase):
+    def test_years_are_lines_and_the_s_and_p_is_the_yardstick(self) -> None:
+        def row(strategy, yearly, buys=1):
+            return {"kind": "real", "phase": "p", "variant": "v4", "strategy": strategy, "buys": buys, "yearly_pct": yearly,
+                    "benchmark_yearly_pct": {"2020": 5.0, "2021": -10.0}, "sp500_yearly_pct": {"2020": 10.0, "2021": 20.0}}  # fmt: skip
+
+        text = calendar([row("a", {"2020": 30.0, "2021": -5.0}), row("idle", {"2020": 0.0, "2021": 0.0}, buys=0)])
+        self.assertIn("| year | index | S&P 500 | a |", text)
+        self.assertIn("| 2021 | -10 | +20 | -5 |", text)
+        self.assertIn("| **worst year** | -10 | +10 | -5 |", text)
+        self.assertIn("| **years ahead of the S&P 500** (of 2) | 0 | – | 1 |", text)
 
 
 class WalkForwardTest(unittest.TestCase):

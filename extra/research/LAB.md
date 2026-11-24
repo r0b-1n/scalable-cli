@@ -125,6 +125,53 @@ How much of that to believe is what the rest of this document is about. In short
 So: a reason to run the momentum templates on paper, not evidence that they will beat an ETF
 with real money.
 
+## Year by year
+
+`sc-lab run --phases two_decades_2005_25 --variants v4c --yearly`: Europe, budget and limits
+growing with the account, % per calendar year.
+
+| year | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | dividend |
+|---|---:|---:|---:|---:|---:|---:|
+| 2005 | +36 | +20 | +24 | +39 | +39 | +33 |
+| 2006 | +27 | +4 | +6 | +28 | +12 | +32 |
+| 2007 | +13 | -5 | -3 | +11 | +11 | +23 |
+| 2008 | -40 | -34 | -41 | -25 | +0 | -42 |
+| 2009 | +46 | +23 | -9 | +14 | +14 | +21 |
+| 2010 | +16 | +24 | +20 | +29 | +18 | +3 |
+| 2011 | -8 | +5 | -3 | +5 | +7 | -8 |
+| 2012 | +27 | +14 | +13 | +23 | +22 | +21 |
+| 2013 | +30 | +27 | +21 | +20 | +38 | +29 |
+| 2014 | +8 | +29 | +20 | +1 | +3 | +10 |
+| 2015 | +17 | +13 | +11 | +14 | +16 | +19 |
+| 2016 | +9 | +16 | +10 | +11 | +1 | +4 |
+| 2017 | +19 | +8 | +8 | +56 | +41 | +12 |
+| 2018 | -11 | -0 | -5 | +18 | -7 | -8 |
+| 2019 | +31 | +34 | +31 | +56 | +24 | +29 |
+| 2020 | +7 | +8 | +5 | +48 | +2 | -14 |
+| 2021 | +22 | +40 | +33 | +5 | +7 | +9 |
+| 2022 | -5 | -13 | -14 | -19 | -12 | +2 |
+| 2023 | +25 | +22 | +20 | +20 | +3 | +15 |
+| 2024 | +19 | +33 | +26 | +39 | +50 | +16 |
+| 2025 | +29 | +4 | +8 | +64 | +30 | +29 |
+| **worst year** | -40 | -34 | -41 | -25 | -12 | -42 |
+| **years below zero** | 4 | 4 | 6 | 2 | 2 | 4 |
+| **years ahead of the S&P 500** (of 21) | 11 | – | 4 | 14 | 12 | 9 |
+
+The same on Europe and both US samples together (367 stocks, `--data real us us2`), last lines
+only:
+
+| | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | dividend |
+|---|---:|---:|---:|---:|---:|---:|
+| **worst year** | -29 | -34 | -41 | -39 | -27 | -28 |
+| **years below zero** | 3 | 4 | 6 | 3 | 5 | 2 |
+| **years ahead of the S&P 500** (of 21) | 17 | – | 4 | 14 | 11 | 10 |
+
+Both momentum templates are ahead of the S&P 500 in a little more than half of the years in
+either universe. What differs is the bad year: in Europe momentum-defensive never lost more than
+12 % in a calendar year; on the larger universe its worst year is -27 % and momentum-trend's is
+-39 %, worse than the S&P 500's. The years also show what the market exit costs: 2018, 2020 and
+2023 in Europe, when momentum-trend stayed in and the market came back.
+
 ## The momentum playbook, four versions
 
 Mean over the phases without the long windows:

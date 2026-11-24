@@ -228,6 +228,7 @@ def run(
             values = [series[i] / series[start - 1] for i in range(start - 1, end + 1)]
             held_instead[f"{name}_pct"] = round((values[-1] - 1) * 100, 2)
             held_instead[f"{name}_drawdown_pct"] = round(_drawdown(values), 2)
+            held_instead[f"{name}_yearly_pct"] = _by_year(world, start, series[start - 1 : end + 1])
     yearly, index_yearly = _by_year(world, start, [budget, *equity]), _by_year(world, start, [lens.index[start - 1], *lens.index[start : end + 1]])
     daily = [b / a - 1 for a, b in zip([budget, *equity], equity)]
     spread = pstdev(daily) if len(daily) > 1 else 0.0
