@@ -21,7 +21,47 @@ sc-lab scoreboard --data real us us2 us3   # the table of "The short version"
 
 ## The short version
 
-**Read this first.** Since playbook v5 the two momentum templates no longer leave out leaders
+The better the data, the less was left. On the fairest data in this document (the whole
+S&P 500, a stock buyable only from the day it joined the index, the companies that left added
+as far as their prices still exist), against random baskets of eight stocks from the same
+list, to the end of 2025:
+
+| | from 2011 | from 2016 |
+|---|---:|---:|
+| median random basket, % a year / Sharpe | 15.2 / 0.82 | 14.8 / 0.73 |
+| S&P 500, held | 15.0 | 14.0 |
+| momentum-trend (budget and limits grow with the account) | 16.7 / 0.74 | 21.8 / 0.87 |
+| ... baskets beaten of 50, by return / by Sharpe | 36 / 11 | 48 / 45 |
+| momentum-defensive | 15.0 / 0.80 | 7.5 / 0.45 |
+| dividend | 13.1 / 0.80 | 7.1 / 0.47 |
+| momentum-trend on the fixed budget as shipped | 9.7 / 0.62 | 14.5 / 0.81 |
+| momentum-hold on the fixed budget | 11.6 / 0.57 | 41.5 / 1.12 |
+
+- **momentum-trend** earns somewhat more than a random basket and the index fund when its
+  order limits grow with the account, with more risk from 2011. From 2011 no neighbouring
+  setting of the rule does the same, so that lead is not established. On the fixed budget as
+  shipped it earns less than nearly every basket.
+- **momentum-defensive** pays in a decade with a long fall (2008) and costs in one without.
+  It has the smaller drawdowns; from 2016 it earned half of what the index did.
+- **dividend** earns less than random baskets nearly everywhere; **quality-value** can be
+  replayed for 20 months only; **news-event** has no evidence behind it.
+- **momentum-hold** (buy leaders, keep them) beats the rotation on a fixed budget from every
+  start, and is otherwise one basket among baskets: first or last, never in between.
+- On the DAX with join dates the rotation still beats every random basket. That is the one
+  result that points the other way, on forty stocks.
+- 209 of the 307 companies that left the S&P 500 since 2011 have no prices any more and are
+  still missing. They are the takeovers and the bankruptcies.
+
+Nothing here is a reason to expect any template to beat a broad index fund. Whether the agent,
+which reads news and reports and does not follow these rules mechanically, picks better than
+the rules is a question only paper trading over months can answer.
+
+### As it looked on lists of today's index members
+
+The tables from here on were measured before the join dates and the departed companies were
+added, on lists of today's members. They are kept as measured; read them as an upper bound.
+
+**Playbook v5.** Since playbook v5 the two momentum templates no longer leave out leaders
 that move together. In every table below, "momentum-trend" and "momentum-defensive" on the
 lines "without correlated names" are the playbooks as they were until v4, and the lines above
 them ("strongest fifth, sold by rank", "out when the world market is weak") are the templates
