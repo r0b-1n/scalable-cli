@@ -117,6 +117,13 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     **{f"flee_world_any_{n}": _c(regime="msci_world", market_exit=True, pick=n) for n in (1, 2, 3, 4)},
     # --- leaders that do not move together
     "leaders_diverse_40": _c(max_correlation=0.4),
+    # --- the three that held best against 100 random draws in both decades, combined
+    "leaders_12_1_diverse": _c(rank="return_12_1_pct", max_correlation=0.4),
+    "leaders_12_1_stop15": _c(rank="return_12_1_pct", stop_pct=15),
+    "leaders_diverse_stop15": _c(max_correlation=0.4, stop_pct=15),
+    "leaders_12_1_diverse_stop15": _c(rank="return_12_1_pct", max_correlation=0.4, stop_pct=15),
+    "leaders_12_1_top10": _c(rank="return_12_1_pct", entry_rank_pct=10),
+    "leaders_12_1_diverse_top10": _c(rank="return_12_1_pct", max_correlation=0.4, entry_rank_pct=10),
     "leaders_diverse_60": _c(max_correlation=0.6),
     "flee_world_diverse_40": _c(regime="msci_world", market_exit=True, max_correlation=0.4),
     "flee_world_diverse_60": _c(regime="msci_world", market_exit=True, max_correlation=0.6),

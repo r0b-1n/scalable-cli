@@ -934,6 +934,39 @@ Every exit rule in the lab, by decade, draws beaten of 100 by return and by Shar
 The second decade had no fall that lasted. Any rule that sells into a fall is paid only when
 the fall goes on, and nothing tried here can tell the two kinds apart in advance.
 
+### The momentum family without a market exit, by decade
+
+24 variants of the rotation and six combinations of the best three, each placed among the 100
+draws in eight cells (four universes, two decades). Draws beaten by return, by Sharpe
+(Europe · US 1 · US 2 · US 3); the last columns are the worst cell and in how many of the
+eight the rule is ahead of more than half the draws.
+
+| rule | 2005-2015 | 2016-2025 | worst | ahead in |
+|---|---|---|---:|---:|
+| 12-month return without the last month, best tenth | 83, 93 · 81, 56 · 55, 44 · 82, 76 | 88, 100 · 81, 58 · 57, 41 · 100, 71 | 55, 41 | 8, 6 |
+| 12-month return without the last month | 85, 95 · 97, 91 · 41, 27 · 81, 75 | 86, 100 · 83, 66 · 88, 57 · 93, 49 | 41, 27 | 7, 6 |
+| stop at -15 % | 98, 100 · 91, 80 · 56, 57 · 90, 89 | 82, 96 · 85, 74 · 32, 17 · 100, 66 | 32, 17 | 7, 7 |
+| without correlated names (momentum-trend) | 90, 100 · 86, 87 · 8, 7 · 90, 89 | 83, 100 · 85, 71 · 61, 78 · 93, 66 | 8, 7 | 7, 7 |
+| ... ranked without the last month | 91, 100 · 97, 97 · 74, 79 · 88, 87 | 83, 100 · 13, 3 · 65, 27 · 100, 96 | 13, 3 | 7, 6 |
+| ... and a stop at -15 % | 99, 100 · 97, 97 · 39, 54 · 90, 90 | 83, 100 · 54, 32 · 10, 6 · 100, 99 | 10, 6 | 6, 6 |
+| monthly runs | 42, 84 · 25, 27 · 82, 90 · 91, 98 | 96, 100 · 86, 79 · 55, 32 · 100, 99 | 25, 27 | 6, 6 |
+| best tenth | 97, 99 · 97, 84 · 8, 7 · 86, 83 | 97, 100 · 83, 62 · 47, 36 · 100, 81 | 8, 7 | 6, 6 |
+| plain rotation | 89, 97 · 54, 31 · 2, 1 · 91, 90 | 78, 86 · 86, 87 · 15, 15 · 91, 50 | 2, 1 | 6, 4 |
+| near the high | 2, 22 · 5, 6 · 3, 11 · 0, 1 | 68, 86 · 48, 85 · 2, 16 · 5, 36 | 0, 1 | 1, 2 |
+| pullback in an uptrend | 0, 6 · 91, 100 · 0, 1 · 15, 79 | 0, 22 · 1, 3 · 0, 0 · 0, 0 | 0, 0 | 1, 2 |
+| calm risers | 45, 78 · 17, 63 · 6, 27 · 4, 36 | 0, 0 · 0, 2 · 0, 0 · 0, 4 | 0, 0 | 0, 2 |
+
+- Rotating among the leaders is ahead of most random draws in six to eight of eight cells in
+  nearly every form. The family works; the three rules that do not rotate by rank do not.
+- Every variant has one weak cell, and the weak cell moves: US 2 in the first decade for
+  momentum-trend, US 1 in the second once the ranking leaves out the last month, US 2 in the
+  second with a stop. Putting the best three together does not close the gap, it relocates it.
+  That is what noise looks like.
+- Leaving out the last month is the one change with support from elsewhere (it is the
+  textbook form) and it has the mildest worst cell. The line at the top is the sixth pick from
+  the same eight cells, the holdout included, and proves nothing by being first.
+- momentum-trend stays as it is.
+
 ## What the agent does on its own account
 
 In the paper runs the agent did two things the playbook does not ask for: it left out leaders
