@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bot, LineChart, OctagonX, Play } from "lucide-react";
 import { api } from "../../api/client";
 import { useAppStore } from "../../store/appStore";
@@ -72,7 +72,9 @@ export default function Agents() {
   const [run, setRun] = useState<AgentRun | null>(null);
   const [chart, setChart] = useState<{ title: string; svg: string | null } | null>(null);
 
+  const loadingNow = useRef(false);
   const load = useCallback(async () => {
+    loadingNow.current = true;
     setError(null);
     try {
       const [o, p] = await Promise.all([api.agentsOverview(), api.agentsProposals()]);
@@ -90,6 +92,7 @@ export default function Agents() {
     } catch (err) {
       setError(message(err));
     } finally {
+      loadingNow.current = false;
       setLoading(false);
     }
   }, [tab]);
@@ -102,7 +105,10 @@ export default function Agents() {
   const running = overview?.running ?? null;
   useEffect(() => {
     if (!running) return;
-    const timer = setInterval(load, 5000);
+    // Skip a beat while an answer is outstanding: polls must not pile up behind slow Python.
+    const timer = setInterval(() => {
+      if (!loadingNow.current) load();
+    }, 5000);
     return () => {
       clearInterval(timer);
       load();

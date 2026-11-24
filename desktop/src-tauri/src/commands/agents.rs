@@ -3,7 +3,8 @@
 //! The logic lives in the Python packages `sc_research` and `sc_executor` (extra/research); this
 //! module only runs their JSON CLIs. The app never builds a trade for a proposal itself:
 //! `agents_proposal_approve` hands the confirmation id of the disclosure the owner just read to
-//! `sc-executor approve`, which applies every limit again before phase 2.
+//! `sc-executor approve`, which checks the kill switch and the paper/live gate again before
+//! phase 2. Limits are the owner's to override: the dialog shows which ones a proposal breaks.
 
 use crate::validate;
 use serde_json::Value;
@@ -63,8 +64,12 @@ fn run_py_blocking(module: &str, args: &[String]) -> Result<Value, String> {
     if let Some(path) = path {
         cmd.env("PYTHONPATH", path);
     }
-    // The agents must talk to the same `sc` as the rest of the app.
-    if std::env::var_os("SC_BIN").is_none() {
+    // The agents must talk to the same `sc` as the rest of the app. A release build always
+    // names it: without SC_BIN the Python side would search PATH, and whatever it found there
+    // would be handed the broker session.
+    if cfg!(not(debug_assertions)) {
+        cmd.env("SC_BIN", crate::sc::find_sc_binary().map_err(|e| e.to_string())?);
+    } else if std::env::var_os("SC_BIN").is_none() {
         if let Ok(sc) = crate::sc::find_sc_binary() {
             cmd.env("SC_BIN", sc);
         }
@@ -137,10 +142,11 @@ async fn tick(app: &AppHandle) {
     let Ok(Value::Array(due)) = run_py(RESEARCH, &["strategy", "due"]).await else {
         return; // not set up or nothing to do; the Agents page shows the error
     };
-    if due.is_empty() || !matches!(run_py(EXECUTOR, &["status"]).await, Ok(s) if s["kill_switch"] == false) {
-        return;
-    }
     for id in due.iter().filter_map(Value::as_str) {
+        // Read before every run: a run takes minutes, and the switch may have been thrown meanwhile.
+        if !matches!(run_py(EXECUTOR, &["status"]).await, Ok(s) if s["kill_switch"] == false) {
+            return;
+        }
         if claim_run(app, id).is_ok() {
             run_strategy(app.clone(), id.to_string()).await;
         }
@@ -154,6 +160,7 @@ async fn tick(app: &AppHandle) {
 /// the port wins; the child then exits on its own.
 fn start_mock(app: &AppHandle) {
     let on = std::env::var("SC_MOCK").is_ok_and(|v| matches!(v.trim().to_lowercase().as_str(), "1" | "true" | "yes" | "on"));
+    #[cfg_attr(not(debug_assertions), allow(unused_mut))]
     let mut binary = std::env::var_os("SC_MOCK_BIN").map(PathBuf::from);
     #[cfg(debug_assertions)]
     if binary.is_none() {
@@ -214,8 +221,12 @@ pub async fn agents_overview(state: State<'_, Agents>) -> Result<Value, String> 
 #[tauri::command]
 pub async fn agents_strategy_set(id: String, patch: Value) -> Result<Value, String> {
     validate::code(&id, "strategy id")?;
-    if !patch.is_object() {
-        return Err("Invalid strategy patch".into());
+    // Only what the strategy dialog edits. `live_enabled`, the universe and the criteria are
+    // changed in the terminal, also when the webview asks for something else.
+    const EDITABLE: [&str; 7] = ["enabled", "approval_mode", "budget_eur", "reinvest_profits", "limits", "schedule", "playbook"];
+    match patch.as_object() {
+        Some(fields) if fields.keys().all(|key| EDITABLE.contains(&key.as_str())) => {}
+        _ => return Err("Invalid strategy patch".into()),
     }
     let patch = patch.to_string();
     if patch.len() > 20_000 {

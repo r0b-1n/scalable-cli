@@ -38,16 +38,23 @@ export default function ProposalModal({ proposal, onClose }: Props) {
       .catch((err) => setError(message(err)));
   }, [proposal.id]);
 
-  const finish = async (action: () => Promise<{ status: string; reason?: string | null }>) => {
+  /** `submitted`: the action was phase 2, so anything but an order or an unknown outcome is a failure. */
+  const finish = async (action: () => Promise<{ status: string; reason?: string | null }>, submitted = false) => {
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
       const result = await action();
+      const label = a.statuses[result.status] ?? result.status;
+      if (submitted && result.status !== "executed" && result.status !== "unknown") {
+        throw new Error(result.reason ? `${label}: ${result.reason}` : label);
+      }
       const tone = result.status === "executed" ? "success" : result.status === "unknown" ? "warning" : "info";
-      push({ tone, title: a.statuses[result.status] ?? result.status, description: result.reason ?? undefined });
+      push({ tone, title: label, description: result.reason ?? undefined });
       onClose();
     } catch (err) {
+      // Also as a toast: the dialog may have been closed while the request was running.
+      push({ tone: "error", title: t.common.actionFailed, description: message(err) });
       setError(message(err));
       setBusy(false);
     }
@@ -62,7 +69,7 @@ export default function ProposalModal({ proposal, onClose }: Props) {
   );
 
   return (
-    <Modal isOpen onClose={onClose} title={`${proposal.name || proposal.isin} · ${proposal.strategy_id}`} maxWidth="max-w-2xl">
+    <Modal isOpen onClose={busy ? () => {} : onClose} title={`${proposal.name || proposal.isin} · ${proposal.strategy_id}`} maxWidth="max-w-2xl">
       <div className="space-y-4">
         <div className="rounded-xl border border-border bg-bg-card p-3.5">
           <p className="text-2xs font-medium tracking-wide text-text-tertiary uppercase">{a.rationale}</p>
@@ -108,7 +115,7 @@ export default function ProposalModal({ proposal, onClose }: Props) {
             acceptUnsuitable={false}
             onAcceptUnsuitableChange={() => {}}
             onBack={onClose}
-            onSubmit={() => finish(() => api.agentsProposalApprove(proposal.id, preview.confirmation.id))}
+            onSubmit={() => finish(() => api.agentsProposalApprove(proposal.id, preview.confirmation.id), true)}
             submitting={busy}
             error={error}
           />
