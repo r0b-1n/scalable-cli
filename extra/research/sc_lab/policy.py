@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import random
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from statistics import fmean, median
 from typing import Any
@@ -82,7 +83,7 @@ class Policy:
             self._ranks = (v.day, {i: n / len(order) * 100 for n, (_, i) in enumerate(order)})
         return self._ranks[1].get(isin, 100.0)
 
-    def entries(self, v: View) -> list[str]:
+    def entries(self, v: View) -> Iterable[str]:
         """Securities to buy, best first."""
         p = self.p
         if p["regime"] and not _market_ok(v, p["regime"]):
@@ -108,11 +109,18 @@ class Policy:
         ranked = [isin for _, isin in sorted(scored, reverse=True)]
         if p["max_correlation"] is None:
             return ranked
-        chosen: list[str] = []  # best first, each one checked against the positions and the better ones of this run
+        return self._uncorrelated(v, ranked)
+
+    def _uncorrelated(self, v: View, ranked: list[str]) -> Iterator[str]:
+        """Best first, each one checked against the positions and the better ones before it.
+
+        Lazy: the replay stops asking after the buys of the day, and most of the list is never checked.
+        """
+        chosen: list[str] = []
         for isin in ranked:
-            if all(_correlation(v, isin, other) <= p["max_correlation"] for other in (*v.positions, *chosen)):
+            if all(_correlation(v, isin, other) <= self.p["max_correlation"] for other in (*v.positions, *chosen)):
                 chosen.append(isin)
-        return chosen
+                yield isin
 
     def size(self, v: View, isin: str) -> float:
         """Share of the order limit to spend on `isin`: 1, or less for a security more volatile than the target."""
