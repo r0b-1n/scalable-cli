@@ -1371,6 +1371,12 @@ rule on the same universe without the dates, from the tables above.
   0.4 is level or better. In the DAX it leaves more than a third of the account uninvested:
   among forty stocks too few pass. The templates ship with a universe of about 600, so the
   rule stays; a strategy narrowed to one small index should loosen it.
+- The dated DAX in stretches that do not overlap (`sc-lab monkeys --data dax_m --stretches
+  2005 2011 2017 2020 2023`), baskets beaten of 20 by return, rotation · ranked without the
+  last month · with market exit: 2005-2010 17 · 19 · 20; 2011-2016 10 · 10 · 8; 2017-2019
+  6 · 6 · 0; 2020-2022 1 · 0 · 0; 2023-2025 19 · 20 · 15. Ahead in the first and the last
+  stretch, in the middle or behind in the three between. The twenty-year lead on the DAX is
+  two stretches of five, as on the S&P 500 (there: 2005-2010 and since 2020).
 - For the other European stocks (EURO STOXX 50, MSCI EMU) there are no such dates. Their
   results have the same flaw and could not be tested for it.
 - Every momentum candidate of the lab on the three dated universes (109 rules, 60 draws,
@@ -1438,7 +1444,7 @@ The rotation and four neighbouring settings from six starts, all run to the end 
 
 - Every replay above ends in 2025, so the starts overlap and the last years count in all of
   them. The same in five stretches that do not overlap, each with baskets drawn afresh
-  (`--window`), baskets beaten of 30 by return, and the median basket's % a year:
+  (`--stretches 2005 2011 2017 2020 2023`), baskets beaten of 30 by return, and the median basket's % a year:
 
   | stretch | median basket | rotation | without the last month | by 6 months | keep line at 80 % | with market exit |
   |---|---:|---:|---:|---:|---:|---:|

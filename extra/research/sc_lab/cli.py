@@ -359,6 +359,7 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--phase", default="two_decades_2005_25", choices=list(world.PHASES))
     m.add_argument("--window", nargs=2, metavar=("FROM", "TO"), help="instead of --phase: any stretch, e.g. 2011-01-01 2025-12-31; for rules whose result hangs on the day they start")
     m.add_argument("--starts", type=int, nargs="+", metavar="YEAR", help="instead of --phase: the replay begun on 1 January of each of these years and run to the end of 2025, one line per start and rule")
+    m.add_argument("--stretches", type=int, nargs="+", metavar="YEAR", help="instead of --phase: stretches that do not overlap, each from 1 January of a year to the day before the next (the last to the end of 2025), with the draws made afresh in each")
     m.add_argument("--out", type=Path, help="write every row as JSON")
     w = sub.add_parser("walkforward", help="each year, follow the candidate that did best over the years before: is choosing by replay worth anything?")
     w.add_argument("--slot", default="momentum-trend", choices=SLOTS)
@@ -418,7 +419,12 @@ def main(argv: list[str] | None = None) -> int:
         variants = {name: (args.slot, {**mine[name], **more}) for name in args.only or [n for n, p in mine.items() if p.get("rank") != "random"]}
         account = {"compound": {"growing": True, "reinvest": "budget", "fixed": False}[args.account], "park": args.park, "limits": {k: float(v) for k, v in (item.split("=") for item in args.limits)}}
         variants |= {f"{DRAW}{k}": ("momentum-trend", {**known[args.control], "draw": k}) for k in range(1, args.draws + 1)}
+        labels = [str(year) for year in args.starts or []]
         windows = [[f"{year}-01-01", "2025-12-31"] for year in args.starts] if args.starts else [args.window]
+        if args.stretches:
+            ends = [year - 1 for year in args.stretches[1:]] + [2025]
+            labels = [f"{a}-{b}" for a, b in zip(args.stretches, ends)]
+            windows = [[f"{a}-01-01", f"{b}-12-31"] for a, b in zip(args.stretches, ends)]
         by_universe = {}
         for name, path in zip(args.data, real_paths):  # one replay per job; a pool per universe, each worker loads it once
             specs = [{"kind": "real", "phase": args.phase, "window": window, "paths": [str(path)], "variants": {v: {**account, slot: p}}, "strategies": [slot], "sell_delay": 1} for window in windows for v, (slot, p) in variants.items()]
@@ -426,8 +432,8 @@ def main(argv: list[str] | None = None) -> int:
                 by_universe[name] = [row for rows in pool.map(job, specs) for row in rows]
         if args.out:
             args.out.write_text(json.dumps(by_universe, indent=1), encoding="utf-8")
-        if args.starts:
-            print(starts({str(year): {name: [r for r in rows if r["window"] == window] for name, rows in by_universe.items()} for year, window in zip(args.starts, windows)}))
+        if labels:
+            print(starts({label: {name: [r for r in rows if r["window"] == window] for name, rows in by_universe.items()} for label, window in zip(labels, windows)}))
         else:
             print(monkeys(by_universe))
         return 0
