@@ -616,7 +616,10 @@ with two positions held:
 In the first of these the agent said the prices were synthetic, and knew it from a commit
 message: it had been started from the checkout and saw its git state and notes. Runs now start
 in their own directory; the second run above was made after that change. The earlier paper
-runs in this document were made before it.
+runs in this document were made before it. The run of momentum-defensive with a rising
+world market was repeated afterwards in a fresh environment (0.53 USD) and came out the same:
+`rank_universe`, the same two buys, Henkel left out for its correlation of 0.57 with Symrise,
+Deutsche Börse for its share price, and nothing in its log about commits or synthetic prices.
 
 ## Both universes together
 
