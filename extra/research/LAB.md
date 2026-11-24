@@ -46,7 +46,7 @@ list, to the end of 2025:
   It has the smaller drawdowns; from 2016 it earned half of what the index did.
 - **dividend** earns a little less than a random basket in four stretches of five and is
   calmer in three; **quality-value** can be
-  replayed for 20 months only; **news-event** has no evidence behind it.
+  replayed for 20 months only, in which it beat 36 of 50 baskets and lagged the index; **news-event** has no evidence behind it.
 - **momentum-hold** (buy leaders, keep them) beats the rotation on a fixed budget from every
   start, and is otherwise one basket among baskets: first or last, never in between.
 - On the DAX with join dates the rotation beats every random basket over the twenty years.
@@ -1473,6 +1473,12 @@ The rotation and four neighbouring settings from six starts, all run to the end 
   own kind, somewhat calmer and somewhat poorer than a random one. Without the correlation
   rule and with growing dividends only it is no different (13, 15, 10, 11, 21 and 5, 16, 16,
   18, 19 by return).
+- quality-value on this data, May 2024 to December 2025 (`--slot quality-value --phase
+  reports_2024_25`), 50 baskets: 13.5 % a year, Sharpe 0.78, ahead of 36 baskets by return and
+  37 by return per risk; the median basket earned 8.1 % and the S&P 500 15.0 %. Seven of the
+  nine quality candidates are level with or ahead of the median basket. Better than a basket
+  and behind the index, over twenty months in which a basket earned anything from -7 to
+  +19 % a year: a first sign, no more.
 - For the rotation, then, the lead over the whole period is the last six years. Before them the rule was ahead in
   one stretch of three, and only at some settings.
 - Before 2011 the baskets still have a small advantage here (the companies that left before
