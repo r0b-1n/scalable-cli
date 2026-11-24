@@ -251,6 +251,10 @@ sc-lab tournament                  # rule variants against each other, with rand
 sc-lab walkforward                 # does following the recently best variant pay?
 sc-lab scoreboard --data real us   # the same rules on several fetched universes
 sc-lab monkeys --data real us      # a rule placed among 100 draws of random stocks: more than luck?
+sc-lab monkeys --account fixed --starts 2011 2016   # the same on the budget as shipped, begun in several years
+sc-lab fetch --universe sp500 --name spx            # a universe that is less kind to the rules: the whole S&P 500 ...
+sc-lab fetch --members sp500 --name spx             # ... each stock buyable only from the day it joined the index (also: dax)
+sc-lab fetch --departed --name spx                  # ... plus the companies that left since 2011, where prices still exist
 ```
 
 What came out of it, in short (read the last sentence first): no strategy beats an ETF with the fixed budget; the momentum
