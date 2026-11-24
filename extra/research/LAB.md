@@ -586,6 +586,13 @@ the second run a test position was bought on the mock: the agent proposed sellin
 with the market rule as the reason, noted that the stock itself still led the ranking, and
 `sc-executor run-once` left the proposal pending for the owner. Two runs cost 0.34 USD.
 
+All runs so far used the DAX 40. One run of momentum-trend over the whole shipped universe (597
+securities in six slices of the screen, 2026-11-24) also went through: the agent added the
+slices up, found breadth just under half and proposed nothing, rated five leaders, left out
+the ones whose share costs more than an order, and placed its two positions at ranks 27 and 334
+of 597. It cost 2.22 USD, four times a DAX run, and it had to weight six rounded percentages by
+hand. The screen now returns counts that add up exactly and rows half the size.
+
 ## Both universes together
 
 The shipped strategies trade European and US stocks from one budget, so this is the replay

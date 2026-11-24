@@ -160,7 +160,8 @@ def screen_universe(strategy_id: str, offset: int = 0, limit: int = 100) -> dict
     securities: call again with next_offset until it is null. Securities with missing data never pass
     (counted in no_data). above_sma_200d_pct_of_scanned is market breadth: the share of the scanned
     securities above their 200-day average, whatever the criteria; below 50 the broad market is in
-    a downtrend. return_1y_pct_of_scanned maps every scanned ISIN with data to its 1-year return,
+    a downtrend. Over several slices do not average the percentages: add up above_sma_200d_count
+    and with_trend_data and divide. return_1y_pct_of_scanned maps every scanned ISIN with data to its 1-year return,
     whatever the criteria, for ranking the whole universe across slices. one_share_above_max_order
     lists the scanned securities of which a single share costs more than the strategy's
     max_order_eur: only whole shares can be ordered, so leave them out before you rank. Candidates

@@ -443,7 +443,21 @@ class Research:
                 no_data += 1
         # Breadth of this slice, whatever the criteria: the market reading the playbooks ask for.
         breadth = round(sum(trend) / len(trend) * 100) if trend else None
-        return {"generated_at": now_iso(), "criteria": criteria, "scanned": len(isins), "no_data": no_data, "above_sma_200d_pct_of_scanned": breadth, "return_1y_pct_of_scanned": returns, "passed": passed, "guidance": GUIDANCE} | ({"one_share_above_max_order": dear} if max_share_eur is not None else {})
+        # A slice is one page of a universe of hundreds: the counts add up exactly across pages, the
+        # percentage does not. Rows are trimmed to what a screen is read for; the dossier has the rest.
+        keep = ("isin", "name", "price", "currency", "metrics_1y", "max_drawdown_1y_pct")
+        return {
+            "generated_at": now_iso(),
+            "criteria": criteria,
+            "scanned": len(isins),
+            "no_data": no_data,
+            "above_sma_200d_pct_of_scanned": breadth,
+            "above_sma_200d_count": sum(trend),
+            "with_trend_data": len(trend),
+            "return_1y_pct_of_scanned": returns,
+            "passed": [{k: row.get(k) for k in keep} for row in passed],
+            "guidance": GUIDANCE,
+        } | ({"one_share_above_max_order": dear} if max_share_eur is not None else {})
 
     def technical_analysis(self, isin: str, timeframe: str = "max", swing_pct: float = 8.0) -> dict[str, Any]:
         """Weekly averages, swing pivots, Fibonacci levels, an Elliott candidate and an SVG chart."""

@@ -146,6 +146,9 @@ class ResearchTechnicals(unittest.TestCase):
         self.assertEqual(len(r.screen(isins, {})["passed"]), 2)
         self.assertEqual(set(r.screen(isins, {"min_return_1y_pct": 10_000})["return_1y_pct_of_scanned"]), set(isins))
         self.assertNotIn("one_share_above_max_order", r.screen(isins, {}))
+        whole = r.screen(isins, {})
+        self.assertEqual((whole["with_trend_data"], whole["above_sma_200d_count"] in (0, 2)), (2, True))  # both ISINs share one fixture chart
+        self.assertEqual(set(whole["passed"][0]), {"isin", "name", "price", "currency", "metrics_1y", "max_drawdown_1y_pct"})
         with mock.patch.object(research_mod.ecb, "fx_rates", lambda c: research_mod.ecb.parse_fx(fixture("ecb_exr.csv"))):
             self.assertEqual(r.screen(isins, {}, 250.0)["one_share_above_max_order"], [])  # 231 USD is about 212 EUR
             self.assertEqual(r.screen(isins, {}, 200.0)["one_share_above_max_order"], isins)
