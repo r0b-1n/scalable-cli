@@ -597,6 +597,11 @@ order shrinks in proportion when a stock's 1-year volatility is above 25 or 35 %
 the return in all three universes and the return per risk in none or one of them: the money
 not spent on a volatile leader sits idle. Not adopted.
 
+A wider field of candidates was tried for the same reason, to keep the money working when the
+best fifth holds no uncorrelated name (`entry_rank_pct` 30 or 40 instead of 20, with
+`max_correlation` 0.4, through `--candidates-file`). The median return moves by less than a
+point in either direction in every universe. The best fifth stays.
+
 ## Reinvesting profits
 
 A strategy's budget is a cap on what is invested at cost. By default it never moves: gains are
