@@ -4,7 +4,7 @@ import { api } from "../../api/client";
 import { useAppStore } from "../../store/appStore";
 import { useI18n } from "../../i18n";
 import { useToast } from "../ui/Toast";
-import { formatCurrency, formatDateTime } from "../../lib/format";
+import { formatCurrency, formatDateTime, formatPercent } from "../../lib/format";
 import type {
   AgentOrder,
   AgentProposal,
@@ -24,7 +24,7 @@ import Tabs from "../ui/Tabs";
 import ProposalModal from "./ProposalModal";
 import StrategyModal from "./StrategyModal";
 
-type Tab = "strategies" | "approvals" | "journal" | "scorecard" | "runs";
+export type Tab = "strategies" | "approvals" | "journal" | "scorecard" | "runs";
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
@@ -51,13 +51,13 @@ function RunLog({ run, onClose }: { run: AgentRun; onClose: () => void }) {
   );
 }
 
-export default function Agents() {
+export default function Agents({ initialTab = "strategies" }: { initialTab?: Tab }) {
   const { refreshToken } = useAppStore();
   const { t } = useI18n();
   const a = t.agents;
   const { push } = useToast();
 
-  const [tab, setTab] = useState<Tab>("strategies");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [overview, setOverview] = useState<AgentsOverview | null>(null);
   const [proposals, setProposals] = useState<AgentProposal[]>([]);
   const [ratings, setRatings] = useState<AgentRating[]>([]);
@@ -296,7 +296,7 @@ export default function Agents() {
     [a, t]
   );
 
-  const pct = (v: number | null) => (v == null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(1)} %`);
+  const pct = (v: number | null) => (v == null ? "—" : formatPercent(v));
   const moneyColumns = useMemo<Column<AgentScorecard["money"][number]>[]>(
     () => [
       { key: "strategy", header: a.strategy, sortValue: (m) => m.strategy_id, cell: (m) => m.strategy_id },
@@ -316,7 +316,7 @@ export default function Agents() {
       { key: "count", header: a.ratings, align: "right", sortValue: (r) => r.ratings, cell: (r) => r.ratings },
       { key: "return", header: a.sinceRating, align: "right", sortValue: (r) => r.mean_return_pct, cell: (r) => pct(r.mean_return_pct) },
       { key: "etf", header: a.vsEtf, align: "right", sortValue: (r) => r.mean_vs_etf_pct ?? 0, cell: (r) => pct(r.mean_vs_etf_pct) },
-      { key: "up", header: a.shareUp, align: "right", hideNarrow: true, sortValue: (r) => r.up_pct, cell: (r) => `${r.up_pct} %` },
+      { key: "up", header: a.shareUp, align: "right", hideNarrow: true, sortValue: (r) => r.up_pct, cell: (r) => `${r.up_pct}%` },
       { key: "age", header: a.ageDays, align: "right", hideNarrow: true, sortValue: (r) => r.mean_age_days, cell: (r) => r.mean_age_days },
     ],
     [a]

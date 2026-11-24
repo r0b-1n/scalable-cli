@@ -76,6 +76,12 @@ Type-check and build the frontend on its own:
 npm run build       # tsc && vite build
 ```
 
+The Agents screen can be looked at in a plain browser, without the app, the CLIs or a broker:
+`npm run dev`, then <http://localhost:1420/preview.html> (`?tab=approvals`, `journal`,
+`scorecard` or `runs` opens another tab). It answers every backend command from
+`src/preview/agents.fixture.json`, recorded from paper runs against the mock, and refuses
+anything that would change something. The page is not part of the app bundle.
+
 On Windows with the GNU Rust toolchain (`x86_64-pc-windows-gnu`), MinGW's `bin` directory has to
 be on `PATH`: without `dlltool` and `windres` the build stops in a dependency or in the app's
 build script. A debug build of `src-tauri` then still fails at link time (`export ordinal too
