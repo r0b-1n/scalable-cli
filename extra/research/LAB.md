@@ -1209,6 +1209,12 @@ ahead of more than half the draws:
 - The comparison is with random baskets from the same list of today's index members, which
   flatters the baskets and the templates alike. It says which rule to prefer, not what any of
   them will earn against an ETF.
+- Against the yardsticks, the same replays with 2005 added (30 each), fixed budget, % a year:
+  momentum-hold earned more than the S&P 500 in 23 of 30 and more than the MSCI World in 25,
+  momentum-trend more than the S&P 500 in 9. Both figures owe much to the list of today's
+  members. Against the equal-weight index of its own universe, which has the same advantage,
+  momentum-hold is ahead in 16 of 30: a coin. Holding the leaders of a universe on a fixed
+  budget earns about what the universe earns.
 
 ## What the agent does on its own account
 
