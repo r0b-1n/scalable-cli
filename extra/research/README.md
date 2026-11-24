@@ -249,12 +249,18 @@ sc-lab run --pivot                 # the shipped playbooks, phase by phase
 sc-lab run --phases two_decades_2005_25 --variants v4c --yearly   # year by year against the benchmarks
 sc-lab tournament                  # rule variants against each other, with random controls and resamples
 sc-lab walkforward                 # does following the recently best variant pay?
+sc-lab scoreboard --data real us   # the same rules on several fetched universes
+sc-lab monkeys --data real us      # a rule placed among 100 draws of random stocks: more than luck?
 ```
 
 What came out of it, in short: no strategy beats an ETF with the fixed budget; the momentum
 templates keep up with reinvested profits, on a universe of today's index members that flatters
-every result; a market exit (momentum-defensive) roughly halves the drawdown; the dividend and
-news-event templates have no evidence behind them. The full account, what it changed in the
+every result. Against 100 draws of eight random stocks from the same universe, momentum-trend
+is ahead of most of them in both decades on four of five universes. The market exit of
+momentum-defensive cuts the drawdown by a third to a half and paid off in 2005-2015; in
+2016-2025, without a long fall, it earned less than most random draws. The dividend template
+earns less than nearly every draw and offers a smaller drawdown instead; quality-value can be
+replayed for 20 months only; news-event has no evidence behind it. The full account, what it changed in the
 playbooks and what it cannot show: [LAB.md](LAB.md). What the strategies do with real ratings
 and orders shows in `sc-research journal scorecard`.
 
