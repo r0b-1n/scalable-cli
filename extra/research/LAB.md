@@ -1206,8 +1206,9 @@ ahead of more than half the draws:
   risk. Its weak cells are the US universes begun before 2017.
 - momentum-defensive and dividend earn less than most random baskets nearly everywhere on
   this account. What they offer is a calmer account in roughly three cells of five, no more.
-- None of this beats simply holding a broad ETF with the same money; see "Did the strategies
-  beat the S&P 500 and the MSCI World?".
+- The comparison is with random baskets from the same list of today's index members, which
+  flatters the baskets and the templates alike. It says which rule to prefer, not what any of
+  them will earn against an ETF.
 
 ## What the agent does on its own account
 
