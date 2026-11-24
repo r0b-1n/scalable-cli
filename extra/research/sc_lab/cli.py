@@ -316,7 +316,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--scenarios", nargs="*", default=list(world.SCENARIOS), help="synthetic scenarios")
     r.add_argument("--phases", nargs="*", default=None, help="real phases (default: all, if histories were fetched)")
     r.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
-    r.add_argument("--variants", nargs="+", default=["v4"], help=f"of {sorted(VARIANTS)}, or names from --variants-file")
+    r.add_argument("--variants", nargs="+", default=["v5"], help=f"of {sorted(VARIANTS)}, or names from --variants-file")
     r.add_argument("--variants-file", type=Path, help='JSON {"name": {"strategy": {parameter: value}}} to try parameters')
     r.add_argument("--strategies", nargs="+", default=list(BASELINE), choices=list(BASELINE))
     r.add_argument("--sell-delay", type=int, default=1, help="trading days the owner takes to approve a sell")

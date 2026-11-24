@@ -246,7 +246,7 @@ limits and fees. No broker is involved.
 ```bash
 sc-lab fetch                       # once: histories for the European universes and the benchmarks
 sc-lab run --pivot                 # the shipped playbooks, phase by phase
-sc-lab run --phases two_decades_2005_25 --variants v4c --yearly   # year by year against the benchmarks
+sc-lab run --phases two_decades_2005_25 --variants v5c --yearly   # year by year against the benchmarks
 sc-lab tournament                  # rule variants against each other, with random controls and resamples
 sc-lab walkforward                 # does following the recently best variant pay?
 sc-lab scoreboard --data real us   # the same rules on several fetched universes

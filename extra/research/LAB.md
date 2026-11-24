@@ -21,6 +21,12 @@ sc-lab scoreboard --data real us us2 us3   # the table of "The short version"
 
 ## The short version
 
+**Read this first.** Since playbook v5 the two momentum templates no longer leave out leaders
+that move together. In every table below, "momentum-trend" and "momentum-defensive" on the
+lines "without correlated names" are the playbooks as they were until v4, and the lines above
+them ("strongest fifth, sold by rank", "out when the world market is weak") are the templates
+as shipped now. Why: "The correlation rule, taken out again".
+
 Four universes of today's index members (Europe, and three samples of the S&P 500 that share
 no stock; the third was fetched last and used only to check), 2005–2025, budget growing with
 the account. Median of 12 replays on a random 70 % of each universe: % a year / maximum
@@ -1322,6 +1328,46 @@ rule on the same universe without the dates, from the tables above.
   basket earns 12 to 13 %.
 - The dated copies are `us_m`, `us2_m` and `us3_m`; the tables above this section were made
   without the dates and are kept as they were measured.
+
+## The correlation rule, taken out again
+
+Playbook v4 told the momentum templates to skip a leader that had moved with a position
+(correlation above 0.4). The evidence was the return per risk on four universes of today's
+index members. On the cleanest data there is (the whole S&P 500 with the day each stock
+joined and the companies that left, `spx_all`), budget and limits growing, to the end of 2025:
+
+| start | | % a year | Sharpe | maximum drawdown |
+|---|---|---:|---:|---:|
+| 2005 | rotation | 11.7 | 0.54 | -51 |
+| | ... without correlated names (0.4) | 9.7 | 0.49 | -51 |
+| | ... (0.6) | 11.8 | 0.56 | -47 |
+| 2011 | rotation | 16.7 | 0.74 | -36 |
+| | ... without correlated names (0.4) | 11.0 | 0.58 | -33 |
+| | ... (0.6) | 14.5 | 0.70 | -31 |
+| 2016 | rotation | 21.8 | 0.87 | -35 |
+| | ... without correlated names (0.4) | 15.0 | 0.74 | -42 |
+| | ... (0.6) | 17.3 | 0.76 | -41 |
+| 2005 | with market exit | 12.2 | 0.63 | -34 |
+| | ... without correlated names (0.4) | 10.7 | 0.63 | -33 |
+| 2011 | with market exit | 15.0 | 0.80 | -26 |
+| | ... without correlated names (0.4) | 11.9 | 0.75 | -34 |
+| 2016 | with market exit | 7.5 | 0.45 | -36 |
+| | ... without correlated names (0.4) | 3.1 | 0.26 | -48 |
+
+- The rule costs 2 to 7 points a year in all six comparisons and lowers the return per risk
+  in five. It does not make the drawdown smaller. The account is as invested with it as
+  without (94 against 97 %), so what it does is replace the leaders that run together, the
+  ones that carry a trend, by weaker ones.
+- On the dated DAX it also failed, there by leaving a third of the account uninvested.
+- The gain it showed earlier came from universes in which every stock is a later index
+  member; there the second-best choice was still a winner.
+- So v5 takes the rule out of momentum-trend and momentum-defensive. `sc-lab run --variants
+  v4` replays the playbooks with it.
+- Dividend keeps the rule. With and without it on the same data: 9.8 and 9.7 % a year from
+  2005, 14.6 and 13.1 from 2011, 6.2 and 7.1 from 2016. No case either way.
+- This is the second time a rule adopted on the first universes did not hold on better data
+  (the first was the market exit as the default of momentum-trend). Both times the better
+  data was less flattering, not more.
 
 ## What the agent does on its own account
 

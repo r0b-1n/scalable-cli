@@ -26,8 +26,8 @@ BAD_NEWS = ("warning", "dividend_cut")
 
 # Parameters that mirror the shipped playbooks. `every` is the schedule in trading days.
 BASELINE: dict[str, dict[str, Any]] = {
-    "momentum-trend": {"every": 5, "max_buys": 2, "rank": "return_pct", "entry_rank_pct": 20, "exit_rank_pct": 60, "regime": "trend", "market_exit": False, "stop_pct": None, "exit_below_200d_pct": None, "max_correlation": 0.4},
-    "momentum-defensive": {"every": 5, "max_buys": 2, "rank": "return_pct", "entry_rank_pct": 20, "exit_rank_pct": 60, "regime": "msci_world", "market_exit": True, "stop_pct": None, "exit_below_200d_pct": None, "max_correlation": 0.4},
+    "momentum-trend": {"every": 5, "max_buys": 2, "rank": "return_pct", "entry_rank_pct": 20, "exit_rank_pct": 60, "regime": "trend", "market_exit": False, "stop_pct": None, "exit_below_200d_pct": None, "max_correlation": None},
+    "momentum-defensive": {"every": 5, "max_buys": 2, "rank": "return_pct", "entry_rank_pct": 20, "exit_rank_pct": 60, "regime": "msci_world", "market_exit": True, "stop_pct": None, "exit_below_200d_pct": None, "max_correlation": None},
     "quality-value": {"every": 5, "max_buys": 1, "max_debt_years": 4, "pe_base": 12, "pe_per_growth_pct": 1.5},
     "dividend": {"every": 5, "max_buys": 1, "min_yield_pct": 2.5, "max_yield_pct": 7.0, "max_payout_of_fcf": 0.7, "max_payout_of_earnings": 0.6, "min_growth": 0.95, "max_correlation": 0.4},
     "news-event": {"every": 1, "max_buys": 1, "stop_pct": 8, "max_hold_days": 20, "min_sentiment": 0.5, "kinds": ("earnings",), "confirmed_only": True, "gap_pct": 5, "regime": "calm"},
@@ -349,11 +349,13 @@ RULES = {
     "news-event": (_news_entry, _news_exit),
 }
 
-# Named parameter sets. "v4" is the shipped playbooks. A trailing "c" lets budget and limits
-# grow with the account, "r" the budget only (see `run`). Earlier momentum playbooks are kept so
-# the comparisons in LAB.md can be repeated: "v1" and "v2" with stops and exits around the
-# 200-day average, "v3" the rank rotation before leaders that move together were left out.
+# Named parameter sets. "v5" is the shipped playbooks. A trailing "c" lets budget and limits
+# grow with the account, "r" the budget only (see `run`). Earlier playbooks are kept so the
+# comparisons in LAB.md can be repeated: "v1" and "v2" with stops and exits around the 200-day
+# average, "v3" the rank rotation before leaders that move together were left out, "v4" with
+# that rule in the momentum playbooks too (v5 keeps it for dividend only).
 _V3 = {"momentum-trend": {"max_correlation": None}, "momentum-defensive": {"max_correlation": None}, "dividend": {"max_correlation": None}}
+_V4 = {"momentum-trend": {"max_correlation": 0.4}, "momentum-defensive": {"max_correlation": 0.4}}
 _NO_RANKS = {"max_correlation": None, "entry_rank_pct": None, "exit_rank_pct": None, "stop_pct": 15}
 VARIANTS: dict[str, dict[str, Any]] = {
     "v1": {
@@ -378,7 +380,10 @@ VARIANTS: dict[str, dict[str, Any]] = {
     "v3": _V3,
     "v3c": {"compound": True, **_V3},
     "v3r": {"compound": "budget", **_V3},
-    "v4": {},
-    "v4c": {"compound": True},
-    "v4r": {"compound": "budget"},  # reinvest_profits: the budget grows, the order limits do not
+    "v4": _V4,
+    "v4c": {"compound": True, **_V4},
+    "v4r": {"compound": "budget", **_V4},
+    "v5": {},
+    "v5c": {"compound": True},
+    "v5r": {"compound": "budget"},  # reinvest_profits: the budget grows, the order limits do not
 }
