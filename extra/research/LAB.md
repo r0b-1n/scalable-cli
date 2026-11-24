@@ -1160,8 +1160,8 @@ The last line by decade (fixed budget, 60 draws, beaten by return), next to mome
   | 2020 | 38 · 44 · 56 | 4 · 43 · 57 | 60 · 58 · 58 | 58 · 54 · 41 | 1 · 46 · 57 |
 
   Begun in 2020, weeks before the crash, buying slowly turns the two worst cells into
-  ordinary ones. Begun in 2017 it makes the eurozone cell worse: there the leaders of the
-  following two years did badly as a group, and buying them later is still buying them. Over
+  ordinary ones. Begun in 2017 it makes the eurozone cell worse (0 of 60): a later purchase of the
+  leaders of that universe did no better than an early one. Over
   the fifteen cells buying quarterly is better seven times and worse six. Not adopted.
 - Shipped as the template `momentum-hold`, disabled like every template. It is for an
   account that keeps the fixed budget; with limits that follow the account the rotation is
