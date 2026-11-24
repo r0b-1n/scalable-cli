@@ -882,6 +882,27 @@ on the real universes: the return does not improve (it falls in the third US sam
 drawdown the rule exists to limit comes back in three of four. The real bear markets of 2008 and 2022 did not start with a dip that reversed. The
 exit stays immediate.
 
+## A loss brake on the strategy's own account
+
+Another way to limit the damage that needs no market signal: when the strategy's account is
+15, 20 or 25 % below its high, sell everything, buy nothing for eight runs and count the high
+afresh (`leaders_brake*`, `flee_world_brake20`). Median of 12 samples, % a year / drawdown /
+Sharpe:
+
+| | Europe | US 1 | US 2 | US 3 |
+|---|---:|---:|---:|---:|
+| plain rotation | 16.7 / -43 / 0.91 | 14.6 / -59 / 0.65 | 12.7 / -55 / 0.64 | 18.8 / -47 / 0.82 |
+| ... with a brake at 20 % | 15.5 / -32 / 0.91 | 14.5 / -46 / 0.68 | 12.5 / -48 / 0.65 | 17.9 / -41 / 0.82 |
+| ... at 15 % | 14.6 / -31 / 0.90 | 15.8 / -44 / 0.73 | 12.4 / -45 / 0.63 | 18.4 / -41 / 0.88 |
+| with market exit | 13.9 / -26 / 0.96 | 18.6 / -33 / 0.93 | 12.8 / -29 / 0.71 | 22.5 / -39 / 1.04 |
+| ... and a brake at 20 % | 13.9 / -25 / 0.97 | 18.8 / -31 / 0.93 | 12.3 / -31 / 0.68 | 23.4 / -29 / 1.09 |
+
+The brake takes 6 to 13 points off the drawdown of plain rotation for about a point of return
+a year, in every universe: a real but smaller protection than the market exit, which reacts
+before the account has lost a fifth. On top of the market exit it adds little. It would
+belong in the executor, which knows the account, not in a playbook; it is not built, because
+the market exit does the same job better and already exists as momentum-defensive.
+
 ## Shares too expensive for one order
 
 Only whole shares can be ordered. With the shipped limit of 250 EUR per order, 22 % of the

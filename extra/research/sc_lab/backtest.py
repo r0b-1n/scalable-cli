@@ -126,6 +126,7 @@ class View:
     positions: dict[str, Position]
     closed: dict[str, int]  # isin -> day it was last sold
     selling: set[str]  # sells waiting for the owner
+    equity: float = 0.0  # value of the strategy's account at the last close
 
     @property
     def world(self) -> World:
@@ -182,7 +183,7 @@ def run(
                 reasons[reason] = reasons.get(reason, 0) + 1
 
         if (t - start) % policy.every == 0 and t > 0:
-            view = View(lens, t - 1, positions, closed, set(pending))
+            view = View(lens, t - 1, positions, closed, set(pending), equity[-1] if equity else budget)
             for isin, reason in policy.exits(view):
                 if isin in positions and isin not in pending:
                     pending[isin] = (t + sell_delay, reason)

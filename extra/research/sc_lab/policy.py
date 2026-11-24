@@ -51,6 +51,8 @@ NEUTRAL = {
     "target_volatility_pct": None,  # order size shrinks in proportion when a security's 1-year volatility is above this
     "pick": None,  # a number: among the securities that pass, buy in a random order seeded with it (the agent's own choice among leaders)
     "exit_every": 1,  # review positions only on every n-th run: buy often, sell rarely
+    "brake_drawdown_pct": None,  # sell everything once the strategy's account is this far below its high ...
+    "brake_pause_runs": 8,  # ... and buy nothing for this many runs; the high is then counted afresh
     "market_exit_after_runs": 1,  # ... in this many reviews in a row: a market that dips for days does not count
     "market_exit_band_pct": 0,  # ... by this much: the index this far below its 200-day average
 }
@@ -77,6 +79,8 @@ class Policy:
         self._ranks: tuple[int, dict[str, float]] = (-1, {})
         self._runs = 0
         self._weak_reviews = 0
+        self._high = 0.0
+        self._pause = 0
 
     def _rank_pct(self, v: View, isin: str) -> float:
         """Where a security stands by the ranking metric: 0 is the best of the universe, 100 the worst."""
@@ -88,6 +92,9 @@ class Policy:
     def entries(self, v: View) -> Iterable[str]:
         """Securities to buy, best first."""
         p = self.p
+        if self._pause > 0:
+            self._pause -= 1
+            return []
         if p["regime"] and not _market_ok(v, p["regime"]):
             return []
         scored = []
@@ -137,6 +144,10 @@ class Policy:
         self._runs += 1
         if (self._runs - 1) % p["exit_every"]:
             return out
+        self._high = max(self._high, v.equity)
+        if p["brake_drawdown_pct"] is not None and v.positions and v.equity <= self._high * (1 - p["brake_drawdown_pct"] / 100):
+            self._high, self._pause = v.equity, p["brake_pause_runs"]
+            return [(isin, "loss brake") for isin in v.positions]
         weak = bool(p["market_exit"] and p["regime"] and not _market_ok(v, p["regime"], p["market_exit_band_pct"]))
         self._weak_reviews = self._weak_reviews + 1 if weak else 0
         flee = self._weak_reviews >= p["market_exit_after_runs"]

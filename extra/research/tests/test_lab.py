@@ -153,6 +153,12 @@ class TournamentTest(unittest.TestCase):
         self.assertIn("market below its 200-day average", self.play("leaders_flee")["exits"])
         self.assertNotIn("market below its 200-day average", self.play("leaders_12m")["exits"])
 
+    def test_the_loss_brake_sells_everything_and_pauses(self) -> None:
+        plain, braked = self.play("leaders_no_filter"), self.play("leaders_no_filter", brake_drawdown_pct=5, brake_pause_runs=6)
+        self.assertNotIn("loss brake", plain["exits"])
+        self.assertGreater(braked["exits"].get("loss brake", 0), 0)
+        self.assertLess(braked["exposure_pct"], plain["exposure_pct"])  # the pause keeps it out for a while
+
     def test_a_market_exit_can_wait_for_the_signal_to_last(self) -> None:
         at_once = self.play("flee_world")["exits"].get("market below its 200-day average", 0)
         patient = self.play("flee_world_after4")["exits"].get("market below its 200-day average", 0)

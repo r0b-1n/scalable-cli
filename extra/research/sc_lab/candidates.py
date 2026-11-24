@@ -83,6 +83,11 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     "flee_world_buy_daily": _c(regime="msci_world", market_exit=True, every=1, exit_every=5),  # back in the market sooner, same exits
     "flee_world_buy_daily_one": _c(regime="msci_world", market_exit=True, every=1, exit_every=5, max_buys=1),
     "leaders_buy_daily": _c(every=1, exit_every=5),
+    "leaders_brake15": _c(brake_drawdown_pct=15),  # a loss brake on the strategy's own account
+    "leaders_brake20": _c(brake_drawdown_pct=20),
+    "leaders_brake25": _c(brake_drawdown_pct=25),
+    "leaders_brake20_short": _c(brake_drawdown_pct=20, brake_pause_runs=4),
+    "flee_world_brake20": _c(regime="msci_world", market_exit=True, brake_drawdown_pct=20),
     "flee_world_after2": _c(regime="msci_world", market_exit=True, market_exit_after_runs=2),  # two weekly reviews in a row
     "flee_world_after3": _c(regime="msci_world", market_exit=True, market_exit_after_runs=3),
     "flee_world_after4": _c(regime="msci_world", market_exit=True, market_exit_after_runs=4),
