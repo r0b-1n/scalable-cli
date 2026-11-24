@@ -11,7 +11,7 @@ from pathlib import Path
 from statistics import fmean, median
 from typing import Any
 
-from sc_research import universe
+from sc_research import http, universe
 
 from . import data, world
 from .backtest import Lens, run
@@ -278,6 +278,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fetch", help="full daily histories with dividends (Yahoo Finance, EUR, USD listings converted), plus S&P 500 and MSCI World in EUR")
     f.add_argument("--universe", nargs="+", default=["dax40", "eurostoxx50"])
+    f.add_argument("--etf", nargs="+", help="instead of --universe: the holdings of these Xtrackers ETFs (ISIN), for an index that is no strategy universe; e.g. LU0846194776, MSCI EMU")
     f.add_argument("--name", default="real", help="file name of this universe in the lab's data directory; use it with --data")
     f.add_argument("--sample", type=int, help="fetch only this many securities, drawn at random with a fixed seed")
     f.add_argument("--exclude", nargs="+", default=[], help="fetched universes whose securities are left out: a second sample without overlap")
@@ -337,7 +338,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "fetch":
         known = json.loads(args.prices.read_text(encoding="utf-8"))["items"] if args.prices else None
-        isins = list(dict.fromkeys(i for name in args.universe for i in universe.isins(name)))
+        if args.etf:
+            isins = list(dict.fromkeys(item["isin"] for etf in args.etf for item in universe.parse_constituents(http.request(universe.SOURCE_URL.format(etf)))))
+        else:
+            isins = list(dict.fromkeys(i for name in args.universe for i in universe.isins(name)))
         for name in args.exclude:
             taken = json.loads(data.default_path(name).read_text(encoding="utf-8"))["items"]
             isins = [i for i in isins if i not in taken]

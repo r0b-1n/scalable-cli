@@ -47,6 +47,10 @@ drawdown / Sharpe, and in how many of the 12 the rule beat the index of its univ
   random draws the exit is ahead nearly everywhere in 2005-2015 (with 2008 in it) and behind
   most draws in three of four universes in 2016-2025 (see "One random control is one lottery
   ticket"). It is insurance against a long fall, paid for in the years without one.
+- A fifth universe fetched after all of the above (138 eurozone stocks of the MSCI EMU that
+  are in none of the others) repeats it: momentum-trend ahead of 99 of 100 random draws in
+  both decades, the market exit ahead in the first and behind every draw in the second, the
+  dividend playbook behind 87 draws by return and ahead of 79 by return per risk.
 - No rule beats the index of its own universe everywhere, and every number here is flattered
   by using today's index members.
 - Dip buying and rotating without a reason to pick fail everywhere.
@@ -966,6 +970,41 @@ eight the rule is ahead of more than half the draws.
   textbook form) and it has the mildest worst cell. The line at the top is the sixth pick from
   the same eight cells, the holdout included, and proves nothing by being first.
 - momentum-trend stays as it is.
+
+### A fifth universe, fetched afterwards
+
+Everything above was read off the same four universes, the holdout included. So a fifth:
+the members of the MSCI EMU that are in none of them, 138 eurozone stocks
+(`sc-lab fetch --etf LU0846194776 --name eu2 --exclude real`). Nothing was changed after
+looking at it. Draws beaten of 100, by return and by Sharpe:
+
+| rule | 2005-2025 | 2005-2015 | 2016-2025 |
+|---|---:|---:|---:|
+| 100 random draws, % a year (5th to 95th) | 12.3 (9.1 to 16.3) | 11.8 (8.2 to 17.9) | 11.8 (8.4 to 16.8) |
+| strongest fifth, sold by rank | 83, 98 | 90, 89 | 85, 96 |
+| ... without correlated names (momentum-trend) | 99, 100 | 100, 100 | 99, 100 |
+| ... ranked without the last month | 99, 100 | 89, 94 | 91, 99 |
+| ... ranked without the last month, best tenth | 78, 94 | 75, 82 | 99, 100 |
+| ... stop at -15 % | 100, 100 | 99, 98 | 85, 91 |
+| ... monthly runs | 88, 91 | 75, 77 | 100, 100 |
+| ... loss brake at -20 % | 94, 100 | 97, 99 | 43, 45 |
+| out when the world market is weak | 77, 100 | 93, 100 | 0, 0 |
+| ... without correlated names (momentum-defensive) | 75, 100 | 96, 100 | 0, 2 |
+| ... after four weekly reviews | 72, 91 | 96, 100 | 17, 6 |
+| buy the dip | 32, 86 | 61, 94 | 0, 0 |
+| dividend playbook (with the correlation rule) | 13, 79 | | |
+| ... before the correlation rule | 0, 0 | | |
+| dividend, growing dividends only | 1, 3 | | |
+
+- momentum-trend as shipped earns 17.8 % a year against 12.3 % for the median draw and is
+  ahead of 99 or 100 draws in every window. None of the variants that looked better on the
+  first four universes is better here; the pick from the top of that table (without the last
+  month, best tenth) is the weakest of the rotations over the whole period.
+- The market exit repeats its pattern exactly: ahead in the decade with 2008, behind every
+  single random draw in 2016-2025 (6.9 % a year against 11.8 %). Waiting four reviews does not
+  rescue it.
+- The dividend playbook repeats too: less return than 87 of 100 draws, more return per risk
+  than 79, and the correlation rule is what makes the difference.
 
 ## What the agent does on its own account
 
