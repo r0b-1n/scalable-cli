@@ -55,6 +55,7 @@ pub fn run() {
             commands::agents::agents_overview,
             commands::agents::agents_strategy_set,
             commands::agents::agents_journal,
+            commands::agents::agents_scorecard,
             commands::agents::agents_proposals,
             commands::agents::agents_proposal_show,
             commands::agents::agents_proposal_approve,

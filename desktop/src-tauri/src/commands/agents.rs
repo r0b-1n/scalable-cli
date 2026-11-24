@@ -236,6 +236,12 @@ pub async fn agents_journal(view: String, strategy: Option<String>) -> Result<Va
 }
 
 /// Open proposals: waiting for a decision, or submitted with an unknown outcome.
+/// How the strategies have done: gains against the reference ETF and ratings by score. Read-only.
+#[tauri::command]
+pub async fn agents_scorecard() -> Result<Value, String> {
+    run_py(RESEARCH, &["journal", "scorecard"]).await
+}
+
 #[tauri::command]
 pub async fn agents_proposals() -> Result<Value, String> {
     run_py(EXECUTOR, &["list"]).await

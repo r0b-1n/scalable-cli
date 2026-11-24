@@ -16,6 +16,7 @@ import type {
   PriceAlertsData,
   AgentsOverview,
   AgentProposal,
+  AgentScorecard,
   AgentProposalDetail,
   AgentSubmitResult,
   SavingsPlansData,
@@ -332,6 +333,7 @@ export const api = {
     invokeSc<unknown>("agents_strategy_set", { id, patch }),
   agentsJournal: <T>(view: "runs" | "ratings" | "proposals" | "orders", strategy?: string) =>
     invokeSc<T[]>("agents_journal", { view, strategy }),
+  agentsScorecard: () => invokeSc<AgentScorecard>("agents_scorecard"),
   agentsProposals: () => invokeSc<AgentProposal[]>("agents_proposals"),
   /** Fresh phase-1 preview for a proposal; does not submit anything. */
   agentsProposalShow: (id: number) => invokeSc<AgentProposalDetail>("agents_proposal_show", { id }),

@@ -662,6 +662,31 @@ export interface AgentStrategy {
   playbook: string;
 }
 
+/** `sc-research journal scorecard`: what the strategies did, against the reference ETF. */
+export interface AgentScorecard {
+  benchmark_isin: string;
+  money: {
+    strategy_id: string;
+    orders: number;
+    invested_eur: number;
+    realised_eur: number;
+    unrealised_eur: number;
+    gain_eur: number;
+    etf_instead_gain_eur: number | null;
+    positions_without_price: string[];
+  }[];
+  ratings: {
+    strategy_id: string;
+    score: number;
+    ratings: number;
+    mean_return_pct: number;
+    mean_vs_etf_pct: number | null;
+    up_pct: number;
+    mean_age_days: number;
+  }[];
+  ratings_without_price: number;
+}
+
 export interface AgentsOverview {
   status: {
     target: string;

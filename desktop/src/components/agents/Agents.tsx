@@ -10,6 +10,7 @@ import type {
   AgentProposal,
   AgentRating,
   AgentRun,
+  AgentScorecard,
   AgentStrategy,
   AgentsOverview,
 } from "../../api/types";
@@ -23,7 +24,7 @@ import Tabs from "../ui/Tabs";
 import ProposalModal from "./ProposalModal";
 import StrategyModal from "./StrategyModal";
 
-type Tab = "strategies" | "approvals" | "journal" | "runs";
+type Tab = "strategies" | "approvals" | "journal" | "scorecard" | "runs";
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
@@ -62,6 +63,7 @@ export default function Agents() {
   const [ratings, setRatings] = useState<AgentRating[]>([]);
   const [orders, setOrders] = useState<AgentOrder[]>([]);
   const [runs, setRuns] = useState<AgentRun[]>([]);
+  const [scorecard, setScorecard] = useState<AgentScorecard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -80,6 +82,8 @@ export default function Agents() {
         const [r, d] = await Promise.all([api.agentsJournal<AgentRating>("ratings"), api.agentsJournal<AgentOrder>("orders")]);
         setRatings(r);
         setOrders(d);
+      } else if (tab === "scorecard") {
+        setScorecard(await api.agentsScorecard());
       } else if (tab === "runs") {
         setRuns(await api.agentsJournal<AgentRun>("runs"));
       }
@@ -286,6 +290,32 @@ export default function Agents() {
     [a, t]
   );
 
+  const pct = (v: number | null) => (v == null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(1)} %`);
+  const moneyColumns = useMemo<Column<AgentScorecard["money"][number]>[]>(
+    () => [
+      { key: "strategy", header: a.strategy, sortValue: (m) => m.strategy_id, cell: (m) => m.strategy_id },
+      { key: "orders", header: a.orders, align: "right", sortValue: (m) => m.orders, cell: (m) => m.orders },
+      { key: "invested", header: a.invested, align: "right", sortValue: (m) => m.invested_eur, cell: (m) => eur(m.invested_eur) },
+      { key: "realised", header: a.realised, align: "right", hideNarrow: true, sortValue: (m) => m.realised_eur, cell: (m) => eur(m.realised_eur) },
+      { key: "gain", header: a.gain, align: "right", sortValue: (m) => m.gain_eur, cell: (m) => eur(m.gain_eur) },
+      { key: "etf", header: a.etfInstead, align: "right", sortValue: (m) => m.etf_instead_gain_eur ?? 0, cell: (m) => eur(m.etf_instead_gain_eur) },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [a, t]
+  );
+  const scoreColumns = useMemo<Column<AgentScorecard["ratings"][number]>[]>(
+    () => [
+      { key: "strategy", header: a.strategy, sortValue: (r) => r.strategy_id, cell: (r) => r.strategy_id },
+      { key: "score", header: a.score, align: "right", sortValue: (r) => r.score, cell: (r) => `${r.score}/5` },
+      { key: "count", header: a.ratings, align: "right", sortValue: (r) => r.ratings, cell: (r) => r.ratings },
+      { key: "return", header: a.sinceRating, align: "right", sortValue: (r) => r.mean_return_pct, cell: (r) => pct(r.mean_return_pct) },
+      { key: "etf", header: a.vsEtf, align: "right", sortValue: (r) => r.mean_vs_etf_pct ?? 0, cell: (r) => pct(r.mean_vs_etf_pct) },
+      { key: "up", header: a.shareUp, align: "right", hideNarrow: true, sortValue: (r) => r.up_pct, cell: (r) => `${r.up_pct} %` },
+      { key: "age", header: a.ageDays, align: "right", hideNarrow: true, sortValue: (r) => r.mean_age_days, cell: (r) => r.mean_age_days },
+    ],
+    [a]
+  );
+
   const runColumns = useMemo<Column<AgentRun>[]>(
     () => [
       { key: "id", header: "#", sortValue: (r) => r.id, cell: (r) => r.id },
@@ -374,6 +404,7 @@ export default function Agents() {
           { value: "strategies", label: a.strategies },
           { value: "approvals", label: a.approvals, badge: proposals.length || undefined },
           { value: "journal", label: a.journal },
+          { value: "scorecard", label: a.scorecard },
           { value: "runs", label: a.runs },
         ]}
       />
@@ -408,6 +439,29 @@ export default function Agents() {
               rows={orders}
               rowKey={(o) => `${o.proposal_id}-${o.order_id}`}
               empty={<EmptyState title={a.noOrders} />}
+            />
+          </section>
+        </div>
+      )}
+      {tab === "scorecard" && (
+        <div className="space-y-8">
+          <p className="max-w-3xl text-xs text-text-secondary">{a.scorecardHint}</p>
+          <section className="space-y-3">
+            <h2 className="text-sm font-medium text-text-primary">{a.scorecardMoney}</h2>
+            <DataTable
+              columns={moneyColumns}
+              rows={scorecard?.money ?? []}
+              rowKey={(m) => m.strategy_id}
+              empty={<EmptyState title={a.noOrders} />}
+            />
+          </section>
+          <section className="space-y-3">
+            <h2 className="text-sm font-medium text-text-primary">{a.scorecardRatings}</h2>
+            <DataTable
+              columns={scoreColumns}
+              rows={scorecard?.ratings ?? []}
+              rowKey={(r) => `${r.strategy_id}-${r.score}`}
+              empty={<EmptyState title={a.noRatings} />}
             />
           </section>
         </div>

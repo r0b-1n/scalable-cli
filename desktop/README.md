@@ -114,6 +114,9 @@ strategies, the approval queue, the journal and the agent runs.
 - **Approvals.** Opening a proposal fetches a fresh phase-1 preview. The order is submitted only
   from the confirm button under that cost disclosure. A submission with an unknown outcome is
   settled against the broker's transactions; it gets no new preview.
+- **Scorecard.** What the strategies earned so far against the same euros in an MSCI World ETF
+  on the same days, and what the rated securities did since their rating, by score
+  (`sc-research journal scorecard`).
 - **Kill switch.** Stops order submission and scheduled runs.
 - **Paper or real** follows the environment the app was started in. With `SC_MOCK` set the app
   starts the mock itself, with state and prices in the research data directory, and stops it on
