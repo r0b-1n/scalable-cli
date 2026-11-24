@@ -51,6 +51,10 @@ drawdown / Sharpe, and in how many of the 12 the rule beat the index of its univ
   are in none of the others) repeats it: momentum-trend ahead of 99 of 100 random draws in
   both decades, the market exit ahead in the first and behind every draw in the second, the
   dividend playbook behind 87 draws by return and ahead of 79 by return per risk.
+- All of this is with budget and order limits growing with the account. With the shipped
+  fixed budget, or with `reinvest_profits` and the shipped order limits, momentum-trend earns
+  no more than random stocks that are simply held; what remains is the smoother ride (see
+  "With the account as shipped").
 - No rule beats the index of its own universe everywhere, and every number here is flattered
   by using today's index members.
 - Dip buying and rotating without a reason to pick fail everywhere.
@@ -1005,6 +1009,42 @@ looking at it. Draws beaten of 100, by return and by Sharpe:
   rescue it.
 - The dividend playbook repeats too: less return than 87 of 100 draws, more return per risk
   than 79, and the correlation rule is what makes the difference.
+
+### With the account as shipped
+
+The comparisons above let budget and order limits grow with the account. `sc-lab monkeys
+--account fixed` keeps both as shipped (2,000 EUR, 250 EUR an order), `--account reinvest`
+lets the budget grow and keeps the order limits (the setting `reinvest_profits`). The draws
+play under the same account. 2005-2025, % a year / Sharpe (draws beaten by return, by Sharpe,
+of 100):
+
+| | Europe | eurozone, fetched last | US 3 |
+|---|---:|---:|---:|
+| **fixed budget** | | | |
+| 100 random draws | 9.3 (6.7 to 13.2) / 0.58 | 10.6 (6.2 to 15.4) / 0.61 | 12.6 (9.8 to 19.6) / 0.68 |
+| momentum-trend | 10.5 / 0.95 (64, 100) | 8.3 / 1.00 (39, 100) | 10.5 / 0.77 (13, 83) |
+| momentum-defensive | 6.7 / 1.08 (5, 100) | 7.4 / 1.15 (23, 100) | 10.2 / 1.06 (10, 100) |
+| rotation without the correlation rule | 8.9 / 0.85 (37, 99) | 8.8 / 0.95 (41, 100) | 10.7 / 0.71 (14, 64) |
+| dividend | 5.9 / 0.69 (3, 80) | 5.5 / 0.65 (2, 61) | 10.4 / 0.80 (11, 94) |
+| **budget grows, order limits fixed** | | | |
+| 100 random draws | 12.0 (10.3 to 14.6) / 0.65 | 12.1 (9.0 to 16.1) / 0.66 | 14.4 (12.6 to 20.2) / 0.73 |
+| momentum-trend | 11.1 / 0.98 (20, 100) | 12.5 / 1.10 (52, 100) | 14.3 / 0.86 (48, 100) |
+| momentum-defensive | 7.0 / 1.00 (0, 100) | 9.9 / 1.15 (22, 100) | 11.8 / 1.04 (0, 100) |
+| rotation without the correlation rule | 12.6 / 0.87 (63, 99) | 13.8 / 0.93 (70, 100) | 16.6 / 0.82 (89, 96) |
+
+- The return edge of momentum-trend is gone under both settings: somewhere between the 13th
+  and the 64th draw of 100. A rule that sells needs to put the money back to work. With a
+  fixed budget the gains it realises sit in cash for good; with a growing budget and 250 EUR
+  an order (two orders a day, 1,500 EUR a week) it cannot reinvest fast enough once the account
+  has grown. Eight random stocks that are never sold have neither problem: their winners
+  simply keep growing.
+- The return per risk stays ahead of nearly every draw, for the same reason turned around:
+  part of the account is in cash.
+- With `reinvest_profits` the correlation rule costs return (it turns down buys while money
+  waits), the reverse of what it does on an account whose limits grow.
+- So the edge measured in this document is the edge of the rule, and an account earns it only
+  if the order limits grow with it. Whether they should is a question of how much one order
+  may lose, not one the replay answers.
 
 ## What the agent does on its own account
 

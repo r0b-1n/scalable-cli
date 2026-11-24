@@ -324,6 +324,7 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--only", nargs="+", help="candidates to place (default: all of the slot that do not pick at random)")
     m.add_argument("--control", default=CONTROL, help="the candidate that is drawn again and again; its rank must be random")
     m.add_argument("--draws", type=int, default=50)
+    m.add_argument("--account", default="growing", choices=["growing", "reinvest", "fixed"], help="budget and limits grow with the account; the budget only (reinvest_profits); or both fixed, as shipped")
     m.add_argument("--phase", default="two_decades_2005_25", choices=list(world.PHASES))
     m.add_argument("--out", type=Path, help="write every row as JSON")
     w = sub.add_parser("walkforward", help="each year, follow the candidate that did best over the years before: is choosing by replay worth anything?")
@@ -377,7 +378,7 @@ def main(argv: list[str] | None = None) -> int:
         variants |= {f"{DRAW}{k}": ("momentum-trend", {**known[args.control], "draw": k}) for k in range(1, args.draws + 1)}
         by_universe = {}
         for name, path in zip(args.data, real_paths):  # one replay per job; a pool per universe, each worker loads it once
-            specs = [{"kind": "real", "phase": args.phase, "paths": [str(path)], "variants": {v: {"compound": True, slot: p}}, "strategies": [slot], "sell_delay": 1} for v, (slot, p) in variants.items()]
+            specs = [{"kind": "real", "phase": args.phase, "paths": [str(path)], "variants": {v: {"compound": {"growing": True, "reinvest": "budget", "fixed": False}[args.account], slot: p}}, "strategies": [slot], "sell_delay": 1} for v, (slot, p) in variants.items()]
             with ProcessPoolExecutor() as pool:
                 by_universe[name] = [row for rows in pool.map(job, specs) for row in rows]
         if args.out:
