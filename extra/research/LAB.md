@@ -1473,7 +1473,7 @@ The rotation and four neighbouring settings from six starts, all run to the end 
   own kind, somewhat calmer and somewhat poorer than a random one. Without the correlation
   rule and with growing dividends only it is no different (13, 15, 10, 11, 21 and 5, 16, 16,
   18, 19 by return).
-- So the lead over the whole period is the last six years. Before them the rule was ahead in
+- For the rotation, then, the lead over the whole period is the last six years. Before them the rule was ahead in
   one stretch of three, and only at some settings.
 - Before 2011 the baskets still have a small advantage here (the companies that left before
   2011 are not in the data), which makes the early lines look a little worse than they were.
