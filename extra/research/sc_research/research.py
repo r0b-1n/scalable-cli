@@ -372,6 +372,23 @@ class Research:
         """Deduplicated ISINs of several universes, in order."""
         return list(dict.fromkeys(isin for name in names for isin in self.universe(name)))
 
+    def correlations(self, isin: str, others: list[str]) -> dict[str, Any]:
+        """How closely `isin` has moved with each of `others`: correlation of returns over the last six months (1y charts)."""
+        isin = _check_isin(isin)
+
+        def chart(of: str) -> list[tuple[dt.datetime, float]]:
+            data, _ = self._sc(["broker", "chart", "--isin", of, "--timeframe", "1y"], SC_TTL["chart_1y"])
+            return metrics.series(data.get("result", data))
+
+        base, out = chart(isin), {}
+        for other in dict.fromkeys(others):
+            try:
+                value = metrics.correlation(base, chart(_check_isin(other)))
+            except (sc.ScError, ValueError):
+                value = None
+            out[other] = None if value is None else round(value, 2)
+        return {"isin": isin, "generated_at": now_iso(), "period": "returns of the last six months", "correlations": out, "guidance": GUIDANCE}
+
     def screen(self, isins: list[str], criteria: dict[str, Any]) -> dict[str, Any]:
         """Scan `isins` and keep those meeting every criterion; missing data never passes."""
         unknown = set(criteria) - set(SCREEN)

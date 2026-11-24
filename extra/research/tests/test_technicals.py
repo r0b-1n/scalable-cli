@@ -1,3 +1,4 @@
+import datetime as dt
 import os
 import tempfile
 import unittest
@@ -127,6 +128,16 @@ class ResearchTechnicals(unittest.TestCase):
         chain.assert_called_once_with("TEST")
         self.assertEqual(gamma["data"]["call_wall"], 110.0)
         self.assertTrue(Path(gamma["data"]["chart_file"]).exists())
+
+    def test_correlation_uses_common_dates_and_needs_enough_of_them(self):
+        day = dt.datetime(2026, 1, 1, tzinfo=dt.UTC)
+        up = [(day + dt.timedelta(days=i), 100.0 * (1 + 0.01 * (i % 3))) for i in range(60)]
+        same = [(t + dt.timedelta(hours=5), p * 2) for t, p in up]  # another exchange, another currency
+        mirror = [(t, 1 / p) for t, p in up]
+        self.assertAlmostEqual(metrics.correlation(up, same), 1.0)
+        self.assertLess(metrics.correlation(up, mirror), -0.99)
+        self.assertIsNone(metrics.correlation(up, same[:20]))
+        self.assertIsNone(metrics.correlation(up, [(t, 5.0) for t, _ in up]))
 
     def test_screen(self):
         r = research()

@@ -58,6 +58,7 @@ class Server(unittest.TestCase):
                 "screen_universe",
                 "get_journal",
                 "get_scorecard",
+                "get_correlations",
                 "record_rating",
                 "propose_trade",
             },
@@ -114,6 +115,8 @@ class Server(unittest.TestCase):
         self.assertEqual(journal["proposals"][0]["status"], "pending")
         self.assertEqual(journal["ratings"][0]["thesis"], "trend intact")
         self.assertEqual(journal["orders"], [])
+        moves = self.call("get_correlations", {"strategy_id": sid, "isin": isin, "also": ["DE0007164600", "NOT-AN-ISIN"]}).structured_content
+        self.assertEqual(moves["correlations"], {"DE0007164600": 1.0, "NOT-AN-ISIN": None})  # the fixture has one chart for every ISIN
         card = self.call("get_scorecard", {"strategy_id": sid}).structured_content
         self.assertEqual(card["money"], [])  # nothing was executed
         self.assertEqual([(r["score"], r["ratings"], r["mean_return_pct"]) for r in card["ratings"]], [(4, 1, 0.0)])

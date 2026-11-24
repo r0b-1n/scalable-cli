@@ -25,8 +25,8 @@ BAD_NEWS = ("warning", "dividend_cut")
 
 # Parameters that mirror the shipped playbooks. `every` is the schedule in trading days.
 BASELINE: dict[str, dict[str, Any]] = {
-    "momentum-trend": {"every": 5, "max_buys": 2, "rank": "return_pct", "entry_rank_pct": 20, "exit_rank_pct": 60, "regime": "trend", "market_exit": False, "stop_pct": None, "exit_below_200d_pct": None},
-    "momentum-defensive": {"every": 5, "max_buys": 2, "rank": "return_pct", "entry_rank_pct": 20, "exit_rank_pct": 60, "regime": "msci_world", "market_exit": True, "stop_pct": None, "exit_below_200d_pct": None},
+    "momentum-trend": {"every": 5, "max_buys": 2, "rank": "return_pct", "entry_rank_pct": 20, "exit_rank_pct": 60, "regime": "trend", "market_exit": False, "stop_pct": None, "exit_below_200d_pct": None, "max_correlation": 0.4},
+    "momentum-defensive": {"every": 5, "max_buys": 2, "rank": "return_pct", "entry_rank_pct": 20, "exit_rank_pct": 60, "regime": "msci_world", "market_exit": True, "stop_pct": None, "exit_below_200d_pct": None, "max_correlation": 0.4},
     "quality-value": {"every": 5, "max_buys": 1, "max_debt_years": 4, "pe_base": 12, "pe_per_growth_pct": 1.5},
     "dividend": {"every": 5, "max_buys": 1, "min_yield_pct": 2.5, "max_yield_pct": 7.0, "max_payout_of_fcf": 0.7, "min_growth": 0.95},
     "news-event": {"every": 1, "max_buys": 1, "stop_pct": 8, "max_hold_days": 20, "min_sentiment": 0.5, "kinds": ("earnings",), "confirmed_only": True, "gap_pct": 5, "regime": "calm"},
@@ -46,6 +46,7 @@ NEUTRAL = {
     "max_hold_days": None,  # sell after this many trading days
     "take_profit_pct": None,  # sell this far above the purchase price
     "market_exit": False,  # sell everything once the market filter (`regime`) fails
+    "max_correlation": None,  # skip a security whose daily returns of the last six months correlate more than this with a position
     "pick": None,  # a number: among the securities that pass, buy in a random order seeded with it (the agent's own choice among leaders)
     "exit_every": 1,  # review positions only on every n-th trading day, whatever `every` is: buy often, sell rarely
     "market_exit_band_pct": 0,  # ... by this much: the index this far below its 200-day average
@@ -102,7 +103,14 @@ class Policy:
             score = self._entries(v, p, isin, m)
             if score is not None:
                 scored.append((score if p["pick"] is None else random.Random(f"{p['pick']}:{isin}:{v.day}").random(), isin))
-        return [isin for _, isin in sorted(scored, reverse=True)]
+        ranked = [isin for _, isin in sorted(scored, reverse=True)]
+        if p["max_correlation"] is None:
+            return ranked
+        chosen: list[str] = []  # best first, each one checked against the positions and the better ones of this run
+        for isin in ranked:
+            if all(_correlation(v, isin, other) <= p["max_correlation"] for other in (*v.positions, *chosen)):
+                chosen.append(isin)
+        return chosen
 
     def exits(self, v: View) -> list[tuple[str, str]]:
         """(isin, reason) for every position with a kill criterion."""
@@ -127,6 +135,17 @@ class Policy:
             if reason:
                 out.append((isin, reason))
         return out
+
+
+def _correlation(v: View, a: str, b: str, days: int = 126) -> float:
+    """Correlation of the daily returns of two securities over the last `days`; 0 without enough history."""
+    xs, ys = v.world.securities[a].closes[v.day - days : v.day + 1], v.world.securities[b].closes[v.day - days : v.day + 1]
+    if len(xs) <= days or not all(xs) or not all(ys):
+        return 0.0
+    ra, rb = [q / p - 1 for p, q in zip(xs, xs[1:])], [q / p - 1 for p, q in zip(ys, ys[1:])]
+    ma, mb = fmean(ra), fmean(rb)
+    spread = (sum((x - ma) ** 2 for x in ra) * sum((y - mb) ** 2 for y in rb)) ** 0.5
+    return sum((x - ma) * (y - mb) for x, y in zip(ra, rb)) / spread if spread else 0.0
 
 
 def _market_ok(v: View, mode: str, band: float = 0) -> bool:
@@ -283,10 +302,12 @@ RULES = {
     "news-event": (_news_entry, _news_exit),
 }
 
-# Named parameter sets. "v3" is the shipped playbooks; "v3c" lets budget and limits grow with
-# the account (see `run`). "v1" and "v2" are the earlier momentum playbooks (stops and exits
-# around the 200-day average), kept so the comparison in LAB.md can be repeated.
-_NO_RANKS = {"entry_rank_pct": None, "exit_rank_pct": None, "stop_pct": 15}
+# Named parameter sets. "v4" is the shipped playbooks. A trailing "c" lets budget and limits
+# grow with the account, "r" the budget only (see `run`). Earlier momentum playbooks are kept so
+# the comparisons in LAB.md can be repeated: "v1" and "v2" with stops and exits around the
+# 200-day average, "v3" the rank rotation before leaders that move together were left out.
+_V3 = {"momentum-trend": {"max_correlation": None}, "momentum-defensive": {"max_correlation": None}}
+_NO_RANKS = {"max_correlation": None, "entry_rank_pct": None, "exit_rank_pct": None, "stop_pct": 15}
 VARIANTS: dict[str, dict[str, Any]] = {
     "v1": {
         "momentum-trend": {
@@ -307,7 +328,10 @@ VARIANTS: dict[str, dict[str, Any]] = {
             "criteria": {"min_return_1y_pct": 15, "above_sma_50d": True, "min_above_sma_200d_pct": 3, "max_rsi": 75, "max_below_high_pct": 12},
         },
     },
-    "v3": {},
-    "v3c": {"compound": True},
-    "v3r": {"compound": "budget"},  # reinvest_profits: the budget grows, the order limits do not
+    "v3": _V3,
+    "v3c": {"compound": True, **_V3},
+    "v3r": {"compound": "budget", **_V3},
+    "v4": {},
+    "v4c": {"compound": True},
+    "v4r": {"compound": "budget"},  # reinvest_profits: the budget grows, the order limits do not
 }

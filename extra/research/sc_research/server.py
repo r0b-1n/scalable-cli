@@ -191,6 +191,17 @@ def get_journal(strategy_id: str | None = None, isin: str | None = None, limit: 
 
 
 @mcp.tool(annotations=READ)
+def get_correlations(strategy_id: str, isin: str, also: list[str] | None = None) -> dict[str, Any]:
+    """How closely a candidate has moved with what a strategy already holds: correlation of returns over
+    the last six months with every position of the strategy, and with the ISINs in `also` (another
+    candidate of this run). 1 = in step, 0 = unrelated, null = not enough common history. A candidate
+    above 0.4 with a position adds little that the position does not already bring."""
+    _call(strategies.load, strategy_id)
+    held = [p["isin"] for p in journal().positions(strategy_id)]
+    return _call(research().correlations, isin, [*held, *(also or [])])
+
+
+@mcp.tool(annotations=READ)
 def get_scorecard(strategy_id: str | None = None) -> dict[str, Any]:
     """How earlier decisions turned out: per strategy the gain of its executed orders against the same
     euros in an MSCI World ETF on the same days, and per score what the rated securities did since

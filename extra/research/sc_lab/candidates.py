@@ -12,7 +12,7 @@ from typing import Any
 
 SLOTS = ("momentum-trend", "dividend")  # strategies whose rules the tournament can vary
 
-# Rank rotation of playbook v3, with an empty screen. `flee_world` plus a small screen is the momentum-defensive template.
+# Rank rotation of playbook v3, with an empty screen; nothing here inherits what a later playbook added. `flee_world` plus a small screen is the momentum-defensive template.
 ROTATE: dict[str, Any] = {
     "criteria": {},
     "rank": "return_pct",
@@ -20,6 +20,7 @@ ROTATE: dict[str, Any] = {
     "exit_rank_pct": 60,
     "regime": "trend",
     "market_exit": False,
+    "max_correlation": None,
     "every": 5,
     "max_buys": 2,
     "cooldown_days": 0,
@@ -96,6 +97,11 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     # --- any leader instead of the strongest: how much hangs on the choice within the best fifth
     **{f"leaders_any_{n}": _c(pick=n) for n in (1, 2, 3, 4)},
     **{f"flee_world_any_{n}": _c(regime="msci_world", market_exit=True, pick=n) for n in (1, 2, 3, 4)},
+    # --- leaders that do not move together
+    "leaders_diverse_40": _c(max_correlation=0.4),
+    "leaders_diverse_60": _c(max_correlation=0.6),
+    "flee_world_diverse_40": _c(regime="msci_world", market_exit=True, max_correlation=0.4),
+    "flee_world_diverse_60": _c(regime="msci_world", market_exit=True, max_correlation=0.6),
     # --- controls
     "control_random_hold": _c(rank="random", regime=None, exit_rank_pct=None),
     "control_random_rotate": _c(rank="random"),

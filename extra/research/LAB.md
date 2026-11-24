@@ -6,8 +6,8 @@ to no broker and places no order.
 
 ```bash
 sc-lab fetch                      # once: daily histories + dividends, S&P 500 and MSCI World in EUR (Yahoo Finance)
-sc-lab run --pivot                # all phases, shipped playbooks ("v3"), strategies as columns
-sc-lab run --variants v1 v2 v3 v3c --seeds 4 5 6 --out rows.json
+sc-lab run --pivot                # all phases, shipped playbooks ("v4"), strategies as columns
+sc-lab run --variants v1 v2 v3 v4 v4c --seeds 4 5 6 --out rows.json
 sc-lab run --strategies momentum-trend --variants-file my.json --variants a b   # try parameters
 sc-lab tournament                 # price-based algorithms against each other, with robustness checks
 sc-lab tournament --slot dividend # the same for variations of the dividend rules
@@ -55,63 +55,63 @@ sc-lab walkforward --data real us # each year, follow the algorithm with the bes
 
 Return % / maximum drawdown %, European universe, from `sc-lab run --seeds 4 5 6 --pivot`.
 Synthetic phases are the mean of seeds 4–6, which were not used for tuning. The second table
-lets budget and order limits grow with the account (`--variants v3c`). Histories as fetched on
+lets budget and order limits grow with the account (`--variants v4c`). Histories as fetched on
 2026-11-23; the source revises them, and a refetch moves long results by around a tenth.
 
 | phase | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | quality-value | dividend | news-event |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| bull | +70 / -9 | – | – | +51 / -11 | +43 / -11 | +68 / -11 | +56 / -9 | +6 / -14 |
-| bear | -35 / -47 | – | – | -23 / -32 | -19 / -22 | -16 / -30 | -12 / -24 | -1 / -6 |
-| crash_v | +26 / -33 | – | – | +10 / -31 | +7 / -21 | +29 / -28 | +16 / -18 | +9 / -12 |
-| sideways | +15 / -16 | – | – | +4 / -19 | -3 / -21 | +14 / -19 | +12 / -12 | +9 / -6 |
-| bubble_burst | +5 / -45 | – | – | +20 / -37 | +26 / -22 | +11 / -37 | +10 / -32 | +21 / -7 |
-| rate_shock | +1 / -26 | – | – | +1 / -22 | -8 / -24 | +1 / -25 | +3 / -13 | +4 / -13 |
-| geo_shock | +22 / -22 | – | – | +11 / -23 | +3 / -26 | +20 / -23 | +19 / -21 | -12 / -20 |
-| rotation | +21 / -9 | – | – | +6 / -15 | +1 / -17 | +31 / -11 | +25 / -10 | +13 / -8 |
-| earnings_storm | +10 / -17 | – | – | +9 / -18 | -6 / -21 | +17 / -20 | +22 / -11 | +33 / -7 |
-| dotcom_bust_2000_03 | -26 / -44 | – | – | -35 / -38 | -30 / -31 | – | -23 / -30 | -57 / -61 |
-| bull_2003_07 | +252 / -14 | – | – | +154 / -17 | +96 / -12 | – | +158 / -8 | +39 / -11 |
-| financial_crisis_2007_09 | -49 / -57 | -43 / -51 | -64 / -68 | -42 / -47 | -4 / -7 | – | -48 / -57 | -3 / -12 |
-| recovery_2009_10 | +96 / -12 | +63 / -13 | +65 / -11 | +47 / -12 | +33 / -14 | – | +5 / -12 | +11 / -14 |
-| euro_crisis_2011_12 | -5 / -27 | +26 / -17 | +12 / -17 | -3 / -30 | +17 / -9 | – | +5 / -26 | -8 / -24 |
-| bull_2012_15 | +90 / -13 | +82 / -7 | +68 / -24 | +68 / -18 | +52 / -18 | – | +67 / -10 | +26 / -12 |
-| sideways_2015_16 | -1 / -22 | +4 / -18 | -2 / -23 | +1 / -17 | -2 / -17 | – | -11 / -23 | -14 / -22 |
-| bull_2017 | +19 / -5 | +8 / -9 | +8 / -7 | +49 / -5 | +15 / -5 | – | +11 / -4 | +23 / -12 |
-| selloff_2018 | -11 / -18 | -0 / -19 | -5 / -15 | -9 / -19 | -17 / -19 | – | -12 / -17 | -10 / -13 |
-| covid_2020 | +6 / -40 | +5 / -33 | +4 / -34 | +24 / -31 | +3 / -14 | – | -26 / -45 | -24 / -34 |
-| bull_2021 | +22 / -7 | +40 / -5 | +33 / -5 | +13 / -8 | +13 / -8 | – | +10 / -8 | +5 / -11 |
-| rate_shock_2022 | -5 / -22 | -13 / -17 | -14 / -17 | -16 / -25 | -14 / -15 | – | +4 / -18 | -13 / -14 |
-| bull_2023_24 | +49 / -10 | +62 / -9 | +51 / -8 | +54 / -7 | +55 / -9 | – | +18 / -8 | +3 / -23 |
-| year_2025 | +29 / -15 | +4 / -23 | +8 / -22 | +60 / -17 | +41 / -6 | – | +37 / -19 | +7 / -11 |
-| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +498 / -34 | +291 / -13 | – | +249 / -53 | +19 / -45 |
-| tune_2005_15 | +279 / -57 | +163 / -51 | +42 / -68 | +189 / -34 | +197 / -13 | – | +136 / -53 | +40 / -25 |
-| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +259 / -33 | +123 / -22 | – | +85 / -39 | -28 / -55 |
+| bull | +70 / -9 | – | – | +53 / -10 | +46 / -10 | +68 / -11 | +56 / -9 | +6 / -14 |
+| bear | -35 / -47 | – | – | -7 / -17 | -12 / -15 | -16 / -30 | -12 / -24 | -1 / -6 |
+| crash_v | +26 / -33 | – | – | +11 / -32 | +1 / -22 | +29 / -28 | +16 / -18 | +9 / -12 |
+| sideways | +15 / -16 | – | – | +3 / -19 | -2 / -21 | +14 / -19 | +12 / -12 | +9 / -6 |
+| bubble_burst | +5 / -45 | – | – | +30 / -26 | +25 / -17 | +11 / -37 | +10 / -32 | +21 / -7 |
+| rate_shock | +1 / -26 | – | – | +4 / -22 | -5 / -20 | +1 / -25 | +3 / -13 | +4 / -13 |
+| geo_shock | +22 / -22 | – | – | +22 / -22 | +2 / -26 | +20 / -23 | +19 / -21 | -12 / -20 |
+| rotation | +21 / -9 | – | – | +7 / -14 | +1 / -16 | +31 / -11 | +25 / -10 | +13 / -8 |
+| earnings_storm | +10 / -17 | – | – | +11 / -17 | -6 / -21 | +17 / -20 | +22 / -11 | +33 / -7 |
+| dotcom_bust_2000_03 | -26 / -44 | – | – | -30 / -35 | -23 / -24 | – | -23 / -30 | -57 / -61 |
+| bull_2003_07 | +252 / -14 | – | – | +179 / -16 | +87 / -12 | – | +158 / -8 | +39 / -11 |
+| financial_crisis_2007_09 | -49 / -57 | -43 / -51 | -64 / -68 | -39 / -43 | -5 / -7 | – | -48 / -57 | -3 / -12 |
+| recovery_2009_10 | +96 / -12 | +63 / -13 | +65 / -11 | +49 / -8 | +33 / -9 | – | +5 / -12 | +11 / -14 |
+| euro_crisis_2011_12 | -5 / -27 | +26 / -17 | +12 / -17 | +15 / -12 | +13 / -6 | – | +5 / -26 | -8 / -24 |
+| bull_2012_15 | +90 / -13 | +82 / -7 | +68 / -24 | +43 / -11 | +34 / -11 | – | +67 / -10 | +26 / -12 |
+| sideways_2015_16 | -1 / -22 | +4 / -18 | -2 / -23 | -2 / -8 | +4 / -7 | – | -11 / -23 | -14 / -22 |
+| bull_2017 | +19 / -5 | +8 / -9 | +8 / -7 | +43 / -6 | +33 / -6 | – | +11 / -4 | +23 / -12 |
+| selloff_2018 | -11 / -18 | -0 / -19 | -5 / -15 | -9 / -19 | -15 / -17 | – | -12 / -17 | -10 / -13 |
+| covid_2020 | +6 / -40 | +5 / -33 | +4 / -34 | +22 / -17 | +3 / -6 | – | -26 / -45 | -24 / -34 |
+| bull_2021 | +22 / -7 | +40 / -5 | +33 / -5 | +7 / -6 | +7 / -6 | – | +10 / -8 | +5 / -11 |
+| rate_shock_2022 | -5 / -22 | -13 / -17 | -14 / -17 | -12 / -18 | -12 / -13 | – | +4 / -18 | -13 / -14 |
+| bull_2023_24 | +49 / -10 | +62 / -9 | +51 / -8 | +45 / -8 | +59 / -8 | – | +18 / -8 | +3 / -23 |
+| year_2025 | +29 / -15 | +4 / -23 | +8 / -22 | +28 / -14 | +22 / -6 | – | +37 / -19 | +7 / -11 |
+| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +728 / -29 | +290 / -14 | – | +249 / -53 | +19 / -45 |
+| tune_2005_15 | +279 / -57 | +163 / -51 | +42 / -68 | +181 / -29 | +180 / -14 | – | +136 / -53 | +40 / -25 |
+| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +465 / -31 | +121 / -15 | – | +85 / -39 | -28 / -55 |
 
 Budget growing with the account:
 
 | phase | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | quality-value | dividend | news-event |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +2435 / -38 | +1578 / -27 | – | +589 / -59 | +12 / -53 |
-| tune_2005_15 | +279 / -57 | +163 / -51 | +42 / -68 | +308 / -38 | +441 / -18 | – | +197 / -59 | +43 / -29 |
-| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +423 / -34 | +128 / -27 | – | +78 / -47 | -52 / -61 |
+| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +4250 / -34 | +1479 / -22 | – | +589 / -59 | +12 / -53 |
+| tune_2005_15 | +279 / -57 | +163 / -51 | +42 / -68 | +295 / -30 | +404 / -13 | – | +197 / -59 | +43 / -29 |
+| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +922 / -33 | +202 / -22 | – | +78 / -47 | -52 / -61 |
 
 ## Did the strategies beat the S&P 500 and the MSCI World?
 
 **As shipped, with a fixed budget: no.** Over 2005–2025 the S&P 500 made +877 % in EUR,
-momentum-trend +498 %, momentum-defensive +291 %, dividend +249 %, news-event +19 %. The two
-momentum templates are near or ahead of the MSCI World (+316 %, understated before 2008) with
-half and a fifth of its drawdown.
+momentum-trend +728 %, momentum-defensive +290 %, dividend +249 %, news-event +19 %.
+momentum-trend is well ahead of the MSCI World (+316 %, understated before 2008) and
+momentum-defensive level with it, with less than half and a fifth of its drawdown.
 
 The largest single reason is not stock picking. The budget is a fixed euro amount and orders are
 capped at 250 EUR, so profits are never reinvested: after a few good years most of the account
 is cash. Buy-and-hold compounds, the strategies do not. That is a deliberate safety choice, and
 it makes a 20-year comparison lopsided.
 
-**With a budget that grows with the account**, momentum-trend reaches +2,435 % over 2005–2025
-(drawdown -38 %) and momentum-defensive +1,578 % (-27 %), against +877 % for the S&P 500 and
-+1,264 % for the equal-weight index. momentum-trend is ahead of the S&P 500 in both halves;
-momentum-defensive is far ahead in 2005–2015 and behind in 2016–2025 (+128 % against +271 %).
-Dividend (+589 %) and news-event (+12 %) stay behind either way.
+**With a budget and limits that grow with the account**, momentum-trend reaches +4,250 % over
+2005–2025 (drawdown -34 %) and momentum-defensive +1,479 % (-22 %), against +877 % for the
+S&P 500 and +1,264 % for the equal-weight index. momentum-trend is ahead of the S&P 500 in both
+halves; momentum-defensive is far ahead in 2005–2015 and behind in 2016–2025 (+202 % against
++271 %). Dividend (+589 %) and news-event (+12 %) stay behind either way.
 
 How much of that to believe is what the rest of this document is about. In short:
 
@@ -119,15 +119,13 @@ How much of that to believe is what the rest of this document is about. In short
   samples (see the tournament). The universe is today's index members; "beats the S&P 500"
   mostly measures that.
 - Against the fair yardsticks, the index of the same universe and random picks, leader
-  rotation is ahead in Europe, not in the US, and with a market exit about level or ahead in
-  both.
-- In single phases there is no pattern of beating the S&P 500: momentum-trend is ahead in
-  2017, 2020 and 2025 and behind in most others.
+  rotation is ahead in Europe and not in two US samples.
+- In single phases there is no pattern of beating the S&P 500.
 
 So: a reason to run the momentum templates on paper, not evidence that they will beat an ETF
 with real money.
 
-## The momentum playbook, three versions
+## The momentum playbook, four versions
 
 Mean over the phases without the long windows:
 
@@ -136,23 +134,29 @@ Mean over the phases without the long windows:
 | v1 | synthetic | 9.9 | -4.1 | -22.2 | 88.2 | 166.2 | 28.6 |
 | v2 | synthetic | 8.1 | -4.9 | -18.5 | 39.5 | 71.4 | 32.5 |
 | v3 | synthetic | 9.9 | -3.7 | -23.3 | 31.6 | 54.5 | 41.4 |
+| v4 | synthetic | 14.8 | 1.3 | -19.9 | 26.8 | 45.8 | 43.3 |
 | v1 | real | 10.6 | -19.5 | -20.7 | 83.3 | 153.7 | 29.1 |
 | v2 | real | 19.8 | -10.0 | -17.5 | 32.6 | 54.9 | 36.0 |
 | v3 | real | 26.1 | -4.4 | -20.7 | 26.1 | 39.5 | 46.6 |
+| v4 | real | 24.2 | -2.6 | -15.8 | 18.3 | 28.1 | 51.4 |
 
 - **v1** ran daily and sold on any close below the 200-day average. It bought 50–150 times per
   phase, won 30 % of its trades and paid 75–275 EUR in fees on a 2,000 EUR budget.
 - **v2** ran weekly with one buy per run, a 3 % band around the 200-day average, a 15 % stop, a
   four-week rebuy pause and no buys while the broad market is below its 200-day average. Fewer
   trades, smaller drawdown, no better return on unseen data.
-- **v3** (shipped) ranks the universe by 1-year return, buys from the best fifth while the
+- **v3** ranks the universe by 1-year return, buys from the best fifth while the
   market is above its 200-day average and sells a position only when it has fallen out of the
   better 60 %. No stop and no exit at the 200-day average: both sold leaders in dips that
   recovered. Fewest trades, highest win rate, best return on real data (in the synthetic worlds between
   v1 and v2). The price is the
   drawdown: nothing sells in a crash except the ranking, so it loses about as much as the
-  market in 2007–09 (-42 %). Putting the 200-day exit back keeps the
+  market in 2007–09. Putting the 200-day exit back keeps the
   drawdown near -25 % and gives up about a third of the return.
+
+- **v4** (shipped, both momentum templates) is v3 without leaders that move together: a
+  candidate is skipped when its returns of the last six months correlate above 0.4 with a
+  position or with a stronger candidate of the same run. See "Leaders that move together".
 
 Also tried without a consistent benefit: ranking by 6-month or 12-1 month return, a 20 % trailing stop,
 monthly instead of weekly runs, parking idle cash in an MSCI World ETF (it adds the ETF's
@@ -352,6 +356,8 @@ its 200-day average, buy nothing and sell everything. The agent can read that si
 `scan_securities`. It is a separate template because the evidence does not decide between the
 two; the owner's tolerance for drawdowns does.
 
+Measured with the rules of v3, before leaders that move together were left out:
+
 | | momentum-trend | momentum-defensive |
 |---|---:|---:|
 | Europe, 12 samples of 2005–2025: median % p.a. / drawdown / Sharpe | 15.4 / -40 / 0.84 | 13.4 / -25 / 0.94 |
@@ -515,27 +521,51 @@ the range of median drawdowns:
 For the agent this means its choice among leaders can move the result by a few points a year
 in either direction, and the replay cannot say in which. That is what the scorecard is for.
 
+## Leaders that move together
+
+The best fifth by 1-year return is often one theme: banks, defence, chip makers. `leaders_diverse_*`
+and `flee_world_diverse_*` skip a candidate whose daily returns of the last six months correlate
+above 0.4 or 0.6 with a position or with a stronger candidate of the same run. Median of 12
+samples: % a year / median drawdown / Sharpe.
+
+| | Europe | US, first sample | US, second sample |
+|---|---:|---:|---:|
+| plain rotation | 16.8 / -43 / 0.90 | 14.8 / -59 / 0.67 | 13.0 / -56 / 0.64 |
+| ... correlation at most 0.6 | 16.8 / -41 / 0.95 | 15.0 / -58 / 0.69 | 13.3 / -56 / 0.65 |
+| ... at most 0.4 | 18.2 / -35 / 1.00 | 15.4 / -50 / 0.71 | 15.8 / -56 / 0.75 |
+| with market exit | 13.9 / -26 / 0.96 | 18.6 / -33 / 0.93 | 12.6 / -29 / 0.70 |
+| ... correlation at most 0.6 | 13.5 / -24 / 0.99 | 17.6 / -35 / 0.91 | 12.6 / -28 / 0.72 |
+| ... at most 0.4 | 11.9 / -19 / 1.02 | 18.3 / -36 / 0.99 | 13.9 / -29 / 0.82 |
+
+At 0.4 the return per risk is higher in all six cases and the return in four; 0.6 changes
+little. It is the only variation in this document that points the same way in every universe,
+and it is a rule one would accept without a replay: eight positions that move as one are fewer
+than eight. It was found by looking at all three universes, so there is no untouched data left
+to check it on; the synthetic worlds, which were not looked at, agree (mean return of the
+momentum-trend rules +14.8 % against +9.9 %, drawdown -20 % against -23 %). Both momentum
+playbooks now ask for it, and the agent has `get_correlations` to measure it.
+
 ## Reinvesting profits
 
 A strategy's budget is a cap on what is invested at cost. By default it never moves: gains are
 not reinvested, and losses do not shrink it. The strategy setting `reinvest_profits` (off by
 default) adds realised gains to the cap and subtracts realised losses; the order limits stay
-as they are. `--variants v3r` replays that, `v3c` also scales the order limits with the
+as they are. `--variants v4r` replays that, `v4c` also scales the order limits with the
 account. 2005–2025, return % / maximum drawdown %:
 
 | universe | budget | momentum-trend | momentum-defensive | dividend | index | S&P 500 |
 |---|---|---:|---:|---:|---:|---:|
-| Europe | fixed (v3) | +498 / -34 | +291 / -13 | +249 / -53 | +1264 / -57 | +877 / -51 |
-| Europe | reinvested (v3r) | +1125 / -38 | +516 / -14 | +521 / -59 | | |
-| Europe | limits grow too (v3c) | +2435 / -38 | +1578 / -27 | +589 / -59 | | |
-| Europe + US | fixed (v3) | +601 / -33 | +496 / -12 | +332 / -49 | +2334 / -50 | +877 / -51 |
-| Europe + US | reinvested (v3r) | +1837 / -46 | +1084 / -16 | +848 / -57 | | |
-| Europe + US | limits grow too (v3c) | +3368 / -54 | +5094 / -35 | +1012 / -53 | | |
+| Europe | fixed (v4) | +728 / -29 | +290 / -14 | +249 / -53 | +1264 / -57 | +877 / -51 |
+| Europe | reinvested (v4r) | +822 / -31 | +319 / -13 | +521 / -59 | | |
+| Europe | limits grow too (v4c) | +4250 / -34 | +1479 / -22 | +589 / -59 | | |
+| Europe + US | fixed (v4) | +609 / -35 | +484 / -12 | +332 / -49 | +2334 / -50 | +877 / -51 |
+| Europe + US | reinvested (v4r) | +1269 / -43 | +816 / -12 | +848 / -57 | | |
+| Europe + US | limits grow too (v4c) | +3863 / -52 | +6043 / -43 | +1012 / -53 | | |
 
-Reinvesting alone doubles to triples the result of 20 years. It does not get all the way,
-because 250 EUR orders at two a week cannot keep a grown account invested: on both universes
-the defensive rule is 27 % invested on average with a fixed budget, 52 % with reinvested
-profits and 70 % when the limits grow too. An owner who turns `reinvest_profits` on should
+Reinvesting alone adds a tenth in Europe and doubles the result on the larger universe. It
+does not get all the way, because 250 EUR orders at two a week cannot keep a grown account
+invested, least of all when candidates that move with a position are skipped: the money waits
+for an uncorrelated leader. An owner who turns `reinvest_profits` on should
 raise `max_order_eur` from time to time. The drawdown grows with the share invested. (The
 replay also reinvests dividends and deducts fees; the executor's cap counts price gains and
 losses of closed trades only.)
@@ -625,17 +655,17 @@ were tried; none improved the edge on both data sets.
 - **Long bull markets** (2003–07, 2012–15, 2023–24): every strategy makes money and, with a
   fixed budget, nearly every one lags the index, because it is never fully invested.
 - **Long bear markets** (2000–03, 2007–09): the market filter stops new buys, but
-  momentum-trend holds what it has and falls with the market (-42 % in 2007–09).
-  momentum-defensive is out of the market (-4 %). Dividend falls too: the cut that triggers the
+  momentum-trend holds what it has and falls with the market (-39 % in 2007–09).
+  momentum-defensive is out of the market (-5 %). Dividend falls too: the cut that triggers the
   sale comes after the fall.
-- **Fast crash and rebound** (2020): momentum-trend's best phase (+24 %), because it does not
+- **Fast crash and rebound** (2020): a good phase for momentum-trend (+22 %), because it does not
   sell at the low. momentum-defensive sells and buys back higher (+3 %); dividend (-26 %) and
   news-event (-24 %) sell on weakness.
 - **Sideways and rotation** (2015–16, synthetic rotation): momentum earns nothing; quality and
   dividend are indifferent to it.
-- **Rate shock** (2022): momentum's worst phase against the index (-16 % and -14 % against
+- **Rate shock** (2022): momentum's worst phase against the index (-12 % for both against
   -5 %): last year's winners were what got sold. Dividend names held up (+4 %).
-- **Narrow trends** (2017, 2025): momentum-trend is far ahead of every benchmark.
+- **Narrow trends** (2017): momentum-trend is far ahead of every benchmark (+43 % against +19 %).
 
 ## Conclusions by strategy
 

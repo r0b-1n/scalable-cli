@@ -166,6 +166,18 @@ class TournamentTest(unittest.TestCase):
         self.assertNotEqual(one["return_pct"], two["return_pct"])
         self.assertIn("no longer among the leaders", one["exits"])  # the rank still decides what is sold
 
+    def test_correlated_leaders_are_skipped(self) -> None:
+        from sc_lab.backtest import View
+        from sc_lab.policy import _correlation
+
+        a, b = sorted(self.world.securities)[:2]
+        view = View(self.lens, self.world.start + 50, {}, {}, set())
+        self.assertAlmostEqual(_correlation(view, a, a), 1.0)
+        self.assertEqual(_correlation(view, a, b), _correlation(view, b, a))
+        self.assertLess(abs(_correlation(view, a, b)), 1.0)
+        strict = self.play("leaders_12m", max_correlation=-1.0)  # nothing is uncorrelated enough for a second position
+        self.assertLessEqual(strict["open"], 1)
+
     def test_random_control_ignores_prices_and_is_reproducible(self) -> None:
         self.assertEqual(self.play("control_random_hold"), self.play("control_random_hold"))
         self.assertNotIn("no longer among the leaders", self.play("control_random_hold")["exits"])  # only bad news sells

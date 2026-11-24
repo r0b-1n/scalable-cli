@@ -85,6 +85,25 @@ def realised_volatility(points: list[tuple[dt.datetime, float]]) -> float | None
     return round(math.sqrt(squared / years) * 100, 2)
 
 
+def correlation(a: list[tuple[dt.datetime, float]], b: list[tuple[dt.datetime, float]], days: int = 183) -> float | None:
+    """Correlation of the returns of two price series over the last `days`, between the dates both have.
+
+    None with fewer than 30 common returns or a series that did not move.
+    """
+    if not a or not b:
+        return None
+    since = (min(a[-1][0], b[-1][0]) - dt.timedelta(days=days)).date()
+    other = {t.date(): p for t, p in b}
+    pairs = [(p, other[t.date()]) for t, p in a if t.date() >= since and t.date() in other]
+    ra = [q[0] / p[0] - 1 for p, q in zip(pairs, pairs[1:])]
+    rb = [q[1] / p[1] - 1 for p, q in zip(pairs, pairs[1:])]
+    if len(ra) < 30:
+        return None
+    ma, mb = fmean(ra), fmean(rb)
+    spread = math.sqrt(sum((x - ma) ** 2 for x in ra) * sum((y - mb) ** 2 for y in rb))
+    return sum((x - ma) * (y - mb) for x, y in zip(ra, rb)) / spread if spread else None
+
+
 def summarize(chart: dict[str, Any], *, technicals: bool = True) -> dict[str, Any]:
     pts = series(chart)
     if len(pts) < 2:
