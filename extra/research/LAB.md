@@ -629,4 +629,6 @@ were tried; none improved the edge on both data sets.
   otherwise.
 
 What the lab cannot tell: whether the model picks better than the rules. The journal records
-the price at every rating, so paper trading over months is the test for that.
+the price at every rating, so paper trading over months is the test for that. `sc-research journal scorecard`
+reads it off: per strategy the gain against the same euros in an MSCI World ETF on the same days,
+and per score what the rated securities did since.

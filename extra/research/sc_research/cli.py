@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import agent, prices, strategies, universe
+from . import agent, prices, scorecard, strategies, universe
 from .cache import NullCache
 from .http import HttpError
 from .journal import Journal, data_dir
@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("id", nargs="?")
     st.add_argument("patch", nargs="?", help='for set: JSON object of fields to change, e.g. \'{"enabled": true}\'')
     j = sub.add_parser("journal", help="read the research journal")
-    j.add_argument("view", choices=["runs", "ratings", "proposals", "orders", "positions"])
+    j.add_argument("view", choices=["runs", "ratings", "proposals", "orders", "positions", "scorecard"], help="scorecard: gains against the reference ETF and ratings by score")
     j.add_argument("--strategy")
     j.add_argument("--isin")
     a = sub.add_parser("run", help="one headless agent run of a strategy (Claude Code CLI), or the log of a run")
@@ -94,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "strategy":
             result = _strategy(args)
         elif args.cmd == "journal":
-            result = _journal(args)
+            result = scorecard.report(r, Journal(), args.strategy) if args.view == "scorecard" else _journal(args)
         elif args.cmd == "run":
             result = agent.run(args.id) if args.action == "start" else agent.read_log(int(args.id))
         elif args.cmd == "paths":

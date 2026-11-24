@@ -167,6 +167,7 @@ sc-research strategy set momentum-trend '{"reinvest_profits": true}'   # realise
 sc-research strategy outdated             # copies whose playbook, criteria or schedule differ from the shipped template
 sc-research strategy adopt momentum-trend # take those three from the template; switches, budget and limits stay
 sc-research journal proposals
+sc-research journal scorecard             # gains per strategy against the same euros in an MSCI World ETF; ratings by score
 ```
 
 A run starts `claude -p` with WebSearch and WebFetch plus this MCP server and nothing else: no
