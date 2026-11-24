@@ -3,7 +3,8 @@
  * `npm run dev`, then http://localhost:1420/preview.html (`?tab=approvals|journal|scorecard|runs`
  * opens another tab, `&row=2` then clicks the second row of its first table, which opens the
  * dialog behind it, and `&press=<text>` then presses the button with that text: here every
- * action is refused, which shows how the dialog reports a failure).
+ * action is refused, which shows how the dialog reports a failure; with `&answer=executed` or
+ * `&answer=unknown` an approval is answered with that status instead, still without any order).
  *
  * Every backend command is answered from `agents.fixture.json`, recorded from
  * paper runs against the local mock. Commands that would change something
@@ -21,8 +22,13 @@ import "../styles.css";
 
 const journal: Record<string, unknown> = { ratings: fixture.ratings, orders: fixture.orders, runs: fixture.runs, proposals: fixture.proposals };
 
+const answer = new URLSearchParams(location.search).get("answer");
+
 mockIPC((command, args) => {
   const input = (args ?? {}) as Record<string, unknown>;
+  if (command === "agents_proposal_approve" && answer) {
+    return { proposal_id: input.id, status: answer, order_id: answer === "executed" ? "order-preview" : null, reason: null };
+  }
   switch (command) {
     case "agents_overview":
       return { status: fixture.status, strategies: fixture.strategies, running: null };
