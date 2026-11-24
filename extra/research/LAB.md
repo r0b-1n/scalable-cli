@@ -74,7 +74,8 @@ the replay cannot show.
   - Annual reports only for the last four fiscal years (`sc-lab fetch --fundamentals`), so
     `quality-value` and the cash-flow cover of `dividend` can be replayed from May 2024 only; see
     "On real annual reports". Before that `quality-value` holds nothing and `dividend` uses the
-    payment history. No news archive. `news-event` uses a one-day jump
+    payment history. No news archive, and no dates of quarterly results with their surprise: the
+    keyless chart source carries dividends and splits only. `news-event` uses a one-day jump
     of 5 % against the market as a stand-in for "material news", which is a poor stand-in.
   - Prices from an unofficial source; unadjusted splits and unit errors are repaired heuristically.
 - **Comparisons.** *Index*: all securities of the universe, equal weight, rebalanced daily,
