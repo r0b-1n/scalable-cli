@@ -21,19 +21,21 @@ import fixture from "./agents.fixture.json";
 import "../styles.css";
 
 const journal: Record<string, unknown> = { ratings: fixture.ratings, orders: fixture.orders, runs: fixture.runs, proposals: fixture.proposals };
+let waiting = fixture.proposals; // an approval answered "executed" leaves the queue, as it would in the journal
 
 const answer = new URLSearchParams(location.search).get("answer");
 
 mockIPC((command, args) => {
   const input = (args ?? {}) as Record<string, unknown>;
   if (command === "agents_proposal_approve" && answer) {
+    if (answer === "executed") waiting = waiting.filter((p) => p.id !== input.id);
     return { proposal_id: input.id, status: answer, order_id: answer === "executed" ? "order-preview" : null, reason: null };
   }
   switch (command) {
     case "agents_overview":
       return { status: fixture.status, strategies: fixture.strategies, running: null };
     case "agents_proposals":
-      return fixture.proposals;
+      return waiting;
     case "agents_journal":
       return journal[String(input.view)] ?? [];
     case "agents_scorecard":
