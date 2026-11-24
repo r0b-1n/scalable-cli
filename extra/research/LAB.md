@@ -1144,10 +1144,10 @@ The last line by decade (fixed budget, 60 draws, beaten by return), next to mome
   | | momentum-trend | 55 | 39 | 49 | 39 | 59 |
 
   Begun in 2008, 2011 or 2014 the hold rule is ahead of more than half the draws in 14 of 15
-  cells. Begun in 2017 or 2020 it is ahead in 6 of 10 and near the very bottom in three: over
+  cells. Begun in 2017 or 2020 it is ahead in 6 of 10 and near the very bottom in two: over
   six or nine years eight stocks bought in the same weeks are one bet, and a bad start is not
   repaired, because nothing is replaced unless it falls 25 %. The rotation is steadier over
-  those short stretches (ahead in 9 of 10) and worse over the long ones (4 of 15). The hold
+  those short stretches (ahead in 9 of 10) and worse over the long ones (6 of 15). The hold
   rule needs the years its playbook names as its horizon.
 - Shipped as the template `momentum-hold`, disabled like every template. It is for an
   account that keeps the fixed budget; with limits that follow the account the rotation is
