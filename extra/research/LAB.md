@@ -14,6 +14,7 @@ sc-lab tournament --slot dividend # the same for variations of the dividend rule
 sc-lab fetch --universe sp500 --sample 150 --name us && sc-lab tournament --data us   # another universe
 sc-lab tournament --data real us  # both together
 sc-lab fetch --universe sp500 --sample 150 --exclude us --name us2   # a second sample without overlap, to see what repeats
+sc-lab fetch --universe sp500 --exclude us us2 --name us3              # the rest: untouched data to check a rule after it was chosen
 sc-lab walkforward --data real us # each year, follow the algorithm with the best record: does choosing work?
 ```
 
@@ -394,9 +395,10 @@ The same tournament on 147 stocks drawn at random from today's S&P 500, in EUR
 - **The failures repeat.** Dip buying, pullbacks and stocks near their high are at the bottom
   again, and timing with random picks is worth nothing.
 
-Over three universes the return of a momentum rule over random picks from the same universe
-is: clear in Europe, clear in one US sample for the market-exit rule only, absent in the other.
-That is not an established edge. What is established is narrower: a market exit roughly
+Over these three universes the return of a momentum rule over random picks from the same
+universe is: clear in Europe, clear in one US sample for the market-exit rule only, absent in
+the other. A fourth universe, fetched later, is clearly ahead again (see "Leaders that move
+together"). That is still not an established edge. What is established is narrower: a market exit roughly
 halves the drawdown, and it costs return in markets that recover quickly.
 
 ## A second momentum template: momentum-defensive
@@ -590,10 +592,34 @@ samples: % a year / median drawdown / Sharpe.
 At 0.4 the return per risk is higher in all six cases and the return in four; 0.6 changes
 little. It is the only variation in this document that points the same way in every universe,
 and it is a rule one would accept without a replay: eight positions that move as one are fewer
-than eight. It was found by looking at all three universes, so there is no untouched data left
-to check it on; the synthetic worlds, which were not looked at, agree (mean return of the
-momentum-trend rules +14.8 % against +9.9 %, drawdown -20 % against -23 %). Both momentum
-playbooks now ask for it, and the agent has `get_correlations` to measure it.
+than eight. It was found by looking at all three universes; the synthetic worlds, which were not looked
+at, agree (mean return of the momentum-trend rules +14.8 % against +9.9 %, drawdown -20 %
+against -23 %). Both momentum playbooks ask for it, and the agent has `get_correlations` to
+measure it.
+
+**Checked afterwards on data nobody had looked at.** The remaining 202 S&P 500 members were
+fetched only after the rule was shipped (`fetch --universe sp500 --exclude us us2 --name us3`),
+with the expectation written down first: a higher return per risk for momentum, a smaller
+drawdown for dividend.
+
+| third US sample, median of 12 samples | % a year / drawdown / Sharpe | beat the index |
+|---|---:|---:|
+| plain rotation | 18.8 / -47 / 0.82 | 11/12 |
+| ... correlation at most 0.4 | 18.3 / -43 / 0.85 | 6/12 |
+| with market exit | 22.5 / -39 / 1.04 | 12/12 |
+| ... correlation at most 0.4 | 20.1 / -38 / 1.02 | 11/12 |
+| eight random stocks held | 13.2 / -53 / 0.69 | 0/12 |
+| dividend rules 2005–2025, without / with the rule | +362 % / -43 → +731 % / -28 | |
+
+For dividend the expectation holds, clearly. For momentum it does not: the drawdown is a little
+smaller, the return a little lower, the return per risk the same within 0.03. The rule does
+no harm there and no measurable good. It stays in the momentum playbooks as plain
+diversification; the gain of the three earlier universes should be read as partly fitted.
+
+The same sample is also a fourth reading on the main question: here both momentum rules are
+well ahead of random picks (18.8 and 22.5 % a year against 13.2 %) and of the index of the
+universe. Over four universes that makes Europe and one US sample clearly ahead, one US sample
+ahead only with the market exit, and one not at all.
 
 Smaller orders for volatile stocks were tried on top of this (`*_calm_25`, `*_calm_35`: the
 order shrinks in proportion when a stock's 1-year volatility is above 25 or 35 %). It lowers
