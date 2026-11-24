@@ -698,7 +698,12 @@ drawdown %, fixed budget:
   it now; the evidence is the smaller drawdown, not the return.
 
 The same annual reports are what the agent now gets for European companies, which have no SEC
-filings (see `get_security_dossier`).
+filings (see `get_security_dossier`). In a paper run of the dividend strategy on the DAX 40
+(2026-11-24, 0.64 USD) the agent rated five companies from them: Deutsche Post 4 (dividend 34 %
+of free cash flow, net debt 3.7 years of it), Deutsche Telekom and Henkel 3, Deutsche Bank 3
+judged by dividends against earnings, E.ON 2 because free cash flow was negative in three years
+while it paid dividends. It proposed one buy, left out four names whose share costs more than
+the order limit, and said which figures were missing.
 
 ## Dividend tournament
 
