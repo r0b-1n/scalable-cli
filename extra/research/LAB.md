@@ -60,8 +60,9 @@ drawdown / Sharpe, and in how many of the 12 the rule beat the index of its univ
   US universes (ahead of 0 and 3 of 100 random draws instead of 88 and 59) and they earn less
   than the S&P 500 there. Much of what the replays above credit to picking leaders was buying
   future index members before they were members. See "Only from the day it joined the index".
-  There are no such dates for the European universes, so their results stand untested on this
-  point.
+  For the DAX the dates exist too: there the plain rotation keeps its place (ahead of all 100
+  draws) and momentum-trend with its correlation rule loses it (2 of 100). For the other
+  European stocks there are no dates, so those results stand untested on this point.
 - No rule beats the index of its own universe everywhere, and every number here is flattered
   by using today's index members.
 - Dip buying and rotating without a reason to pick fail everywhere.
@@ -1262,8 +1263,28 @@ rule on the same universe without the dates, from the tables above.
 - momentum-hold on the fixed budget holds in two of three and falls to the bottom in US 1.
 - This removes one of two flaws. The other remains: companies that left the index (taken
   over, shrunk, bankrupt) are not in the list at all, for the rules and the baskets alike.
-- The European universes have no such dates. Their results, the strongest in this document,
-  have the same flaw and could not be tested for it.
+- For the DAX the German Wikipedia lists the day of (the last) admission
+  (`sc-lab fetch --members dax`); 17 of the 40 were members before 2005, 15 joined since 2016.
+  2005-2025, % a year / Sharpe (draws beaten of 100), without · with the dates:
+
+  | | without | with |
+  |---|---:|---:|
+  | 100 random draws | 11.2 / 0.63 | 9.1 / 0.53 |
+  | rotation without the correlation rule | 14.4 / 0.85 (100, 100) | 12.1 / 0.74 (100, 100) |
+  | ... ranked without the last month | 14.0 / 0.82 (100, 100) | 13.8 / 0.82 (100, 100) |
+  | momentum-trend | 12.0 / 0.83 (71, 100) | 7.7 / 0.62 (2, 100) |
+  | momentum-defensive | 10.8 / 0.96 (34, 100) | 8.1 / 0.88 (8, 100) |
+  | dividend | 8.4 / 0.74 (0, 98) | 5.7 / 0.55 (0, 67) |
+  | momentum-hold, fixed budget | 10.0 / 0.64 (71, 80) | 8.1 / 0.53 (86, 78) |
+  | DAX members, equal weight, held | 12.5 | 12.5 |
+
+  Here the rotation survives the dates: 3 points a year above the median basket and ahead of
+  every draw, by return and by return per risk. The correlation rule is what fails: among the
+  20 to 30 stocks that were members at a time it turns down too much, and momentum-trend as
+  shipped falls behind the baskets. Forty stocks are a small universe; this is one result,
+  and it points the other way from the US ones.
+- For the other European stocks (EURO STOXX 50, MSCI EMU) there are no such dates. Their
+  results have the same flaw and could not be tested for it.
 - Every momentum candidate of the lab on the three dated universes (109 rules, 60 draws,
   budget and limits growing): two are ahead of more than half the draws by return in all
   three, and two by return per risk. Two of 109 is what chance gives. Both are forms of

@@ -402,6 +402,8 @@ class BenchmarkTest(unittest.TestCase):
 
         text = 'x\n{| class="wikitable" id="constituents"\n|-\n!Symbol\n|-\n|| {{NyseSymbol|BRK.B}}\n|| [[Berkshire]]\n|| 2010-02-16\n|| 0001067983\n|-\n|| {{NasdaqSymbol|AAA}}\n|| [[A]]\n|| 1957-03-04\n|}\n2020-01-01 {{NyseSymbol|ZZZ}}'
         self.assertEqual(data.sp500_members(text), {"BRK.B": "2010-02-16", "AAA": "1957-03-04"})
+        german = "x\n|-\n| [[Adidas]]\n|ADS|| Sportartikel || 1,49 || {{DatumZelle|1998-06-22|style=text-align:center}} || [[Herzogenaurach]]\n|-\n| [[Text]]\n| no symbol || {{DatumZelle|2001-01-01}}"
+        self.assertEqual(data.dax_members(german), {"ADS": "1998-06-22"})
         days = [(dt.date(2020, 1, 1) + dt.timedelta(days=i)).isoformat() for i in range(400)]
         history = [[day, 100.0 + i] for i, day in enumerate(days)]
         with tempfile.TemporaryDirectory() as tmp:

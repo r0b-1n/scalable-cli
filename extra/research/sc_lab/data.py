@@ -149,6 +149,22 @@ def sp500_members(wikitext: str) -> dict[str, str]:
     return out
 
 
+DAX_MEMBERS_URL = "https://de.wikipedia.org/w/index.php?title=DAX&action=raw"
+
+
+def dax_members(wikitext: str) -> dict[str, str]:
+    """Ticker -> the day it (last) joined the DAX, from the constituents table of the German Wikipedia (wikitext)."""
+    out = {}
+    for row in wikitext.split("\n|-"):
+        symbol, day = re.search(r"^\|([A-Z0-9]{2,5})\|\|", row, re.M), re.search(r"DatumZelle\|(\d{4}-\d{2}-\d{2})", row)
+        if symbol and day:
+            out[symbol.group(1)] = day.group(1)
+    return out
+
+
+MEMBERS = {"sp500": (SP500_MEMBERS_URL, sp500_members), "dax": (DAX_MEMBERS_URL, dax_members)}
+
+
 def add_members(path: Path, members: dict[str, str]) -> dict[str, Any]:
     """Write `member_from` into a fetched universe: a rule may buy a security only from the day it joined the index.
 
@@ -158,7 +174,7 @@ def add_members(path: Path, members: dict[str, str]) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding="utf-8"))
     dated = 0
     for item in data["items"].values():
-        day = members.get(item["symbol"].replace("-", "."))
+        day = members.get(item["symbol"].replace("-", ".")) or members.get(item["symbol"].split(".")[0])  # BRK-B is BRK.B there, ADS.DE is ADS
         if day:
             item["member_from"], dated = day, dated + 1
     path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")

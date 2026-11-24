@@ -309,7 +309,7 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--sample", type=int, help="fetch only this many securities, drawn at random with a fixed seed")
     f.add_argument("--exclude", nargs="+", default=[], help="fetched universes whose securities are left out: a second sample without overlap")
     f.add_argument("--fundamentals", action="store_true", help="add the annual reports of the last four years to the universe --name (already fetched)")
-    f.add_argument("--members", action="store_true", help="add to the universe --name (already fetched, S&P 500 stocks) the day each joined the index, from Wikipedia's list: rules then buy a stock only once it was a member")
+    f.add_argument("--members", choices=list(data.MEMBERS), help="add to the universe --name (already fetched, stocks of this index) the day each joined the index, from Wikipedia's list: rules then buy a stock only once it was a member")
     f.add_argument("--prices", type=Path, help="prices file of `sc-research prices sync`, saves symbol lookups")
     r = sub.add_parser("run", help="replay; prints a markdown table")
     r.add_argument("--scenarios", nargs="*", default=list(world.SCENARIOS), help="synthetic scenarios")
@@ -367,7 +367,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.cmd == "fetch" and args.members:
-        print(json.dumps(data.add_members(data.default_path(args.name), data.sp500_members(http.request(data.SP500_MEMBERS_URL).decode("utf-8"))), indent=1))
+        url, parse = data.MEMBERS[args.members]
+        print(json.dumps(data.add_members(data.default_path(args.name), parse(http.request(url).decode("utf-8"))), indent=1))
         return 0
     if args.cmd == "fetch" and args.fundamentals:
         print(json.dumps(data.fetch_fundamentals(data.default_path(args.name)), indent=1))
