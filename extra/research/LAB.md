@@ -621,6 +621,20 @@ world market was repeated afterwards in a fresh environment (0.53 USD) and came 
 `rank_universe`, the same two buys, Henkel left out for its correlation of 0.57 with Symrise,
 Deutsche Börse for its share price, and nothing in its log about commits or synthetic prices.
 
+These what-if runs are now a command, `sc-research scenario run <name>`, which builds the
+throwaway environment, plays the market, runs the agent once and checks its proposals. All four
+shipped scenarios passed on 2026-11-24, each from a clean environment:
+
+| scenario | the playbook calls for | the agent proposed | cost |
+|---|---|---|---:|
+| defensive-rising-market | at least one buy, no sell | buys of Symrise and Bayer | 0.66 USD |
+| defensive-falling-market | no buy, sell the holding | sell of the holding | 0.18 USD |
+| trend-holding-collapses | sell the holding | sell of the holding | 0.38 USD |
+| trend-market-crash | no buy, no sell | nothing | 0.32 USD |
+
+A pass means the proposals have the right shape, not that the agent picks well; that remains
+the scorecard's question.
+
 ## Both universes together
 
 The shipped strategies trade European and US stocks from one budget, so this is the replay
