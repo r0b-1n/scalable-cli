@@ -591,7 +591,12 @@ securities in six slices of the screen, 2026-11-24) also went through: the agent
 slices up, found breadth just under half and proposed nothing, rated five leaders, left out
 the ones whose share costs more than an order, and placed its two positions at ranks 27 and 334
 of 597. It cost 2.22 USD, four times a DAX run, and it had to weight six rounded percentages by
-hand. The screen now returns counts that add up exactly and rows half the size.
+hand. The screen now returns counts that add up exactly and rows half the size. The momentum
+playbooks use a new tool, `rank_universe`, which does the ranking itself and returns breadth,
+the best fifth, the keep line and the rank of each position. The same run repeated with it
+gave the exact figures the first could only estimate (294 of 597 above the 200-day average,
+ranks 28 and 333) and cost 0.54 USD; it also did less research, having rated the same leaders
+minutes before, so the saving from the tool alone is smaller than that.
 
 ## Both universes together
 
