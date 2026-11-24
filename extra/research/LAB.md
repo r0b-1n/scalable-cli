@@ -602,6 +602,22 @@ gave the exact figures the first could only estimate (294 of 597 above the 200-d
 ranks 28 and 333) and cost 0.54 USD; it also did less research, having rated the same leaders
 minutes before, so the saving from the tool alone is smaller than that.
 
+Two more what-if runs of momentum-trend, made with `sc-research prices what-if` on the DAX 40
+with two positions held:
+
+- **Everything falls 25 % in nine weeks, one holding 50 %.** No stock is above its 200-day
+  average, so nothing is bought, and nothing is sold either: when everything falls the ranks
+  hardly move, and the holding that lost half its value sits exactly on the keep line. This is
+  the replay's finding seen in the agent: the rule has no protection in a market-wide crash.
+- **One holding falls 60 % alone.** It drops from rank 24 to 36 of 40, past the keep line, and
+  the agent proposes selling it, with the realised loss stated, and leaves the same stock in
+  another strategy alone. The proposal stays pending.
+
+In the first of these the agent said the prices were synthetic, and knew it from a commit
+message: it had been started from the checkout and saw its git state and notes. Runs now start
+in their own directory; the second run above was made after that change. The earlier paper
+runs in this document were made before it.
+
 ## Both universes together
 
 The shipped strategies trade European and US stocks from one budget, so this is the replay
