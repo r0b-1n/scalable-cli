@@ -213,7 +213,25 @@ def dax_members(wikitext: str) -> dict[str, str]:
     return out
 
 
-MEMBERS = {"sp500": (SP500_MEMBERS_URL, sp500_members), "dax": (DAX_MEMBERS_URL, dax_members)}
+CAC_MEMBERS_URL = "https://fr.wikipedia.org/w/index.php?title=CAC_40&action=raw"
+_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+
+
+def cac_members(wikitext: str) -> dict[str, str]:
+    """Ticker -> the day it (first) joined the CAC 40, from the constituents table of the French Wikipedia (wikitext).
+
+    A company that left and came back keeps its first day, so a few are seen too early.
+    """
+    out = {}
+    for row in wikitext.split("Entrée dans l'indice", 1)[-1].split("\n|}", 1)[0].split("\n|-"):
+        symbol = re.search(r"^\| ?([A-Z0-9]{2,5})\s*$", row, re.M)
+        day = re.search(r"\{\{[dD]ate\|(\d{1,2})(?:er)?\|([a-zéû]+)\|(\d{4})\}\}", row)
+        if symbol and day and day.group(2) in _MOIS:
+            out[symbol.group(1)] = f"{day.group(3)}-{_MOIS.index(day.group(2)) + 1:02d}-{int(day.group(1)):02d}"
+    return out
+
+
+MEMBERS = {"sp500": (SP500_MEMBERS_URL, sp500_members), "dax": (DAX_MEMBERS_URL, dax_members), "cac40": (CAC_MEMBERS_URL, cac_members)}
 
 
 def add_members(path: Path, members: dict[str, str]) -> dict[str, Any]:

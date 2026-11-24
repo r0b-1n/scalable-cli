@@ -50,8 +50,9 @@ list, to the end of 2025:
 - **momentum-hold** (buy leaders, keep them) beats the rotation on a fixed budget from every
   start, and is otherwise one basket among baskets: first or last, never in between.
 - On the DAX with join dates the rotation beats every random basket over the twenty years.
-  By stretch it is the same picture as in the US: ahead in 2005-2010 and 2023-2025, in the
-  middle or behind in the three stretches between.
+  By stretch it is ahead in 2005-2010 and 2023-2025 and in the middle or behind in between.
+  The CAC 40 with join dates: in the middle over twenty years, ahead in 2005-2010 and
+  2017-2019. The three markets agree only on 2005-2010.
 - 209 of the 307 companies that left the S&P 500 since 2011 have no prices any more and are
   still missing. They are the takeovers and the bankruptcies.
 
@@ -1379,6 +1380,17 @@ rule on the same universe without the dates, from the tables above.
   6 · 6 · 0; 2020-2022 1 · 0 · 0; 2023-2025 19 · 20 · 15. Ahead in the first and the last
   stretch, in the middle or behind in the three between. The twenty-year lead on the DAX is
   two stretches of five, as on the S&P 500 (there: 2005-2010 and since 2020).
+- The CAC 40 the same way (`sc-lab fetch --etf LU0322250985 --name cac_m`, then `--members
+  cac40`; the French Wikipedia has the day of first admission for 35 of the 40, and only six
+  joined since 2005). 2005-2025 with the dates: the rotation 10.1 % a year against 9.6 % for
+  the median basket, ahead of 38 of 60 by return and 43 by Sharpe; with market exit 8.2 %,
+  ahead of 4 and 44. By stretch, baskets beaten of 20 by return, rotation · without the last
+  month · with market exit: 2005-2010 19 · 19 · 20; 2011-2016 2 · 8 · 12; 2017-2019 18 · 18 ·
+  0; 2020-2022 0 · 0 · 1; 2023-2025 5 · 3 · 1.
+- Three markets by stretch, then: the rotation was ahead of most baskets in 2005-2010 in all
+  three. After that the markets disagree: the S&P 500 since 2020, the DAX in 2023-2025, the
+  CAC 40 in 2017-2019, and each was behind in stretches where another was ahead. Apart from
+  the years around 2008 there is no stretch in which momentum worked everywhere.
 - For the other European stocks (EURO STOXX 50, MSCI EMU) there are no such dates. Their
   results have the same flaw and could not be tested for it.
 - Every momentum candidate of the lab on the three dated universes (109 rules, 60 draws,
