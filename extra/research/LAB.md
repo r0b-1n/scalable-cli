@@ -630,6 +630,25 @@ raise `max_order_eur` from time to time. The drawdown grows with the share inves
 replay also reinvests dividends and deducts fees; the executor's cap counts price gains and
 losses of closed trades only.)
 
+## Shares too expensive for one order
+
+Only whole shares can be ordered. With the shipped limit of 250 EUR per order, 22 % of the
+European universe and 22 to 30 % of the US samples cannot be bought at today's prices (Allianz,
+Munich Re, ASML, most large US technology names); at 500 EUR it would be 5 to 8 %.
+`screen_universe` lists them for the agent. Does it cost return? The same rules with orders of
+500 and 1,000 EUR and budgets of 4,000 and 8,000 EUR, so that there are still eight positions
+(variant keys `budget` and `limits`), 2005–2025, return %:
+
+| | Europe | US, first sample | US, second sample |
+|---|---:|---:|---:|
+| momentum-trend, 250 / 500 / 1,000 EUR | +728 / +792 / +804 | +609 / +623 / +483 | +505 / +716 / +872 |
+| momentum-defensive | +290 / +315 / +344 | +459 / +484 / +510 | +404 / +388 / +417 |
+| dividend | +241 / +236 / +237 | +515 / +527 / +579 | +547 / +549 / +550 |
+
+Larger orders are a little better more often than not, most steadily for momentum-defensive,
+and never clearly worse. The limit of 250 EUR is a safety choice of the owner; this says that
+raising it together with the budget would not hurt the rules, not that it must be raised.
+
 ## How often to run
 
 The defensive rule with other rhythms, median of 12 samples, % a year / median drawdown:

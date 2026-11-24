@@ -38,7 +38,7 @@ def job(spec: dict[str, Any]) -> list[dict[str, Any]]:
     for variant, params in spec["variants"].items():
         for strategy in spec["strategies"]:
             policy = Policy(strategy, **params.get(strategy, {}))
-            result = run(lens, policy, start, end, budget=policy.budget, sell_delay=spec["sell_delay"], limits=params.get("limits"), park=params.get("park"), compound=params.get("compound", False), slippage_pct=params.get("slippage_pct", 0.0))
+            result = run(lens, policy, start, end, budget=params.get("budget", policy.budget), sell_delay=spec["sell_delay"], limits=params.get("limits"), park=params.get("park"), compound=params.get("compound", False), slippage_pct=params.get("slippage_pct", 0.0))
             rows.append({"kind": spec["kind"], "phase": spec["phase"], "seed": spec.get("seed"), "sample": spec.get("sample"), "strategy": strategy, "variant": variant, **result})
     return rows
 
@@ -47,7 +47,7 @@ def matrix(
     *, scenarios: list[str], phases: list[str], seeds: list[int], variants: dict[str, dict[str, Any]], strategies: list[str], sell_delay: int, real_paths: list[Path], workers: int | None = None,
     samples: int = 0, share: float = 0.7, sample_phase: str = "two_decades_2005_25",
 ) -> list[dict[str, Any]]:  # fmt: skip
-    """`variants` maps a name to `{strategy: parameters}`; optional entries "limits" (overrides the executor limits), "park", "compound" and "slippage_pct" (see `run`)."""
+    """`variants` maps a name to `{strategy: parameters}`; optional entries "limits" (overrides the executor limits), "budget" (instead of the template's), "park", "compound" and "slippage_pct" (see `run`)."""
     common = {"variants": variants, "strategies": strategies, "sell_delay": sell_delay}
     specs = [{"kind": "synthetic", "phase": s, "seed": seed, **common} for s in scenarios for seed in seeds]
     paths = [str(p) for p in real_paths]
