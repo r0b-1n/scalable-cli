@@ -894,8 +894,8 @@ Draws beaten of 100, by return and by Sharpe, each decade replayed on its own:
 
 - momentum-trend is ahead of most draws in seven of the eight cells; the exception is US 2 in
   the first decade.
-- The market exit carries the first decade (2008) and costs the second: in 2016-2025 it left on
-  each short dip (2018, 2020, 2022) and came back late, and falls behind most random draws in
+- The market exit carries the first decade (2008) and costs the second: in 2016-2025, a decade
+  whose falls (2018, 2020, 2022) were short, it falls behind most random draws in
   three universes, by return per risk too. Over both decades together it is still ahead by
   return per risk everywhere, because one avoided 2008 outweighs ten years of small losses.
 - So the choice between the two momentum templates is a view on whether a fall of the 2008
