@@ -902,7 +902,10 @@ the order limit, and said which figures were missing. A run of quality-value the
 fundamentals by name and the agent took the annual reports for a lesser substitute; it also
 shortlisted only companies that file with the SEC. The playbook now accepts both sources, asks
 for lower confidence on annual reports alone and leaves out banks and insurers, as the replay
-does. That wording has not been run yet.
+does. Run again with that wording (0.73 USD), the agent used the annual reports, kept every
+confidence at 0.6 or below, left the banks out and proposed one buy, Scout24: revenue +14.7 %,
+operating margin 45 %, almost no net debt, P/E about 24. It is one of the names the replay's
+rules started with.
 
 ## Dividend tournament
 
