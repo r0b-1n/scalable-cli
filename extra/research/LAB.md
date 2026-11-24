@@ -39,8 +39,10 @@ sc-lab walkforward --data real us # each year, follow the algorithm with the bes
     (Wirecard is not in the data), and companies that were promoted because they rose
     (Rheinmetall, argenx) are in it from the start. This flatters the index and every strategy,
     and it flatters momentum most: the replay may buy a future index member before it was one.
-  - No historical fundamentals and no news archive. `quality-value` cannot be replayed.
-    `dividend` uses payment history instead of cash-flow cover. `news-event` uses a one-day jump
+  - Annual reports only for the last four fiscal years (`sc-lab fetch --fundamentals`), so
+    `quality-value` and the cash-flow cover of `dividend` can be replayed from May 2024 only; see
+    "On real annual reports". Before that `quality-value` holds nothing and `dividend` uses the
+    payment history. No news archive. `news-event` uses a one-day jump
     of 5 % against the market as a stand-in for "material news", which is a poor stand-in.
   - Prices from an unofficial source; unadjusted splits and unit errors are repaired heuristically.
 - **Comparisons.** *Index*: all securities of the universe, equal weight, rebalanced daily,
@@ -60,14 +62,14 @@ lets budget and order limits grow with the account (`--variants v4c`). Histories
 
 | phase | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | quality-value | dividend | news-event |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| bull | +70 / -9 | – | – | +53 / -10 | +46 / -10 | +68 / -11 | +56 / -9 | +6 / -14 |
+| bull | +70 / -9 | – | – | +53 / -10 | +46 / -10 | +69 / -11 | +56 / -9 | +6 / -14 |
 | bear | -35 / -47 | – | – | -7 / -17 | -12 / -15 | -16 / -30 | -12 / -24 | -1 / -6 |
-| crash_v | +26 / -33 | – | – | +11 / -32 | +1 / -22 | +29 / -28 | +16 / -18 | +9 / -12 |
+| crash_v | +26 / -33 | – | – | +11 / -32 | +1 / -22 | +29 / -28 | +16 / -18 | +9 / -11 |
 | sideways | +15 / -16 | – | – | +3 / -19 | -2 / -21 | +14 / -19 | +12 / -12 | +9 / -6 |
 | bubble_burst | +5 / -45 | – | – | +30 / -26 | +25 / -17 | +11 / -37 | +10 / -32 | +21 / -7 |
 | rate_shock | +1 / -26 | – | – | +4 / -22 | -5 / -20 | +1 / -25 | +3 / -13 | +4 / -13 |
 | geo_shock | +22 / -22 | – | – | +22 / -22 | +2 / -26 | +20 / -23 | +19 / -21 | -12 / -20 |
-| rotation | +21 / -9 | – | – | +7 / -14 | +1 / -16 | +31 / -11 | +25 / -10 | +13 / -8 |
+| rotation | +21 / -9 | – | – | +7 / -14 | +2 / -16 | +31 / -11 | +25 / -10 | +13 / -8 |
 | earnings_storm | +10 / -17 | – | – | +11 / -17 | -6 / -21 | +17 / -20 | +22 / -11 | +33 / -7 |
 | dotcom_bust_2000_03 | -26 / -44 | – | – | -30 / -35 | -23 / -24 | – | -23 / -30 | -57 / -61 |
 | bull_2003_07 | +252 / -14 | – | – | +179 / -16 | +87 / -12 | – | +158 / -8 | +39 / -11 |
@@ -81,24 +83,25 @@ lets budget and order limits grow with the account (`--variants v4c`). Histories
 | covid_2020 | +6 / -40 | +5 / -33 | +4 / -34 | +22 / -17 | +3 / -6 | – | -26 / -45 | -24 / -34 |
 | bull_2021 | +22 / -7 | +40 / -5 | +33 / -5 | +7 / -6 | +7 / -6 | – | +10 / -8 | +5 / -11 |
 | rate_shock_2022 | -5 / -22 | -13 / -17 | -14 / -17 | -12 / -18 | -12 / -13 | – | +4 / -18 | -13 / -14 |
-| bull_2023_24 | +49 / -10 | +62 / -9 | +51 / -8 | +45 / -8 | +59 / -8 | – | +18 / -8 | +3 / -23 |
-| year_2025 | +29 / -15 | +4 / -23 | +8 / -22 | +28 / -14 | +22 / -6 | – | +37 / -19 | +7 / -11 |
-| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +728 / -29 | +290 / -14 | – | +249 / -53 | +19 / -45 |
+| bull_2023_24 | +49 / -10 | +62 / -9 | +51 / -8 | +45 / -8 | +59 / -8 | +8 / -6 | +19 / -8 | +3 / -23 |
+| year_2025 | +29 / -15 | +4 / -23 | +8 / -22 | +28 / -14 | +22 / -6 | +4 / -6 | +58 / -18 | +7 / -11 |
+| reports_2024_25 | +41 / -15 | +26 / -23 | +25 / -22 | +53 / -19 | +40 / -10 | +17 / -6 | +89 / -19 | +18 / -10 |
+| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +728 / -29 | +290 / -14 | +19 / -8 | +265 / -53 | +19 / -45 |
 | tune_2005_15 | +279 / -57 | +163 / -51 | +42 / -68 | +181 / -29 | +180 / -14 | – | +136 / -53 | +40 / -25 |
-| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +465 / -31 | +121 / -15 | – | +85 / -39 | -28 / -55 |
+| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +465 / -31 | +122 / -15 | +19 / -7 | +102 / -39 | -28 / -55 |
 
 Budget growing with the account:
 
 | phase | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | quality-value | dividend | news-event |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +4250 / -34 | +1479 / -22 | – | +579 / -59 | +12 / -53 |
+| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +4250 / -34 | +1479 / -22 | +19 / -8 | +673 / -59 | +12 / -53 |
 | tune_2005_15 | +279 / -57 | +163 / -51 | +42 / -68 | +295 / -30 | +404 / -13 | – | +197 / -59 | +43 / -29 |
-| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +922 / -33 | +202 / -22 | – | +78 / -47 | -52 / -61 |
+| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +922 / -33 | +202 / -22 | +20 / -7 | +103 / -47 | -52 / -61 |
 
 ## Did the strategies beat the S&P 500 and the MSCI World?
 
 **As shipped, with a fixed budget: no.** Over 2005–2025 the S&P 500 made +877 % in EUR,
-momentum-trend +728 %, momentum-defensive +290 %, dividend +249 %, news-event +19 %.
+momentum-trend +728 %, momentum-defensive +290 %, dividend +265 %, news-event +19 %.
 momentum-trend is well ahead of the MSCI World (+316 %, understated before 2008) and
 momentum-defensive level with it, with less than half and a fifth of its drawdown.
 
@@ -111,7 +114,7 @@ it makes a 20-year comparison lopsided.
 2005–2025 (drawdown -34 %) and momentum-defensive +1,479 % (-22 %), against +877 % for the
 S&P 500 and +1,264 % for the equal-weight index. momentum-trend is ahead of the S&P 500 in both
 halves; momentum-defensive is far ahead in 2005–2015 and behind in 2016–2025 (+202 % against
-+271 %). Dividend (+579 %) and news-event (+12 %) stay behind either way.
++271 %). Dividend (+673 %) and news-event (+12 %) stay behind either way.
 
 How much of that to believe is what the rest of this document is about. In short:
 
@@ -151,8 +154,8 @@ growing with the account, % per calendar year.
 | 2021 | +22 | +40 | +33 | +5 | +7 | +9 |
 | 2022 | -5 | -13 | -14 | -19 | -12 | +2 |
 | 2023 | +25 | +22 | +20 | +20 | +3 | +15 |
-| 2024 | +19 | +33 | +26 | +39 | +50 | +16 |
-| 2025 | +29 | +4 | +8 | +64 | +30 | +29 |
+| 2024 | +19 | +33 | +26 | +39 | +50 | +23 |
+| 2025 | +29 | +4 | +8 | +64 | +30 | +39 |
 | **worst year** | -40 | -34 | -41 | -25 | -12 | -42 |
 | **years below zero** | 4 | 4 | 6 | 2 | 2 | 4 |
 | **years ahead of the S&P 500** (of 21) | 11 | – | 4 | 14 | 12 | 9 |
@@ -612,12 +615,12 @@ account. 2005–2025, return % / maximum drawdown %:
 
 | universe | budget | momentum-trend | momentum-defensive | dividend | index | S&P 500 |
 |---|---|---:|---:|---:|---:|---:|
-| Europe | fixed (v4) | +728 / -29 | +290 / -14 | +249 / -53 | +1264 / -57 | +877 / -51 |
-| Europe | reinvested (v4r) | +822 / -31 | +319 / -13 | +521 / -59 | | |
-| Europe | limits grow too (v4c) | +4250 / -34 | +1479 / -22 | +579 / -59 | | |
-| Europe + US | fixed (v4) | +609 / -35 | +484 / -12 | +332 / -49 | +2334 / -50 | +877 / -51 |
-| Europe + US | reinvested (v4r) | +1269 / -43 | +816 / -12 | +848 / -57 | | |
-| Europe + US | limits grow too (v4c) | +3863 / -52 | +6043 / -43 | +1012 / -53 | | |
+| Europe | fixed (v4) | +728 / -29 | +290 / -14 | +265 / -53 | +1264 / -57 | +877 / -51 |
+| Europe | reinvested (v4r) | +822 / -31 | +319 / -13 | +558 / -59 | | |
+| Europe | limits grow too (v4c) | +4250 / -34 | +1479 / -22 | +673 / -59 | | |
+| Europe + US | fixed (v4) | +609 / -35 | +484 / -12 | +361 / -49 | +2334 / -50 | +877 / -51 |
+| Europe + US | reinvested (v4r) | +1269 / -43 | +816 / -12 | +832 / -57 | | |
+| Europe + US | limits grow too (v4c) | +3863 / -52 | +5843 / -43 | +997 / -53 | | |
 
 Reinvesting alone adds a tenth in Europe and doubles the result on the larger universe. It
 does not get all the way, because 250 EUR orders at two a week cannot keep a grown account
@@ -660,6 +663,36 @@ Fewer positions mean more return and more drawdown for both rules: the strongest
 the result. The defensive rule suffers most from many positions, for a mechanical reason: with
 two buys a week it needs four weeks to be invested again after a market exit with eight
 positions, and four months with 32. Eight is a sensible middle and stays.
+
+## On real annual reports
+
+Yahoo serves about four fiscal years of annual reports per company. Each report counts from 90
+days after its balance sheet date, and the first one only as the year to compare with, which
+leaves one stretch where the rules of `quality-value` and the cash-flow cover of `dividend` see
+real figures: May 2024 to December 2025 (`--phases reports_2024_25`). Return % / maximum
+drawdown %, fixed budget:
+
+| universe | index | quality-value | dividend |
+|---|---:|---:|---:|
+| Europe (59 of 72 with reports) | +41 / -15 | +17 / -6 | +89 / -19 |
+| US, first sample (130 of 147) | +19 / -22 | +29 / -28 | +29 / -24 |
+| US, second sample (134 of 148) | +15 / -22 | +9 / -9 | +12 / -24 |
+
+- **quality-value** bought 8 to 12 times in 20 months and was 55 to 70 % invested. Against the
+  index at the same exposure it is behind in Europe (edge -5 points), ahead in one US sample
+  (+16) and level in the other (+1). That is one market phase and a few dozen trades: it says
+  the rules produce a sane, small portfolio (Deutsche Börse, Scout24, Inditex, ASML at the
+  start in Europe), not that they work.
+- **dividend** in Europe is a warning, not a result. With real figures its first candidates in
+  May 2024 were ING, Intesa Sanpaolo, AXA, BBVA, BNP Paribas, Allianz and UniCredit: the highest
+  yields, and "free cash flow" that covers them because for a bank or insurer that number means
+  little. European banks then had their best run in decades. The rule did not pick them for a
+  reason that would hold again, and the cover check is blind for financials. The playbook asks
+  the agent to check cover from the cash-flow statement; for banks and insurers it should use
+  the payout ratio of earnings instead.
+
+The same annual reports are what the agent now gets for European companies, which have no SEC
+filings (see `get_security_dossier`).
 
 ## Dividend tournament
 
@@ -731,9 +764,9 @@ were tried; none improved the edge on both data sets.
   picks from the same universe did not repeat on a second US sample; the smaller drawdown of
   the defensive one did. Expect drawdowns of 30–50 % from the first and
   25–35 % from the second, which trades more and lags in markets that recover quickly.
-- **quality-value**: best risk-adjusted result in the synthetic worlds, by construction.
-  Untested on real data. The agent run on German names had no fundamentals either (SEC filings
-  cover US issuers), so this strategy stands on the least evidence.
+- **quality-value**: best risk-adjusted result in the synthetic worlds, by construction. On
+  real annual reports it could be replayed for 20 months only, with mixed results. It still
+  stands on the least evidence.
 - **dividend**: low turnover, behaves like the market with a value tilt, and lags all three
   benchmarks over 20 years. Good in 2011–12 and 2022, bad when dividends are cut across the
   board (2008, 2020).

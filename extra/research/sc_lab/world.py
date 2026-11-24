@@ -291,6 +291,7 @@ PHASES = {
     "rate_shock_2022": ("2022-01-01", "2022-12-31"),
     "bull_2023_24": ("2023-01-01", "2024-12-31"),
     "year_2025": ("2025-01-01", "2025-12-31"),
+    "reports_2024_25": ("2024-05-01", "2025-12-31"),  # the only stretch with real annual reports and a year before to compare with
     "two_decades_2005_25": ("2005-01-01", "2025-12-31"),  # for the strategies with a horizon of years
     "tune_2005_15": ("2005-01-01", "2015-12-31"),  # parameters are chosen on this one
     "check_2016_25": ("2016-01-01", "2025-12-31"),  # and only checked on this one
@@ -321,6 +322,40 @@ def adjust(history: list[list[Any]], dividends: list[list[Any]]) -> tuple[list[l
     return closes, scaled
 
 
+REPORT_LAG = 90  # days from the balance sheet date until the annual report is public
+
+
+def facts_from_reports(reports: list[dict[str, Any]], days: list[str]) -> list[tuple[int, dict[str, Any]]]:
+    """Point-in-time fundamentals from annual reports (EUR): each counts from `REPORT_LAG` days after its date.
+
+    Same fields as the synthetic worlds, in millions. The first report has no year before it
+    and is only used for comparison. A report with a gap in what the rules need is skipped.
+    """
+    need = ("revenue", "operating_income", "net_income", "free_cash_flow", "eps", "shares")
+    facts = []
+    for before, report in zip(reports, reports[1:]):
+        if any(not report.get(k) for k in ("revenue", "shares")) or any(report.get(k) is None for k in need) or not before.get("revenue"):
+            continue
+        public = (dt.date.fromisoformat(report["as_of"]) + dt.timedelta(days=REPORT_LAG)).isoformat()
+        at = bisect.bisect_left(days, public)
+        if at >= len(days):
+            continue
+        million = 1e6
+        facts.append((at, {
+            "revenue_ttm": report["revenue"] / million,
+            "revenue_growth_yoy_pct": round((report["revenue"] / before["revenue"] - 1) * 100, 1),
+            "quarters_of_shrinking_revenue": 4 if report["revenue"] < before["revenue"] else 0,
+            "operating_margin_pct": round(report["operating_income"] / report["revenue"] * 100, 1),
+            "net_income_ttm": report["net_income"] / million,
+            "free_cash_flow_ttm": report["free_cash_flow"] / million,
+            "net_debt": ((report.get("total_debt") or 0.0) - (report.get("cash") or 0.0)) / million,
+            "eps_ttm": report["eps"],
+            "dividend_per_share": round((report.get("dividends_paid") or 0.0) / report["shares"], 4),
+            "shares_outstanding_m": report["shares"] / million,
+        }))  # fmt: skip
+    return facts
+
+
 def from_histories(name: str, items: dict[str, dict[str, Any]]) -> World:
     """World from `{isin: {name, currency, history: [[day, close]], dividends: [[day, amount]]}}`.
 
@@ -342,6 +377,7 @@ def from_histories(name: str, items: dict[str, dict[str, Any]]) -> World:
         sec = Security(isin, item["name"], item.get("sector") or "", item.get("currency") or "EUR", closes)
         for day, amount in dividends:
             sec.dividends[index[day]] = sec.dividends.get(index[day], 0.0) + amount
+        sec.facts = facts_from_reports(item.get("fundamentals") or [], days)
         world.securities[isin] = sec
     return world
 

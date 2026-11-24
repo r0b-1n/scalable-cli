@@ -85,6 +85,44 @@ def fetch_benchmarks(path: Path | None = None) -> dict[str, Any]:
     return {"path": str(path), "benchmarks": {name: [item["history"][0][0], item["history"][-1][0]] for name, item in items.items()}}
 
 
+MONEY = ("revenue", "operating_income", "net_income", "free_cash_flow", "total_debt", "cash", "eps", "dividends_paid")
+
+
+def fetch_fundamentals(path: Path | None = None) -> dict[str, Any]:
+    """Add the annual reports Yahoo serves (about four years) to every security of a fetched universe, in EUR.
+
+    Figures in USD are converted at the rate of the balance sheet date; other currencies are
+    left out. Securities that already have reports are skipped, so an interrupted run resumes.
+    """
+    path = path or default_path()
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    fx: list[list[Any]] | None = None
+    added, failed, stopped = 0, [], None
+    for isin, item in doc["items"].items():
+        if "fundamentals" in item:
+            continue
+        try:
+            reports = yahoo.fundamentals(item["symbol"])
+            for report in reports:
+                if report.get("currency") == "USD":
+                    fx = fx or _history(FX_SYMBOL)
+                    for key in MONEY:
+                        if key in report:
+                            report[key] = to_eur([[report["as_of"], report[key]]], fx)[0][1]
+                    report["currency"] = "EUR"
+            item["fundamentals"] = [r for r in reports if r.get("currency") == "EUR"]
+            added += 1
+        except http.RateLimited as exc:
+            stopped = f"rate limited, run again later: {exc}"
+            break
+        except (http.HttpError, KeyError, IndexError, TypeError) as exc:
+            failed.append({"isin": isin, "error": str(exc)})
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, path)
+    return {"path": str(path), "with_reports": sum(bool(i.get("fundamentals")) for i in doc["items"].values()), "added": added, "failed": failed, "stopped": stopped}
+
+
 def parse_dividends(data: Any) -> list[list[Any]]:
     """`[["YYYY-MM-DD", amount], ...]` ascending from a chart answer requested with `events=div`."""
     result = data["chart"]["result"][0]

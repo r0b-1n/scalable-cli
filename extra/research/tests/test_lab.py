@@ -277,6 +277,34 @@ class WalkForwardTest(unittest.TestCase):
         self.assertEqual(sorted(w.securities), ["DE0000000001", "US0000000002"])
 
 
+class ReportsTest(unittest.TestCase):
+    RAW = {"timeseries": {"result": [
+        {"meta": {"type": ["annualTotalRevenue"]}, "annualTotalRevenue": [
+            {"asOfDate": "2022-12-31", "currencyCode": "EUR", "reportedValue": {"raw": 1000e6}},
+            {"asOfDate": "2023-12-31", "currencyCode": "EUR", "reportedValue": {"raw": 1100e6}}, None]},
+        {"meta": {"type": ["annualCashDividendsPaid"]}, "annualCashDividendsPaid": [
+            {"asOfDate": "2023-12-31", "currencyCode": "EUR", "reportedValue": {"raw": -50e6}}]},
+        {"meta": {"type": ["annualSomethingElse"]}, "annualSomethingElse": [{"asOfDate": "2023-12-31", "reportedValue": {"raw": 1}}]},
+    ]}}  # fmt: skip
+
+    def test_annual_reports_are_parsed_oldest_first_and_dividends_made_positive(self) -> None:
+        from sc_research.providers import yahoo
+
+        reports = yahoo.parse_fundamentals(self.RAW)
+        self.assertEqual([r["as_of"] for r in reports], ["2022-12-31", "2023-12-31"])
+        self.assertEqual((reports[1]["revenue"], reports[1]["dividends_paid"], reports[1]["currency"]), (1100e6, 50e6, "EUR"))
+        self.assertNotIn("dividends_paid", reports[0])
+
+    def test_a_report_counts_only_once_it_is_public_and_needs_a_year_before(self) -> None:
+        full = {"operating_income": 220e6, "net_income": 150e6, "free_cash_flow": 120e6, "eps": 1.5, "shares": 100e6, "total_debt": 300e6, "cash": 100e6, "dividends_paid": 50e6}
+        reports = [{"as_of": "2022-12-31", "revenue": 1000e6}, {"as_of": "2023-12-31", "revenue": 1100e6, **full}, {"as_of": "2024-12-31", "revenue": 900e6}]
+        days = [f"2024-{m:02d}-{d:02d}" for m in (3, 4) for d in range(1, 29)]
+        ((at, facts),) = world.facts_from_reports(reports, days)  # 2022 has no year before, 2024 lacks figures
+        self.assertEqual(days[at], "2024-04-01")  # the first day on or after 30 March, 90 days after the balance sheet date
+        self.assertEqual((facts["revenue_growth_yoy_pct"], facts["operating_margin_pct"], facts["net_debt"], facts["dividend_per_share"]), (10.0, 20.0, 200.0, 0.5))
+        self.assertEqual((facts["free_cash_flow_ttm"], facts["shares_outstanding_m"], facts["quarters_of_shrinking_revenue"]), (120.0, 100.0, 0))
+
+
 class BenchmarkTest(unittest.TestCase):
     def test_usd_series_is_converted_at_the_latest_rate_and_spliced_without_a_jump(self) -> None:
         usd = [["2020-01-01", 100.0], ["2020-01-02", 110.0], ["2020-01-03", 120.0], ["2020-01-06", 130.0]]

@@ -7,6 +7,7 @@ research products keep reading quotes and charts through `sc`.
 from __future__ import annotations
 
 import datetime as dt
+import time
 import urllib.parse
 from typing import Any
 
@@ -39,6 +40,43 @@ def parse_history(data: Any) -> dict[str, Any]:
     except (KeyError, IndexError, TypeError, ValueError) as exc:
         raise http.HttpError(CHART_URL, 200, f"unexpected Yahoo chart response: {exc!r}") from exc
     return {"currency": currency, "history": [[day, rows[day]] for day in sorted(rows)]}
+
+
+FUNDAMENTALS_URL = "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/"
+# Yahoo's name of an annual figure -> ours. About four fiscal years are served.
+FUNDAMENTALS = {
+    "TotalRevenue": "revenue",
+    "OperatingIncome": "operating_income",
+    "NetIncome": "net_income",
+    "FreeCashFlow": "free_cash_flow",
+    "TotalDebt": "total_debt",
+    "CashAndCashEquivalents": "cash",
+    "DilutedEPS": "eps",
+    "OrdinarySharesNumber": "shares",
+    "CashDividendsPaid": "dividends_paid",
+}
+
+
+def parse_fundamentals(data: Any) -> list[dict[str, Any]]:
+    """Annual reports, oldest first: `{"as_of": "YYYY-MM-DD", "currency", revenue, ..., dividends_paid}` as reported."""
+    reports: dict[str, dict[str, Any]] = {}
+    try:
+        for series in data["timeseries"]["result"]:
+            kind = series["meta"]["type"][0]
+            ours = FUNDAMENTALS.get(kind.removeprefix("annual"))
+            for row in series.get(kind) or []:
+                if ours and row and row.get("reportedValue", {}).get("raw") is not None:
+                    report = reports.setdefault(row["asOfDate"], {"as_of": row["asOfDate"], "currency": row.get("currencyCode")})
+                    report[ours] = abs(float(row["reportedValue"]["raw"])) if ours == "dividends_paid" else float(row["reportedValue"]["raw"])
+    except (KeyError, IndexError, TypeError, ValueError) as exc:
+        raise http.HttpError(FUNDAMENTALS_URL, 200, f"unexpected Yahoo fundamentals response: {exc!r}") from exc
+    return [reports[day] for day in sorted(reports)]
+
+
+def fundamentals(symbol: str) -> list[dict[str, Any]]:
+    types = ",".join(f"annual{name}" for name in FUNDAMENTALS)
+    url = f"{FUNDAMENTALS_URL}{urllib.parse.quote(symbol, safe='')}?type={types}&period1=0&period2={int(time.time())}"
+    return parse_fundamentals(http.get_json(url, retries=1))
 
 
 def listing(isin: str) -> dict[str, str] | None:
