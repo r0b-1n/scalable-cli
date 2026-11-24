@@ -1185,6 +1185,30 @@ The last line by decade (fixed budget, 60 draws, beaten by return), next to mome
   the better rule. The lab replays it as the candidate `leaders_hold_stop25`
   (`sc-lab monkeys --account fixed --only leaders_hold_stop25`), not as a strategy of its own.
 
+### Which template on the fixed budget
+
+All price-based templates on the account as shipped, begun in 2008, 2011, 2014, 2017 and 2020
+and run to the end of 2025, in five universes: 25 replays each, each placed among 60 draws of
+eight random stocks under the same account (`sc-lab monkeys --account fixed --starts ...`,
+with `--slot dividend` for the dividend template). In how many of the 25 the template is
+ahead of more than half the draws:
+
+| template | by return | by return per risk | worst cells by return (of 60) |
+|---|---:|---:|---|
+| momentum-hold | 20 | 13 | 1, 4, 19 |
+| momentum-trend | 15 | 18 | 0, 2, 3 |
+| momentum-defensive | 2 | 15 | 0 in five cells |
+| dividend | 3 | 14 | 1, 1, 2 |
+
+- For return on a fixed budget only momentum-hold is ahead more often than not, and it pays
+  for it in risk: ahead by return per risk in about half the cells, like the others.
+- momentum-trend is the most even of the four: ahead in 15 by return and 18 by return per
+  risk. Its weak cells are the US universes begun before 2017.
+- momentum-defensive and dividend earn less than most random baskets nearly everywhere on
+  this account. What they offer is a calmer account in roughly three cells of five, no more.
+- None of this beats simply holding a broad ETF with the same money; see "Did the strategies
+  beat the S&P 500 and the MSCI World?".
+
 ## What the agent does on its own account
 
 In the paper runs the agent did two things the playbook does not ask for: it left out leaders
