@@ -331,6 +331,8 @@ export const api = {
   agentsOverview: () => invokeSc<AgentsOverview>("agents_overview"),
   agentsStrategySet: (id: string, patch: Record<string, unknown>) =>
     invokeSc<unknown>("agents_strategy_set", { id, patch }),
+  /** Playbook, criteria and schedule from the shipped template; switches, budget and limits stay. */
+  agentsStrategyAdopt: (id: string) => invokeSc<unknown>("agents_strategy_adopt", { id }),
   agentsJournal: <T>(view: "runs" | "ratings" | "proposals" | "orders", strategy?: string) =>
     invokeSc<T[]>("agents_journal", { view, strategy }),
   agentsScorecard: () => invokeSc<AgentScorecard>("agents_scorecard"),

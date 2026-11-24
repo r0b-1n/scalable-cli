@@ -697,6 +697,8 @@ export interface AgentsOverview {
     proposals: Record<string, number>;
   };
   strategies: AgentStrategy[];
+  /** Strategy id -> fields that differ from the shipped template (it was updated, or the owner edited the copy). */
+  outdated: Record<string, string[]>;
   /** Strategy whose agent run is in progress. */
   running: string | null;
 }

@@ -33,7 +33,7 @@ mockIPC((command, args) => {
   }
   switch (command) {
     case "agents_overview":
-      return { status: fixture.status, strategies: fixture.strategies, running: null };
+      return { status: fixture.status, strategies: fixture.strategies, outdated: { "momentum-trend": ["playbook"] }, running: null };
     case "agents_proposals":
       return waiting;
     case "agents_journal":

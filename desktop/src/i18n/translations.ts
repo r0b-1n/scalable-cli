@@ -627,6 +627,11 @@ export const de = {
     autoHint:
       "Automatisch: Käufe innerhalb aller Limits werden ohne Rückfrage eingereicht. Verkäufe und alles außerhalb der Limits warten auf deine Freigabe.",
     budget: "Budget (EUR)",
+    templateBadge: "Vorlage weicht ab",
+    templateDiffers: "Diese Strategie weicht von der mitgelieferten Vorlage ab",
+    adoptHint:
+      "Die Vorlage wurde aktualisiert oder du hast die Strategie selbst geändert. Übernehmen ersetzt Playbook, Kriterien und Zeitplan; Schalter, Budget, Limits und Universum bleiben.",
+    adoptTemplate: "Vorlage übernehmen",
     reinvest: "Gewinne reinvestieren",
     reinvestHint:
       "Realisierte Kursgewinne erhöhen das Budget, realisierte Verluste senken es. Die Limits bleiben gleich. Aus: Es ist höchstens das Budget zum Einstandswert investiert, unabhängig von früheren Gewinnen oder Verlusten.",
@@ -1320,6 +1325,11 @@ export const en: Translations = {
     autoHint:
       "Automatic: buys within every limit are submitted without asking. Sells and anything outside the limits wait for your approval.",
     budget: "Budget (EUR)",
+    templateBadge: "Differs from template",
+    templateDiffers: "This strategy differs from the shipped template",
+    adoptHint:
+      "The template was updated, or you edited the strategy yourself. Adopting replaces playbook, criteria and schedule; switches, budget, limits and universe stay.",
+    adoptTemplate: "Adopt template",
     reinvest: "Reinvest profits",
     reinvestHint:
       "Realised price gains raise the budget, realised losses lower it. The limits stay the same. Off: at most the budget is invested at cost, whatever was won or lost before.",

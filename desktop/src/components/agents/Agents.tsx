@@ -167,6 +167,7 @@ export default function Agents({ initialTab = "strategies" }: { initialTab?: Tab
             <Badge variant={s.enabled ? "positive" : "default"}>{s.enabled ? a.enabled : a.disabled}</Badge>
             <Badge variant={s.approval_mode === "auto" ? "warning" : "default"}>{a.modes[s.approval_mode]}</Badge>
             {s.live_enabled && <Badge variant="negative">{a.live}</Badge>}
+            {overview?.outdated?.[s.id] && <Badge variant="default">{a.templateBadge}</Badge>}
           </div>
         ),
       },
@@ -211,7 +212,7 @@ export default function Agents({ initialTab = "strategies" }: { initialTab?: Tab
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [a, t, running, overview?.status.kill_switch]
+    [a, t, running, overview?.status.kill_switch, overview?.outdated]
   );
 
   const proposalColumns = useMemo<Column<AgentProposal>[]>(
@@ -486,6 +487,7 @@ export default function Agents({ initialTab = "strategies" }: { initialTab?: Tab
       {editing && (
         <StrategyModal
           strategy={editing}
+          behind={overview.outdated?.[editing.id] ?? []}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);

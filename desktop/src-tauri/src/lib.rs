@@ -54,6 +54,7 @@ pub fn run() {
             commands::overnight::get_overnight_transactions,
             commands::agents::agents_overview,
             commands::agents::agents_strategy_set,
+            commands::agents::agents_strategy_adopt,
             commands::agents::agents_journal,
             commands::agents::agents_scorecard,
             commands::agents::agents_proposals,

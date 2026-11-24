@@ -208,13 +208,23 @@ pub fn shutdown(app: &AppHandle) {
 
 // -------------------------------------------------------------- commands
 
-/// Target (paper/live), switches, proposal counts, strategies and the run in progress.
+/// Target (paper/live), switches, proposal counts, strategies, which of them differ from the
+/// shipped template (id -> fields) and the run in progress.
 #[tauri::command]
 pub async fn agents_overview(state: State<'_, Agents>) -> Result<Value, String> {
     let status = run_py(EXECUTOR, &["status"]).await?;
     let strategies = run_py(RESEARCH, &["strategy", "list"]).await?;
+    let outdated = run_py(RESEARCH, &["strategy", "outdated"]).await?;
     let running = state.running.lock().unwrap().clone();
-    Ok(serde_json::json!({ "status": status, "strategies": strategies, "running": running }))
+    Ok(serde_json::json!({ "status": status, "strategies": strategies, "outdated": outdated, "running": running }))
+}
+
+/// Take playbook, criteria and schedule of a strategy from its shipped template. Switches,
+/// budget, limits and universe stay as the owner set them.
+#[tauri::command]
+pub async fn agents_strategy_adopt(id: String) -> Result<Value, String> {
+    validate::code(&id, "strategy id")?;
+    run_py(RESEARCH, &["strategy", "adopt", &id]).await
 }
 
 /// Change fields of a strategy. `sc-research` validates every field and writes atomically.
