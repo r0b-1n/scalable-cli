@@ -359,6 +359,7 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--phase", default="two_decades_2005_25", choices=list(world.PHASES))
     m.add_argument("--window", nargs=2, metavar=("FROM", "TO"), help="instead of --phase: any stretch, e.g. 2011-01-01 2025-12-31; for rules whose result hangs on the day they start")
     m.add_argument("--starts", type=int, nargs="+", metavar="YEAR", help="instead of --phase: the replay begun on 1 January of each of these years and run to the end of 2025, one line per start and rule")
+    m.add_argument("--workers", type=int, help="parallel replays (default: one per processor); every worker loads the universe, so a large one on a small machine wants fewer")
     m.add_argument("--stretches", type=int, nargs="+", metavar="YEAR", help="instead of --phase: stretches that do not overlap, each from 1 January of a year to the day before the next (the last to the end of 2025), with the draws made afresh in each")
     m.add_argument("--out", type=Path, help="write every row as JSON")
     w = sub.add_parser("walkforward", help="each year, follow the candidate that did best over the years before: is choosing by replay worth anything?")
@@ -428,7 +429,7 @@ def main(argv: list[str] | None = None) -> int:
         by_universe = {}
         for name, path in zip(args.data, real_paths):  # one replay per job; a pool per universe, each worker loads it once
             specs = [{"kind": "real", "phase": args.phase, "window": window, "paths": [str(path)], "variants": {v: {**account, slot: p}}, "strategies": [slot], "sell_delay": 1} for window in windows for v, (slot, p) in variants.items()]
-            with ProcessPoolExecutor() as pool:
+            with ProcessPoolExecutor(args.workers) as pool:
                 by_universe[name] = [row for rows in pool.map(job, specs) for row in rows]
         if args.out:
             args.out.write_text(json.dumps(by_universe, indent=1), encoding="utf-8")
