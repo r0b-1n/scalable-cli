@@ -117,6 +117,11 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     **{f"flee_world_any_{n}": _c(regime="msci_world", market_exit=True, pick=n) for n in (1, 2, 3, 4)},
     # --- leaders that do not move together
     "leaders_diverse_40": _c(max_correlation=0.4),
+    # --- for an account whose budget does not grow: buy leaders and sell late or never
+    "leaders_hold": _c(exit_rank_pct=None),
+    "leaders_hold_diverse": _c(exit_rank_pct=None, max_correlation=0.4),
+    "leaders_exit90_diverse": _c(exit_rank_pct=90, max_correlation=0.4),
+    "leaders_hold_stop25": _c(exit_rank_pct=None, stop_pct=25),
     # --- the three that held best against 100 random draws in both decades, combined
     "leaders_12_1_diverse": _c(rank="return_12_1_pct", max_correlation=0.4),
     "leaders_12_1_stop15": _c(rank="return_12_1_pct", stop_pct=15),

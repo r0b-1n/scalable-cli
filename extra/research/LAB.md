@@ -1077,6 +1077,46 @@ Sharpe (Europe · eurozone fetched last · US 3):
   measured, and it raises what one order can lose as the account grows; that is for the owner
   to decide.
 
+### A rule that suits the fixed budget: buy leaders and keep them
+
+If realised gains cannot be put back to work, the rule should realise less. Variants that buy
+by the same ranking and sell late or never, fixed budget as shipped, 2005-2025, draws beaten
+of 100 by return and by Sharpe. Europe, the eurozone universe and US 3 were looked at first,
+US 1 and US 2 afterwards as the check:
+
+| rule | Europe | eurozone | US 3 | US 1 (check) | US 2 (check) |
+|---|---:|---:|---:|---:|---:|
+| momentum-trend | 64, 100 | 39, 100 | 13, 83 | 6, 65 | 15, 51 |
+| sold only when out of the best 80 % | 32, 92 | 46, 100 | 32, 71 | 1, 9 | 1, 5 |
+| ... 90 %, without correlated names | 68, 99 | 45, 100 | 55, 89 | 53, 73 | 31, 71 |
+| never sold | 76, 82 | 99, 99 | 54, 21 | 91, 75 | 100, 100 |
+| sold only 25 % below the purchase price | 74, 83 | 89, 94 | 91, 88 | 88, 70 | 100, 100 |
+
+The last line by decade (fixed budget, 60 draws, beaten by return), next to momentum-trend:
+
+| | Europe | eurozone | US 1 | US 2 | US 3 |
+|---|---:|---:|---:|---:|---:|
+| 2005-2015, held with a 25 % stop | 45 | 59 | 60 | 54 | 56 |
+| 2005-2015, momentum-trend | 26 | 39 | 30 | 43 | 50 |
+| 2016-2025, held with a 25 % stop | 58 | 43 | 58 | 25 | 22 |
+| 2016-2025, momentum-trend | 50 | 43 | 2 | 12 | 50 |
+
+- On the fixed budget, buying leaders and selling only on a 25 % loss earns more than most
+  random draws in all five universes over twenty years, the two check universes included,
+  and in eight of ten universe-decades. It is at least level with momentum-trend in nine of
+  the ten.
+- It is a different thing from the rotation: few trades, the budget is spent in the first
+  weeks and afterwards only a stopped position is replaced, so much hangs on the day it starts
+  (compare US 2 and US 3 between the decades). Its return per risk is that of a held basket,
+  0.7 to 0.9 everywhere; the rotation with its cash reaches 0.95 and 1.0 in the two European
+  universes and 0.7 to 0.8 in the US ones.
+- Loosening the keep line of the rotation is not the same and does not work: selling at rank
+  80 % is the worst line of the table.
+- With `reinvest_profits` the picture is the same (held with a stop: ahead of 70 to 100 draws
+  in the five universes).
+- Not shipped as a template. It is the best candidate for an account that keeps the fixed
+  budget; with limits that follow the account the rotation is the better rule.
+
 ## What the agent does on its own account
 
 In the paper runs the agent did two things the playbook does not ask for: it left out leaders
