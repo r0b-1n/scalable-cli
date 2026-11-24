@@ -1283,6 +1283,13 @@ rule on the same universe without the dates, from the tables above.
   20 to 30 stocks that were members at a time it turns down too much, and momentum-trend as
   shipped falls behind the baskets. Forty stocks are a small universe; this is one result,
   and it points the other way from the US ones.
+- The correlation rule on the four dated universes, % a year and share of the time invested,
+  without the rule · with it at 0.4 · at 0.6: DAX 12.1 (87 %) · 7.7 (63 %) · 11.3 (83 %);
+  US 1 8.8 (95 %) · 9.2 (84 %) · 6.7 (94 %); US 2 10.4 (95 %) · 10.5 (85 %) · 11.9 (95 %);
+  US 3 11.6 (96 %) · 13.7 (87 %) · 12.3 (95 %). In the three larger universes the shipped
+  0.4 is level or better. In the DAX it leaves more than a third of the account uninvested:
+  among forty stocks too few pass. The templates ship with a universe of about 600, so the
+  rule stays; a strategy narrowed to one small index should loosen it.
 - For the other European stocks (EURO STOXX 50, MSCI EMU) there are no such dates. Their
   results have the same flaw and could not be tested for it.
 - Every momentum candidate of the lab on the three dated universes (109 rules, 60 draws,
