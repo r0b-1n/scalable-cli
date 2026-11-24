@@ -83,6 +83,9 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     "flee_world_buy_daily": _c(regime="msci_world", market_exit=True, every=1, exit_every=5),  # back in the market sooner, same exits
     "flee_world_buy_daily_one": _c(regime="msci_world", market_exit=True, every=1, exit_every=5, max_buys=1),
     "leaders_buy_daily": _c(every=1, exit_every=5),
+    "flee_world_after2": _c(regime="msci_world", market_exit=True, market_exit_after_runs=2),  # two weekly reviews in a row
+    "flee_world_after3": _c(regime="msci_world", market_exit=True, market_exit_after_runs=3),
+    "flee_world_after4": _c(regime="msci_world", market_exit=True, market_exit_after_runs=4),
     "leaders_world": _c(regime="msci_world"),
     # --- other ideas
     "calm_risers": _c(rank="-volatility_annualized_pct", criteria={"min_return_1y_pct": 10, **UPTREND}),

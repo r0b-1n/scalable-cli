@@ -153,6 +153,14 @@ class TournamentTest(unittest.TestCase):
         self.assertIn("market below its 200-day average", self.play("leaders_flee")["exits"])
         self.assertNotIn("market below its 200-day average", self.play("leaders_12m")["exits"])
 
+    def test_a_market_exit_can_wait_for_the_signal_to_last(self) -> None:
+        at_once = self.play("flee_world")["exits"].get("market below its 200-day average", 0)
+        patient = self.play("flee_world_after4")["exits"].get("market below its 200-day average", 0)
+        never = self.play("flee_world", market_exit_after_runs=10_000)["exits"].get("market below its 200-day average", 0)
+        self.assertGreater(at_once, 0)
+        self.assertLessEqual(patient, at_once)
+        self.assertEqual(never, 0)
+
     def test_holding_period_and_profit_target_close_positions(self) -> None:
         self.assertIn("20 days passed", self.play("dip_20d")["exits"])
         self.assertIn("profit target", self.play("dip_target", take_profit_pct=2)["exits"])

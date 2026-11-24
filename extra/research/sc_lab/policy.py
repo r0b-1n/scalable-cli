@@ -51,6 +51,7 @@ NEUTRAL = {
     "target_volatility_pct": None,  # order size shrinks in proportion when a security's 1-year volatility is above this
     "pick": None,  # a number: among the securities that pass, buy in a random order seeded with it (the agent's own choice among leaders)
     "exit_every": 1,  # review positions only on every n-th run: buy often, sell rarely
+    "market_exit_after_runs": 1,  # ... in this many reviews in a row: a market that dips for days does not count
     "market_exit_band_pct": 0,  # ... by this much: the index this far below its 200-day average
 }
 
@@ -75,6 +76,7 @@ class Policy:
         self._entries, self._exit = RULES[strategy]
         self._ranks: tuple[int, dict[str, float]] = (-1, {})
         self._runs = 0
+        self._weak_reviews = 0
 
     def _rank_pct(self, v: View, isin: str) -> float:
         """Where a security stands by the ranking metric: 0 is the best of the universe, 100 the worst."""
@@ -135,7 +137,9 @@ class Policy:
         self._runs += 1
         if (self._runs - 1) % p["exit_every"]:
             return out
-        flee = p["market_exit"] and p["regime"] and not _market_ok(v, p["regime"], p["market_exit_band_pct"])
+        weak = bool(p["market_exit"] and p["regime"] and not _market_ok(v, p["regime"], p["market_exit_band_pct"]))
+        self._weak_reviews = self._weak_reviews + 1 if weak else 0
+        flee = self._weak_reviews >= p["market_exit_after_runs"]
         for isin, pos in v.positions.items():
             m = v.m(isin)
             price = v.world.securities[isin].closes[v.day]

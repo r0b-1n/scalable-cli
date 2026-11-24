@@ -864,6 +864,24 @@ raise `max_order_eur` from time to time. The drawdown grows with the share inves
 replay also reinvests dividends and deducts fees; the executor's cap counts price gains and
 losses of closed trades only.)
 
+## A market exit that waits
+
+The flash crash suggests waiting before leaving: sell only when the world market has been
+below its 200-day average in two, three or four weekly reviews in a row
+(`flee_world_after2` … `after4`). Median of 12 samples, % a year / drawdown / Sharpe:
+
+| leave after | Europe | US 1 | US 2 | US 3 | synthetic worlds, mean return |
+|---|---:|---:|---:|---:|---:|
+| the first weak review (shipped) | 13.9 / -26 / 0.96 | 18.6 / -33 / 0.93 | 12.8 / -29 / 0.71 | 22.5 / -39 / 1.04 | +4.9 % |
+| two in a row | 13.3 / -35 / 0.89 | 19.1 / -32 / 0.92 | 13.0 / -34 / 0.69 | 21.4 / -35 / 1.01 | +6.2 % |
+| three | 12.5 / -40 / 0.83 | 18.7 / -39 / 0.86 | 12.8 / -48 / 0.63 | 17.9 / -40 / 0.85 | +8.3 % |
+| four | 13.3 / -36 / 0.84 | 19.3 / -38 / 0.88 | 12.8 / -48 / 0.64 | 18.5 / -41 / 0.89 | +8.2 % |
+
+Waiting helps in the synthetic flash crash (+16 % instead of +3 % with four reviews) and hurts
+on every real universe: the return stays the same and the drawdown the rule exists to limit
+comes back. The real bear markets of 2008 and 2022 did not start with a dip that reversed. The
+exit stays immediate.
+
 ## Shares too expensive for one order
 
 Only whole shares can be ordered. With the shipped limit of 250 EUR per order, 22 % of the
