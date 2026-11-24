@@ -76,26 +76,48 @@ def parse_fundamentals(data: Any) -> list[dict[str, Any]]:
 FUNDAMENTALS_TTL = 12 * 3600
 
 
-def summary(reports: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """Ratios of the latest annual report against the one before; None without two reports."""
+def summary(reports: list[dict[str, Any]], today: dt.date | None = None) -> dict[str, Any] | None:
+    """Ratios of the latest annual report against the one before; None without two reports.
+
+    `caveats` names what a reader must not take at face value: figures the latest report
+    lacks, a latest report that is old, a dividend larger than the profit.
+    """
     if len(reports) < 2:
         return None
-    before, last = reports[-2], reports[-1]
+    last = reports[-1]
+    # Growth is measured against the latest earlier year that has a revenue figure: the source has holes.
+    before = next((r for r in reversed(reports[:-1]) if r.get("revenue")), reports[-2])
+    caveats = []
+    if before is not reports[-2]:
+        caveats.append(f"the report for the year to {reports[-2]['as_of']} is incomplete; growth is measured against the year to {before['as_of']}")
+    missing = [name for name in FUNDAMENTALS.values() if name not in last and name != "operating_income"]
+    if missing:
+        caveats.append(f"the latest report lacks: {', '.join(missing)}")
+    age = ((today or dt.date.today()) - dt.date.fromisoformat(last["as_of"])).days
+    if age > 500:
+        caveats.append(f"the latest report is {age} days old; a newer fiscal year is missing")
+    if (last.get("net_income") or 0) > 0 and (last.get("dividends_paid") or 0) > 1.5 * last["net_income"]:
+        caveats.append("dividends paid are more than 1.5 times the net income: check for a special dividend or payouts to minorities")
 
     def ratio(a: Any, b: Any, scale: float = 100.0) -> float | None:
         return round(a / b * scale, 1) if a is not None and b else None
 
     net_debt = last["total_debt"] - last.get("cash", 0.0) if last.get("total_debt") is not None else None
-    growth = ratio(last.get("revenue"), before.get("revenue"))
+    growth = None
+    if (last.get("revenue") or 0) > 0 and (before.get("revenue") or 0) > 0:  # per year, also across an incomplete year
+        years = max(1.0, round((dt.date.fromisoformat(last["as_of"]) - dt.date.fromisoformat(before["as_of"])).days / 365.25))
+        growth = round(((last["revenue"] / before["revenue"]) ** (1 / years) - 1) * 100, 1)
     return {
         "fiscal_year_end": last["as_of"],
+        "compared_with": before["as_of"],
         "currency": last.get("currency"),
-        "revenue_growth_yoy_pct": None if growth is None else round(growth - 100, 1),
+        "revenue_growth_yoy_pct": growth,
         "operating_margin_pct": ratio(last.get("operating_income"), last.get("revenue")),
         "net_debt": net_debt,
         "net_debt_to_free_cash_flow_years": ratio(net_debt, last.get("free_cash_flow"), 1.0) if (last.get("free_cash_flow") or 0) > 0 else None,
         "dividends_of_free_cash_flow_pct": ratio(last.get("dividends_paid"), last.get("free_cash_flow")) if (last.get("free_cash_flow") or 0) > 0 else None,
         "dividends_of_net_income_pct": ratio(last.get("dividends_paid"), last.get("net_income")) if (last.get("net_income") or 0) > 0 else None,
+        "caveats": caveats,
     }
 
 

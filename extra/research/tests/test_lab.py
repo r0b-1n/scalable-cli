@@ -314,7 +314,21 @@ class ReportsTest(unittest.TestCase):
         self.assertEqual((reports[1]["revenue"], reports[1]["dividends_paid"], reports[1]["currency"]), (1100e6, 50e6, "EUR"))
         self.assertNotIn("dividends_paid", reports[0])
         self.assertIsNone(yahoo.summary(reports[:1]))
+        import datetime as dt
+
         self.assertEqual(yahoo.summary(reports)["revenue_growth_yoy_pct"], 10.0)
+        caveats = yahoo.summary(reports, today=dt.date(2026, 11, 24))["caveats"]
+        self.assertTrue(caveats[0].startswith("the latest report lacks: "))
+        self.assertNotIn("operating_income", caveats[0])  # banks report none; that is not a gap
+        self.assertTrue(any("days old" in c for c in caveats))
+        full = {k: 1.0 for k in yahoo.FUNDAMENTALS.values()}
+        fine = yahoo.summary([{"as_of": "2024-12-31", **full}, {"as_of": "2025-12-31", **full}], today=dt.date(2026, 3, 1))
+        self.assertEqual(fine["caveats"], [])
+        holed = yahoo.summary([{"as_of": "2023-12-31", **full}, {"as_of": "2024-12-31", "eps": 1.0}, {"as_of": "2025-12-31", **full, "revenue": 1.21}], today=dt.date(2026, 3, 1))
+        self.assertEqual((holed["compared_with"], holed["revenue_growth_yoy_pct"]), ("2023-12-31", 10.0))  # 21 % over two years
+        self.assertTrue(any("incomplete" in c for c in holed["caveats"]))
+        special = yahoo.summary([{"as_of": "2024-12-31", **full}, {"as_of": "2025-12-31", **full, "dividends_paid": 2.0}], today=dt.date(2026, 3, 1))
+        self.assertTrue(any("1.5 times" in c for c in special["caveats"]))
         bank = [{"as_of": "2023-12-31", "revenue": 10.0}, {"as_of": "2024-12-31", "revenue": 12.0, "net_income": 4.0, "free_cash_flow": -3.0, "dividends_paid": 2.0, "total_debt": 9.0, "cash": 1.0}]
         latest = yahoo.summary(bank)
         self.assertEqual((latest["dividends_of_net_income_pct"], latest["dividends_of_free_cash_flow_pct"], latest["net_debt"], latest["net_debt_to_free_cash_flow_years"]), (50.0, None, 8.0, None))

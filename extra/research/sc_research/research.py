@@ -181,7 +181,7 @@ class Research:
                     "symbol": listing["symbol"],
                     "annual_reports": reports,
                     "latest": yahoo.summary(reports),
-                    "note": "Annual figures as reported, about four fiscal years, no quarters and no filings. For banks and insurers free cash flow says little: judge a dividend by dividends_of_net_income_pct. dividends_paid is the group's cash outflow and can include payouts to minority shareholders of subsidiaries.",
+                    "note": "Annual figures as reported, about four fiscal years, no quarters and no filings. Read latest.caveats first. For banks and insurers free cash flow says little: judge a dividend by dividends_of_net_income_pct. dividends_paid is the group's cash outflow and can include payouts to minority shareholders of subsidiaries.",
                 }
 
             return self._cached(f"yahoo:fund:{isin}", yahoo.FUNDAMENTALS_TTL, fetch)
