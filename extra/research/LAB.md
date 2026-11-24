@@ -878,8 +878,8 @@ below its 200-day average in two, three or four weekly reviews in a row
 | four | 13.3 / -36 / 0.84 | 19.3 / -38 / 0.88 | 12.8 / -48 / 0.64 | 18.5 / -41 / 0.89 | +8.2 % |
 
 Waiting helps in the synthetic flash crash (+16 % instead of +3 % with four reviews) and hurts
-on every real universe: the return stays the same and the drawdown the rule exists to limit
-comes back. The real bear markets of 2008 and 2022 did not start with a dip that reversed. The
+on the real universes: the return does not improve (it falls in the third US sample) and the
+drawdown the rule exists to limit comes back in three of four. The real bear markets of 2008 and 2022 did not start with a dip that reversed. The
 exit stays immediate.
 
 ## Shares too expensive for one order
