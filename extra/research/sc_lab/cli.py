@@ -292,6 +292,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--only", nargs="+", default=SCOREBOARD, help="candidates (the random control is always added)")
     b.add_argument("--samples", type=int, default=12, help="replays of 2005-2025 on random parts of each universe")
     b.add_argument("--share", type=float, default=0.7)
+    b.add_argument("--phase", default="two_decades_2005_25", choices=list(world.PHASES), help="the stretch that is replayed on each sample")
     b.add_argument("--out", type=Path, help="write every row as JSON")
     w = sub.add_parser("walkforward", help="each year, follow the candidate that did best over the years before: is choosing by replay worth anything?")
     w.add_argument("--slot", default="momentum-trend", choices=SLOTS)
@@ -323,7 +324,7 @@ def main(argv: list[str] | None = None) -> int:
         chosen = list(dict.fromkeys([*args.only, CONTROL])) if args.slot == "momentum-trend" else args.only
         variants = {name: {"compound": True, args.slot: known[name]} for name in chosen}
         by_universe = {
-            name: matrix(scenarios=[], phases=[], seeds=[], variants=variants, strategies=[args.slot], sell_delay=1, real_paths=[path], samples=args.samples, share=args.share)
+            name: matrix(scenarios=[], phases=[], seeds=[], variants=variants, strategies=[args.slot], sell_delay=1, real_paths=[path], samples=args.samples, share=args.share, sample_phase=args.phase)
             for name, path in zip(args.data, real_paths)
         }
         if args.out:

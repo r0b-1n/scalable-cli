@@ -891,6 +891,27 @@ drawdown %, fixed budget:
   the 20 months above it cost return in two of three universes. The dividend playbook asks for
   it now; the evidence is the smaller drawdown, not the return.
 
+Nine variations of the quality-value rules on the same 20 months, all four universes
+(`sc-lab scoreboard --slot quality-value --phase reports_2024_25 --data real us us2 us3`), median
+of 12 samples: % a year / drawdown / Sharpe.
+
+| quality-value rules | Europe | US 1 | US 2 | US 3 |
+|---|---:|---:|---:|---:|
+| shipped | 6.9 / -6 / 0.98 | 12.6 / -22 / 0.82 | 4.3 / -9 / 0.50 | 11.7 / -15 / 0.92 |
+| without the valuation test | 6.3 / -13 / 0.59 | 16.3 / -27 / 0.75 | 12.4 / -22 / 0.70 | 4.1 / -19 / 0.35 |
+| only what is cheap | 0.6 / -4 / 0.21 | 10.2 / -13 / 0.97 | 4.6 / -7 / 0.64 | 6.3 / -5 / 1.02 |
+| debt at most two years of cash flow | 4.2 / -5 / 0.97 | 14.6 / -20 / 0.94 | 3.8 / -6 / 0.54 | 12.0 / -8 / 1.37 |
+| only above the 200-day average | 7.0 / -6 / 1.00 | 15.1 / -21 / 0.99 | 2.8 / -7 / 0.44 | 11.6 / -11 / 1.28 |
+| without correlated names | 5.7 / -6 / 0.94 | 9.3 / -19 / 0.69 | 2.8 / -7 / 0.47 | 8.1 / -12 / 0.91 |
+
+Dropping the valuation test deepens the drawdown in all four universes (it doubles in two) and
+lowers the return per risk in three, which is some support for the "reasonable price" half of the playbook;
+in the synthetic worlds, where quality pays by construction, the same change raises the return.
+Stricter debt and a trend filter are a little better in three of four. The correlation rule does
+not help a strategy that holds few positions. None of this is more than a hint: twenty months,
+a strategy that is half in cash, and returns far below the index in Europe (about 23 % a year).
+The playbook is unchanged.
+
 The same annual reports are what the agent now gets for European companies, which have no SEC
 filings (see `get_security_dossier`). In a paper run of the dividend strategy on the DAX 40
 (2026-11-24, 0.64 USD) the agent rated five companies from them: Deutsche Post 4 (dividend 34 %

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-SLOTS = ("momentum-trend", "dividend")  # strategies whose rules the tournament can vary
+SLOTS = ("momentum-trend", "dividend", "quality-value")  # strategies whose rules the tournament can vary
 
 # Rank rotation of playbook v3, with an empty screen; nothing here inherits what a later playbook added. `flee_world` plus a small screen is the momentum-defensive template.
 ROTATE: dict[str, Any] = {
@@ -134,4 +134,17 @@ DIVIDEND = {name: {"max_correlation": None, **params} for name, params in DIVIDE
 DIVIDEND["dividend_diverse"] = {"max_correlation": 0.4}  # the shipped rule
 DIVIDEND["dividend_growers_diverse"] = {"max_correlation": 0.4, "min_growth": 1.05, "min_yield_pct": 1.5}
 DIVIDEND["dividend_flee_diverse"] = {"max_correlation": 0.4, "regime": "msci_world", "market_exit": True}
-BY_SLOT = {"momentum-trend": CANDIDATES, "dividend": DIVIDEND}
+# Variations of the quality-value rules. They need fundamentals: synthetic worlds, or real
+# universes from May 2024 (`fetch --fundamentals`, phase reports_2024_25).
+QUALITY: dict[str, dict[str, Any]] = {
+    "quality_shipped": {},
+    "quality_any_price": {"pe_base": 1000},  # quality without the valuation test
+    "quality_cheap": {"pe_base": 8, "pe_per_growth_pct": 1.0},
+    "quality_low_debt": {"max_debt_years": 2},
+    "quality_two_buys": {"max_buys": 2},
+    "quality_uptrend": {"min_vs_sma_200d_pct": 0},
+    "quality_market_filter": {"regime": "trend"},
+    "quality_diverse": {"max_correlation": 0.4},
+    "quality_uptrend_diverse": {"min_vs_sma_200d_pct": 0, "max_correlation": 0.4},
+}
+BY_SLOT = {"momentum-trend": CANDIDATES, "dividend": DIVIDEND, "quality-value": QUALITY}
