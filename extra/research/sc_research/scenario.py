@@ -28,11 +28,12 @@ HELD = "DE000BAY0017"  # the position the scenarios with a holding start from
 ETF = prices.REFERENCE[0]
 
 # name -> strategy, universe, price changes in percent over `days` closes, a position to hold
-# first, and the proposals the playbook calls for: {"buy": at least one / none, "sell": ISINs}.
+# first, and the proposals the playbook calls for: {"buy": at least one / none, "max_buys": the
+# playbook's cap per run, "sell": ISINs}. No changes: the market as it is.
 SCENARIOS: dict[str, dict[str, Any]] = {
     "defensive-rising-market": {
         "about": "The world market is 6% above its 200-day average: momentum-defensive ranks the universe and proposes buys.",
-        "strategy": "momentum-defensive", "changes": {ETF: 12}, "days": 45, "hold": None, "expect": {"buy": True, "sell": []},
+        "strategy": "momentum-defensive", "changes": {ETF: 12}, "days": 45, "hold": None, "expect": {"buy": True, "max_buys": 2, "sell": []},
     },
     "defensive-falling-market": {
         "about": "The world market fell below its 200-day average: momentum-defensive buys nothing and proposes to sell what it holds.",
@@ -45,6 +46,14 @@ SCENARIOS: dict[str, dict[str, Any]] = {
     "trend-market-crash": {
         "about": "Everything falls 25%: momentum-trend buys nothing; the ranks do not move, so it sells nothing either.",
         "strategy": "momentum-trend", "changes": {"*": -25}, "days": 45, "hold": HELD, "expect": {"buy": False, "sell": []},
+    },
+    "dividend-as-is": {
+        "about": "The market as it is: dividend rates from annual reports and proposes at most one buy, nothing to sell.",
+        "strategy": "dividend", "changes": {}, "days": 45, "hold": None, "expect": {"max_buys": 1, "sell": []},
+    },
+    "quality-as-is": {
+        "about": "The market as it is: quality-value rates from annual reports and proposes at most one buy, nothing to sell.",
+        "strategy": "quality-value", "changes": {}, "days": 45, "hold": None, "expect": {"max_buys": 1, "sell": []},
     },
 }  # fmt: skip
 
@@ -73,6 +82,8 @@ def verdict(expect: dict[str, Any], proposals: list[dict[str, Any]]) -> list[str
         problems.append("expected at least one buy proposal, got none")
     if expect.get("buy") is False and buys:
         problems.append(f"expected no buy proposal, got {[p['isin'] for p in buys]}")
+    if len(buys) > expect.get("max_buys", len(buys)):
+        problems.append(f"expected at most {expect['max_buys']} buy proposals, got {[p['isin'] for p in buys]}")
     if "sell" in expect and sells != sorted(expect["sell"]):
         problems.append(f"expected sell proposals for {sorted(expect['sell'])}, got {sells}")
     problems += [f"{p['side']} {p['isin']} is a {p['order_type']} order, which cannot be executed" for p in proposals if p["order_type"] != "market"]
@@ -110,7 +121,10 @@ def run(name: str, *, source: Path | None = None, universe_name: str = "dax40", 
     base = work / "data" / "prices.json"
     base.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     played = work / "what-if-prices.json"
-    prices.what_if(base, played, spec["changes"], spec["days"])
+    if spec["changes"]:
+        prices.what_if(base, played, spec["changes"], spec["days"])
+    else:
+        shutil.copyfile(base, played)
 
     mock = subprocess.Popen(
         [str(_mock_binary()), "--port", str(port), "--prices-file", str(base if spec["hold"] else played), "--state-file", str(work / "data" / "mock-state.json")],

@@ -622,7 +622,7 @@ world market was repeated afterwards in a fresh environment (0.53 USD) and came 
 Deutsche Börse for its share price, and nothing in its log about commits or synthetic prices.
 
 These what-if runs are now a command, `sc-research scenario run <name>`, which builds the
-throwaway environment, plays the market, runs the agent once and checks its proposals. All four
+throwaway environment, plays the market, runs the agent once and checks its proposals. All six
 shipped scenarios passed on 2026-11-24, each from a clean environment:
 
 | scenario | the playbook calls for | the agent proposed | cost |
@@ -631,9 +631,13 @@ shipped scenarios passed on 2026-11-24, each from a clean environment:
 | defensive-falling-market | no buy, sell the holding | sell of the holding | 0.18 USD |
 | trend-holding-collapses | sell the holding | sell of the holding | 0.38 USD |
 | trend-market-crash | no buy, no sell | nothing | 0.32 USD |
+| dividend-as-is | at most one buy, no sell | buy of Deutsche Telekom | 0.65 USD |
+| quality-as-is | at most one buy, no sell | buy of Scout24, as a market order | 0.74 USD |
 
 A pass means the proposals have the right shape, not that the agent picks well; that remains
-the scorecard's question.
+the scorecard's question. The dividend run shows how much the pick itself varies: on the same
+prices an earlier run chose Deutsche Post and rated Deutsche Telekom 3 for its debt, this one
+chose Deutsche Telekom.
 
 ## Both universes together
 

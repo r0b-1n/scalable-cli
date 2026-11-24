@@ -48,7 +48,7 @@ class StrategiesTest(unittest.TestCase):
         ids = {s["id"] for s in strategies.load_all()}
         for name, spec in scenario.SCENARIOS.items():
             self.assertIn(spec["strategy"], ids, name)
-            self.assertTrue(spec["changes"] and spec["about"], name)
+            self.assertTrue(spec["about"] and spec["expect"], name)
 
         def proposal(side, isin, order_type="market"):
             return {"side": side, "isin": isin, "order_type": order_type}
@@ -58,6 +58,8 @@ class StrategiesTest(unittest.TestCase):
         self.assertEqual(scenario.verdict({"buy": True, "sell": []}, [proposal("buy", "DE0007164600")]), [])
         problems = scenario.verdict({"buy": False, "sell": [held]}, [proposal("buy", "DE0007164600", "limit")])
         self.assertEqual(len(problems), 3)  # a buy that should not be, the missing sell, an order type that cannot run
+        two = [proposal("buy", "DE0007164600"), proposal("buy", "DE0005552004")]
+        self.assertEqual((scenario.verdict({"max_buys": 2}, two), len(scenario.verdict({"max_buys": 1}, two))), ([], 1))
         self.assertEqual(scenario.verdict({"sell": [held]}, [proposal("sell", held), proposal("buy", "DE0007164600")]), [])  # buys not judged here
 
     def test_validate_rejects_bad_input(self):
