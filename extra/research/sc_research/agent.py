@@ -80,7 +80,10 @@ def run(strategy_id: str, *, journal: Journal | None = None, popen: Any = subpro
     status, summary, cost = "failed", None, None
     with log_path(run_id).open("w", encoding="utf-8") as log:
         try:
-            proc = popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+            # In the runs directory, not wherever the caller happens to be: Claude Code reads the
+            # instruction files and the git state of its working directory, and neither a project
+            # the scheduler was started from nor a file planted there may steer a trading agent.
+            proc = popen(cmd, cwd=str(log_path(run_id).parent), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
             timer = threading.Timer(timeout, proc.kill)
             timer.start()
             try:

@@ -44,8 +44,8 @@ class AgentTest(unittest.TestCase):
     def run_with(self, proc):
         self.cmd = None
 
-        def popen(cmd, **_):
-            self.cmd = cmd
+        def popen(cmd, **kwargs):
+            self.cmd, self.cwd = cmd, kwargs.get("cwd")
             return proc
 
         return agent.run("dividend", journal=self.journal, popen=popen)
@@ -54,6 +54,8 @@ class AgentTest(unittest.TestCase):
         proc = FakeProc(events(SAID, {"type": "result", "is_error": False, "result": "Rated two.", "total_cost_usd": 0.5}))
         out = self.run_with(proc)
         opt = lambda name: self.cmd[self.cmd.index(name) + 1]  # noqa: E731
+        self.assertEqual(Path(self.cwd), agent.log_path(1).parent)  # its own directory, not the caller's project
+        self.assertNotEqual(Path(self.cwd).resolve(), Path.cwd().resolve())
         self.assertEqual(opt("--tools"), "WebSearch,WebFetch")
         self.assertEqual(opt("--allowedTools"), "WebSearch,WebFetch,mcp__sc-research")
         self.assertEqual(opt("--permission-prompts"), "none")
