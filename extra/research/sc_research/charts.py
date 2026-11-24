@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import datetime as dt
 from html import escape
-from pathlib import Path
 from typing import Any
 
 from .journal import data_dir
