@@ -322,6 +322,14 @@ back higher, and it lost to plain rotation in both regions, as it does in the sy
 It is insurance against a long bear market, paid for in every short one. Approving its sells
 five days late changes little (median drawdown -33 % instead of -25 % in Europe).
 
+The replay tests the rule. Whether the agent follows the playbook was tried in two paper runs
+against the local mock on 2026-11-24 (DAX 40 as the universe, real closes, manual approval).
+The ETF stood 3 % below its 200-day average. In the first run the strategy held nothing: the
+agent read the signal with `scan_securities`, rated and proposed nothing and said why. Before
+the second run a test position was bought on the mock: the agent proposed selling all of it
+with the market rule as the reason, noted that the stock itself still led the ranking, and
+`sc-executor run-once` left the proposal pending for the owner. Two runs cost 0.34 USD.
+
 ## Both universes together
 
 The shipped strategies trade European and US stocks from one budget, so this is the replay
