@@ -123,6 +123,10 @@ strategies, the approval queue, the journal and the agent runs.
 - **Scorecard.** What the strategies earned so far against the same euros in an MSCI World ETF
   on the same days, and what the rated securities did since their rating, by score
   (`sc-research journal scorecard`).
+- **Templates.** A strategy that differs from its shipped template is marked in the list. Its
+  dialog names the fields and can adopt the template: playbook, criteria and schedule are
+  replaced, switches, budget, limits and universe stay. The app cannot tell an updated
+  template from a strategy the owner edited.
 - **Kill switch.** Stops order submission and scheduled runs.
 - **Paper or real** follows the environment the app was started in. With `SC_MOCK` set the app
   starts the mock itself, with state and prices in the research data directory, and stops it on
