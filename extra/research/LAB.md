@@ -897,7 +897,12 @@ filings (see `get_security_dossier`). In a paper run of the dividend strategy on
 of free cash flow, net debt 3.7 years of it), Deutsche Telekom and Henkel 3, Deutsche Bank 3
 judged by dividends against earnings, E.ON 2 because free cash flow was negative in three years
 while it paid dividends. It proposed one buy, left out four names whose share costs more than
-the order limit, and said which figures were missing.
+the order limit, and said which figures were missing. A run of quality-value the same day
+(0.60 USD) rated four companies and proposed nothing, because its playbook still demanded SEC
+fundamentals by name and the agent took the annual reports for a lesser substitute; it also
+shortlisted only companies that file with the SEC. The playbook now accepts both sources, asks
+for lower confidence on annual reports alone and leaves out banks and insurers, as the replay
+does. That wording has not been run yet.
 
 ## Dividend tournament
 
