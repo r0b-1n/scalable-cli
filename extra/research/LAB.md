@@ -1084,6 +1084,26 @@ confidence at 0.6 or below, left the banks out and proposed one buy, Scout24: re
 operating margin 45 %, almost no net debt, P/E about 24. It is one of the names the replay's
 rules started with.
 
+### quality-value among 100 random draws
+
+`sc-lab monkeys --slot quality-value --phase reports_2024_25`, May 2024 to December 2025, the
+only stretch with real annual reports. % a year / Sharpe (draws beaten by return, by Sharpe,
+of 100):
+
+| rule | Europe | US 1 | US 2 | US 3 (holdout) |
+|---|---:|---:|---:|---:|
+| 100 random draws | 22.7 (9.6 to 47.7) / 1.40 | 9.3 (-1.0 to 25.8) / 0.55 | 7.7 (-4.1 to 18.8) / 0.47 | 16.9 (-0.2 to 62.8) / 0.91 |
+| shipped playbook | 9.9 / 1.11 (8, 23) | 15.3 / 0.82 (76, 77) | 5.5 / 0.54 (38, 58) | 15.8 / 0.99 (48, 55) |
+| at any price | 10.6 / 0.80 (8, 7) | 21.6 / 0.86 (89, 79) | 15.1 / 0.80 (85, 86) | 5.8 / 0.47 (20, 21) |
+| low debt | 6.2 / 1.02 (1, 17) | 17.8 / 0.93 (82, 83) | 5.1 / 0.61 (33, 70) | 16.9 / 1.59 (50, 92) |
+| cheap only | 0.6 / 0.21 (0, 0) | 15.7 / 1.10 (77, 92) | 5.5 / 0.64 (38, 73) | 9.9 / 1.22 (31, 68) |
+
+The playbook sits in the middle of the draws in two universes, in the upper quarter in one and
+near the bottom in Europe, where it may not buy the banks that carried those twenty months.
+Over so short a stretch eight random stocks earn anything between -4 % and +63 % a year, so
+this says only that there is no sign of an edge yet, not that there is none. No candidate is
+ahead of the shipped one in all four.
+
 ## Dividend tournament
 
 Run before the correlation rule was added to the dividend rules, on payment history alone.
