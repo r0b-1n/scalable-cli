@@ -215,6 +215,8 @@ budget and sets them level again every January. Per universe, 2005–2025:
 | | Europe | US 1 | US 2 | US 3 | S&P 500 |
 |---|---:|---:|---:|---:|---:|
 | % a year | 14.8 | 17.3 | 14.4 | 20.3 | 11.5 |
+| % a year with profits reinvested, order limits fixed (v4r) | 8.8 | 11.1 | 11.9 | 13.2 | 11.5 |
+| % a year with the fixed budget as shipped (v4) | 8.0 | 9.4 | 9.1 | 10.8 | 11.5 |
 | worst calendar year | -19 | -17 | -28 | -15 | -34 |
 | years below zero (of 21) | 2 | 2 | 4 | 3 | 4 |
 | years ahead of the S&P 500 | 12 | 15 | 15 | 14 | – |
@@ -224,7 +226,8 @@ year of the mix is milder than that of two of its three members, and in one univ
 than all three, because the
 strategies have their bad years at different times (dividend in 2008 and 2020, the momentum
 rules in 2022). The level of the returns carries the caveats of everything above: today's index
-members, and a budget that grows with the account.
+members, and a budget that grows with the account. With the budget as shipped the mix stays
+below the S&P 500 in every universe, with a worst year of -13 to -22 % instead of -34 %.
 
 ## The momentum playbook, four versions
 
