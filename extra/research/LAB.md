@@ -1459,6 +1459,13 @@ The rotation and four neighbouring settings from six starts, all run to the end 
   of them in two, the nine calm years from 2011 to 2019. Every setting agrees only from 2020
   on (ahead) and in 2011-2016 (behind); in 2005-2010 and 2017-2019 the answer depends on the
   setting. The market exit was worth most in the stretch with 2008 and nothing in 2017-2019.
+- What the momentum playbook tells the agent not to do was checked on this data too, % a
+  year from 2011 · from 2016, against the rotation's 16.7 · 21.8: leaving out the strongest
+  twentieth 12.2 · 11.2; a stop 15 % below the purchase price 12.7 · 16.4; selling below the
+  200-day average 11.1 · 10.3; buying only leaders above their own average 12.9 · 20.5;
+  buying without the market filter 14.0 · 18.8. Each costs from both starts, so those
+  sentences of the playbook stand. A 25 % trailing stop is the one neighbour that does not
+  cost from 2011 (17.4) and does from 2016 (18.5).
 - So the lead over the whole period is the last six years. Before them the rule was ahead in
   one stretch of three, and only at some settings.
 - Before 2011 the baskets still have a small advantage here (the companies that left before
