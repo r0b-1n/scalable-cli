@@ -1261,8 +1261,27 @@ rule on the same universe without the dates, from the tables above.
 - momentum-defensive keeps its return per risk in US 3 and partly in US 2 and loses it in
   US 1.
 - momentum-hold on the fixed budget holds in two of three and falls to the bottom in US 1.
-- This removes one of two flaws. The other remains: companies that left the index (taken
-  over, shrunk, bankrupt) are not in the list at all, for the rules and the baskets alike.
+- This removes one of two flaws. The other: companies that left the index (taken over,
+  shrunk, bankrupt) are not in the list at all. `sc-lab fetch --departed` adds those that left
+  the S&P 500 since 2011 as far as their prices still exist: 98 of 307. They can be bought
+  only while they were members. The whole dated S&P 500 (497 stocks) without and with them,
+  2011-2025, budget and limits growing, % a year / Sharpe (draws beaten of 50):
+
+  | | today's members | with the 98 that left |
+  |---|---:|---:|
+  | 50 random draws | 16.7 (13.8 to 29.8) / 0.89 | 15.2 (12.7 to 19.6) / 0.82 |
+  | rotation without the correlation rule | 17.0 / 0.76 (30, 4) | 16.7 / 0.74 (36, 11) |
+  | momentum-trend | 12.3 / 0.67 (0, 0) | 11.0 / 0.58 (0, 0) |
+  | momentum-defensive | 13.1 / 0.80 (1, 7) | 11.9 / 0.75 (0, 12) |
+  | buy leaders and keep them | 13.4 / 0.68 (1, 0) | 11.3 / 0.56 (0, 0) |
+  | S&P 500, held | 15.0 | 15.0 |
+
+  With the departed the median random basket earns what the S&P 500 earned (15.2 against
+  15.0 % a year): for baskets this universe is close to a fair one. On it, from 2011, all
+  three momentum templates earn less than every one of the 50 baskets and 3 to 4 points a
+  year less than the index fund. Only the plain rotation keeps up with the baskets by return
+  (36 of 50), with more risk than nearly all of them. The 209 companies whose prices are gone
+  are still missing, and they are the takeovers and the bankruptcies.
 - For the DAX the German Wikipedia lists the day of (the last) admission
   (`sc-lab fetch --members dax`); 17 of the 40 were members before 2005, 15 joined since 2016.
   2005-2025, % a year / Sharpe (draws beaten of 100), without · with the dates:

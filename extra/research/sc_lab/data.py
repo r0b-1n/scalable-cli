@@ -149,6 +149,57 @@ def sp500_members(wikitext: str) -> dict[str, str]:
     return out
 
 
+SP500_CHANGES_URL = "https://en.wikipedia.org/w/index.php?title=Historical_components_of_the_S%26P_500&action=raw"
+
+
+def sp500_changes(wikitext: str) -> list[tuple[str, str, str]]:
+    """(day, ticker added, ticker removed) from the changes table of Wikipedia's historical components (wikitext).
+
+    Either ticker may be empty. The table is thin before 2011.
+    """
+    out, day = [], None
+    for row in wikitext.split('id="changes"', 1)[-1].split("\n|}", 1)[0].split("\n|-"):
+        cells = [line.lstrip("|").strip() for line in row.strip().split("\n") if line.startswith("|")]
+        found = re.search(r"([A-Z][a-z]+ \d{1,2}, \d{4})", cells[0]) if cells else None
+        if found:
+            day, cells = dt.datetime.strptime(found.group(1), "%B %d, %Y").date().isoformat(), cells[1:]
+        if day and len(cells) >= 4 and all(re.fullmatch(r"[A-Z.]{0,6}", cells[i]) for i in (0, 2)):
+            out.append((day, cells[0], cells[2]))
+    return out
+
+
+def fetch_departed(path: Path, changes: list[tuple[str, str, str]], since: str = "2011-01-01") -> dict[str, Any]:
+    """Add to a fetched universe the companies that left the index since `since`, as far as their prices still exist.
+
+    Each gets `member_until` (it can be held after that day, not bought) and, where the table
+    has it, `member_from`. A ticker counts only if its history begins a year or more before it
+    left: a ticker handed on to another company begins later. Companies whose prices are gone
+    (most takeovers, every bankruptcy) stay missing.
+    """
+    have = {item["symbol"].replace("-", ".") for item in json.loads(path.read_text(encoding="utf-8"))["items"].values()}
+    left = {ticker: day for day, _, ticker in reversed(changes) if ticker and day >= since and ticker not in have}  # the last time it left
+    joined: dict[str, str] = {}
+    for day, ticker, _ in changes:  # newest first: keep the last admission before it left
+        if ticker in left and day < left[ticker]:
+            joined.setdefault(ticker, day)
+    keys = {f"LEFT-{ticker}": ticker for ticker in left}
+    result = fetch(keys, path, known={key: {"symbol": ticker.replace(".", "-"), "name": ticker} for key, ticker in keys.items()})
+    data = json.loads(path.read_text(encoding="utf-8"))
+    kept = 0
+    for key, ticker in keys.items():
+        item = data["items"].get(key)
+        if not item:
+            continue
+        if item["history"][0][0] > (dt.date.fromisoformat(left[ticker]) - dt.timedelta(days=365)).isoformat():
+            del data["items"][key]  # another company under an old ticker
+            continue
+        item["member_until"], kept = left[ticker], kept + 1
+        if ticker in joined:
+            item["member_from"] = joined[ticker]
+    path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    return {"path": str(path), "left_since": since, "left": len(left), "with_prices": kept, "stopped": result["stopped"]}
+
+
 DAX_MEMBERS_URL = "https://de.wikipedia.org/w/index.php?title=DAX&action=raw"
 
 

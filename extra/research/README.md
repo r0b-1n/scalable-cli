@@ -266,7 +266,9 @@ was ahead of most draws on that account in all five universes; quality-value can
 replayed for 20 months only; news-event has no evidence behind it. All of this is measured on
 lists of today's index members. When a rule may buy a US stock only from the day it joined the
 S&P 500 (`sc-lab fetch --members`), the return edge of the momentum templates disappears in two
-of three US universes and they earn less than the S&P 500 there. The full account, what it changed in the
+of three US universes and they earn less than the S&P 500 there. With the companies that left
+the index added as far as their prices survive (`sc-lab fetch --departed`), all three momentum
+templates earn less than every random basket of eight S&P 500 stocks from 2011 on. The full account, what it changed in the
 playbooks and what it cannot show: [LAB.md](LAB.md). What the strategies do with real ratings
 and orders shows in `sc-research journal scorecard`.
 

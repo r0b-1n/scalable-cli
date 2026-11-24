@@ -134,7 +134,8 @@ class View:
 
     def m(self, isin: str) -> dict[str, float] | None:
         """Metrics of a security, or None while it cannot be judged: too little history, or not yet in its index."""
-        if self.day < self.world.securities[isin].member_from:
+        sec = self.world.securities[isin]
+        if self.day < sec.member_from or (sec.member_until is not None and self.day >= sec.member_until):
             return None
         return self.lens.snapshot(isin, self.day)
 

@@ -415,6 +415,11 @@ class BenchmarkTest(unittest.TestCase):
         self.assertIsNone(before.m("A"))
         self.assertIsNotNone(after.m("A"))
         self.assertIsNotNone(before.m("B"))  # no date known: always seen
+        changes = '{| class="wikitable" id="changes"\n|-\n! Date\n|-\n|March 3, 2020\n|NEW\n|[[New]]\n|OLD\n|[[Old]]\n|reason\n|-\n|\n|\n|GONE\n|[[Gone]]\n|same day\n|-\n|June 1, 2012\n|OLD\n|[[Old]]\n|\n|\n|joins\n|}'
+        self.assertEqual(data.sp500_changes(changes), [("2020-03-03", "NEW", "OLD"), ("2020-03-03", "", "GONE"), ("2012-06-01", "OLD", "")])
+        lens.world.securities["B"].member_until = 350
+        self.assertIsNotNone(View(lens, 349, {}, {}, set()).m("B"))
+        self.assertIsNone(View(lens, 350, {}, {}, set()).m("B"))
 
     def test_usd_series_is_converted_at_the_latest_rate_and_spliced_without_a_jump(self) -> None:
         usd = [["2020-01-01", 100.0], ["2020-01-02", 110.0], ["2020-01-03", 120.0], ["2020-01-06", 130.0]]
