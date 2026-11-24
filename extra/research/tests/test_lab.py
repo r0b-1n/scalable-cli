@@ -260,7 +260,9 @@ class ScoreboardTest(unittest.TestCase):
         lines = scoreboard({"a": rows((12.0, 1.0), (8.0, 0.5)), "b": rows((6.0, 0.9), (9.0, 0.7))}).splitlines()
         self.assertEqual(lines[0], "| rule | a | b | more return than the control in | more return per risk in |")
         self.assertEqual(lines[2], "| rule | 12.0 / -20 / 1.00 (2/2) | 6.0 / -20 / 0.90 (0/2) | 1 of 2 | 2 of 2 |")
-        self.assertTrue(lines[3].endswith("| – | – |"))
+        self.assertTrue(lines[3].endswith("| – | – |"))  # the control comes last
+        swapped = scoreboard({"a": rows((6.0, 0.4), (8.0, 0.5))[::-1]}).splitlines()
+        self.assertTrue(swapped[2].startswith("| rule |") and swapped[3].startswith("| control_random_hold |"))
 
 
 class WalkForwardTest(unittest.TestCase):

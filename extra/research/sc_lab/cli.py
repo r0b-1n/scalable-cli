@@ -184,7 +184,8 @@ def scoreboard(by_universe: dict[str, list[dict[str, Any]]]) -> str:
 
     A cell is median % a year / median drawdown / median Sharpe and, in brackets, in how many
     samples the candidate beat the index of the universe. The last columns count the universes
-    in which it is ahead of the random control, by return and by Sharpe.
+    in which it is ahead of the random control, by return and by Sharpe. Best first by those
+    two counts, then by the mean Sharpe over the universes.
     """
 
     def stats(rows: list[dict[str, Any]], name: str) -> tuple[float, float, float, int, int] | None:
@@ -195,16 +196,20 @@ def scoreboard(by_universe: dict[str, list[dict[str, Any]]]) -> str:
 
     names = list(dict.fromkeys(r["variant"] for rows in by_universe.values() for r in rows))
     out = ["| rule | " + " | ".join(by_universe) + " | more return than the control in | more return per risk in |", "|---|" + "---:|" * (len(by_universe) + 2)]
+    lines = []
     for name in names:
-        cells, more, better, of = [], 0, 0, 0
+        cells, sharpes, more, better, of = [], [], 0, 0, 0
         for rows in by_universe.values():
             mine, control = stats(rows, name), stats(rows, CONTROL)
             cells.append("–" if not mine else f"{mine[0]:.1f} / {mine[1]:.0f} / {mine[2]:.2f} ({mine[3]}/{mine[4]})")
+            if mine:
+                sharpes.append(mine[2])
             if mine and control:
                 more, better, of = more + (mine[0] > control[0]), better + (mine[2] > control[2]), of + 1
         tail = ["–", "–"] if name == CONTROL or not of else [f"{more} of {of}", f"{better} of {of}"]
-        out.append(f"| {name} | " + " | ".join(cells + tail) + " |")
-    return "\n".join(out)
+        rank = (-1, -1, 0.0) if name == CONTROL else (better, more, fmean(sharpes) if sharpes else 0.0)
+        lines.append((rank, f"| {name} | " + " | ".join(cells + tail) + " |"))
+    return "\n".join(out + [text for _, text in sorted(lines, key=lambda line: line[0], reverse=True)])
 
 
 def _compound(returns: list[float]) -> float:
