@@ -227,8 +227,23 @@ allowed for your account is between you and Scalable Capital; clarify it before 
 ## Strategy lab
 
 `sc-lab` replays the strategies' rules over synthetic and real market phases (crash, bear, bull,
-sideways, rate shock, ...) against an index, with the executor's limits and fees. No broker is
-involved. Results, what they changed in the playbooks and what they cannot show: [LAB.md](LAB.md).
+sideways, rate shock, ...) against an index, the S&P 500 and the MSCI World, with the executor's
+limits and fees. No broker is involved.
+
+```bash
+sc-lab fetch                       # once: histories for the European universes and the benchmarks
+sc-lab run --pivot                 # the shipped playbooks, phase by phase
+sc-lab run --phases two_decades_2005_25 --variants v4c --yearly   # year by year against the benchmarks
+sc-lab tournament                  # rule variants against each other, with random controls and resamples
+sc-lab walkforward                 # does following the recently best variant pay?
+```
+
+What came out of it, in short: no strategy beats an ETF with the fixed budget; the momentum
+templates keep up with reinvested profits, on a universe of today's index members that flatters
+every result; a market exit (momentum-defensive) roughly halves the drawdown; the dividend and
+news-event templates have no evidence behind them. The full account, what it changed in the
+playbooks and what it cannot show: [LAB.md](LAB.md). What the strategies do with real ratings
+and orders shows in `sc-research journal scorecard`.
 
 ## Caching
 
