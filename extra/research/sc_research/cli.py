@@ -57,9 +57,11 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("id", help="start: strategy id; log: run id")
     sub.add_parser("paths", help="where journal, strategies, charts and prices live")
     p = sub.add_parser("prices", help="real daily closes for the paper-trading mock (--prices-file)")
-    p.add_argument("action", choices=["sync"])
+    p.add_argument("action", choices=["sync", "what-if"], help="what-if: a copy of the prices file with a market that did not happen, for testing the agents")
     p.add_argument("--universe", action="append", choices=[*universe.DYNAMIC, *universe.SOURCES], help="repeatable; default: all")
-    p.add_argument("--out", type=Path, help=f"default: <data dir>/{prices.default_path().name}")
+    p.add_argument("--out", type=Path, help=f"default: <data dir>/{prices.default_path().name}; required for what-if")
+    p.add_argument("--change", action="append", default=[], metavar="ISIN=PCT", help="what-if: where the last close ends, e.g. '*=-25' for every security, DE000BAY0017=-45 for one (repeatable)")
+    p.add_argument("--days", type=int, default=45, help="what-if: the closes over which the change builds up")
     args = parser.parse_args(argv)
 
     if args.cmd == "serve":
@@ -99,6 +101,11 @@ def main(argv: list[str] | None = None) -> int:
             result = agent.run(args.id) if args.action == "start" else agent.read_log(int(args.id))
         elif args.cmd == "paths":
             result = {"data_dir": str(data_dir()), "prices_file": str(prices.default_path())}
+        elif args.cmd == "prices" and args.action == "what-if":
+            if not args.out or not args.change:
+                raise ValueError("what-if needs --out and at least one --change ISIN=PCT")
+            changes = {key: float(pct) for key, _, pct in (item.partition("=") for item in args.change)}
+            result = prices.what_if(prices.default_path(), args.out, changes, args.days)
         elif args.cmd == "prices":
             result = prices.sync([*r.universes(args.universe or [*universe.SOURCES, *universe.DYNAMIC]), *prices.REFERENCE], args.out)
         else:

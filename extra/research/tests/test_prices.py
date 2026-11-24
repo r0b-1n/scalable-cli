@@ -37,6 +37,22 @@ class YahooParsing(unittest.TestCase):
             yahoo.parse_history({"chart": {"result": None, "error": {"code": "Not Found"}}})
 
 
+class WhatIf(unittest.TestCase):
+    def test_last_closes_drift_to_the_new_level_and_the_real_file_is_safe(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, out = Path(tmp) / "prices.json", Path(tmp) / "crash.json"
+            history = lambda: [[f"2026-01-{d:02d}", 100.0] for d in range(1, 11)]  # noqa: E731
+            source.write_text(json.dumps({"source": "test", "items": {"A": {"history": history()}, "B": {"history": history()}}}), encoding="utf-8")
+            result = prices.what_if(source, out, {"*": -20, "B": 10}, days=4)
+            doc = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual((result["changed"], [row[1] for row in doc["items"]["A"]["history"][-5:]]), (2, [100.0, 95.0, 90.0, 85.0, 80.0]))
+            self.assertEqual(doc["items"]["B"]["history"][-1][1], 110.0)
+            self.assertEqual(json.loads(source.read_text(encoding="utf-8"))["items"]["A"]["history"][-1][1], 100.0)
+            for bad in ((source, {"*": -20}), (out, {"C": 5})):
+                with self.assertRaises(ValueError):
+                    prices.what_if(source, bad[0], bad[1])
+
+
 class Sync(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

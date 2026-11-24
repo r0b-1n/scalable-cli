@@ -211,6 +211,13 @@ sc-research run start momentum-trend
 sc-executor run-once
 ```
 
+To see what the agents do in a market that did not happen, write a what-if copy of the prices
+and give it a mock, config and data directory of its own:
+
+```bash
+sc-research prices what-if --out /tmp/crash/prices.json --change '*=-25' --change DE000BAY0017=-45 --days 45
+```
+
 `prices sync` uses Yahoo Finance's unofficial, keyless endpoints. They can change or stop
 without notice. Prices are EUR or USD only, and USD is converted at a fixed rate.
 
