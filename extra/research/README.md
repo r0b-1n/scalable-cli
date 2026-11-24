@@ -18,7 +18,7 @@ plain **JSON CLI** for scripts.
 | Tool | Content | Sources |
 |---|---|---|
 | `get_portfolio_snapshot` | valuation and returns, cash and buying power, every position with weight and price vs FIFO, concentration (top-1/top-5, Herfindahl index, mix by type), open orders, savings plans, watchlist, price alerts, overnight savings, local trade controls | `sc` |
-| `get_security_dossier` | quote and performances; 1y metrics (return, realised volatility, max drawdown, distance from high/low, 20/50/200-calendar-day averages, RSI over 14 chart samples) and long-term max-history metrics (return, CAGR, volatility, drawdown); position, transactions, savings plans, alerts; Scalable news; identity; SEC fundamentals (TTM revenue, gross/operating/net margin, growth, EPS, dividends, cash flow, FCF, cash, debt, equity, shares) with split-safe valuation (P/E, P/S, FCF yield, dividend yield, FX-converted); recent filings and insider-filing count; worldwide news; FX | `sc`, OpenFIGI, SEC EDGAR, ECB, GDELT |
+| `get_security_dossier` | quote and performances; 1y metrics (return, realised volatility, max drawdown, distance from high/low, 20/50/200-calendar-day averages, RSI over 14 chart samples) and long-term max-history metrics (return, CAGR, volatility, drawdown); position, transactions, savings plans, alerts; Scalable news; identity; SEC fundamentals (TTM revenue, gross/operating/net margin, growth, EPS, dividends, cash flow, FCF, cash, debt, equity, shares) with split-safe valuation (P/E, P/S, FCF yield, dividend yield, FX-converted); where SEC EDGAR has nothing (most European companies, or no `SEC_USER_AGENT`), annual reports of about four years with ratios of the latest year and its caveats instead; recent filings and insider-filing count; worldwide news; FX | `sc`, OpenFIGI, SEC EDGAR, Yahoo Finance, ECB, GDELT |
 | `scan_securities` | fast triage of holdings, watchlist or a custom ISIN list: price, freshness, performances, 1y metrics | `sc` |
 | `search_securities` | tradable securities by name, ticker, WKN or ISIN | `sc` |
 | `get_market_context` | ECB reference FX rates and key policy rates | ECB |
@@ -27,12 +27,12 @@ plain **JSON CLI** for scripts.
 | `get_technical_analysis` | 50- and 200-week averages, swing points, Fibonacci retracements of the last swing, an Elliott-wave **candidate** with its rule check (not a forecast), and an SVG chart | `sc` |
 | `get_gamma_exposure` | dealer gamma exposure by strike and expiry with a heatmap SVG. **US-listed only**, delayed data | CBOE |
 | `list_strategies` | the owner's strategies: criteria, playbook, budget, limits | local |
-| `screen_universe` | triage of a strategy's universe, paged | `sc` |
+| `screen_universe` | a strategy's universe against its criteria, paged; also the share of the slice above its 200-day average, the 1-year return of every scanned security for ranking, and the securities of which one share costs more than the strategy's order limit | `sc` |
 | `get_journal` | earlier ratings, theses, proposals and positions for a strategy or ISIN | local |
 | `get_correlations` | how closely a candidate has moved with a strategy's positions over six months | `sc` |
 | `get_scorecard` | how earlier orders and ratings turned out, against an MSCI World ETF | local, `sc` |
 | `record_rating` | saves a rating: score 1–5, confidence, horizon, thesis, kill criteria, sources | local |
-| `propose_trade` | saves a trade proposal for the owner or `sc-executor` to decide. **No order.** | local |
+| `propose_trade` | saves a trade proposal for the owner or `sc-executor` to decide; refuses a buy below the price of one share. **No order.** | local, `sc` |
 
 Two MCP prompts set the working method: `analyze_security(isin)` and `review_portfolio()`.
 
