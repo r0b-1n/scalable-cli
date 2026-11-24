@@ -335,8 +335,8 @@ The same tournament on 147 stocks drawn at random from today's S&P 500, in EUR
   market-exit rule that led the first US sample (18.6 % a year, ahead of the index in 7 of 12)
   makes 12.6 % here and is behind eight random stocks held (13.7 %). Plain leader rotation is
   level with the random control, as in the first sample.
-- **The smaller drawdown repeats.** Rules that leave with the market: -29 to -42 %. Rules that
-  do not, and random picks: -49 to -56 %.
+- **The smaller drawdown repeats.** Rules that leave with the market: -29 to -42 %. Leader
+  rotation without it, and random stocks held: -49 to -56 %.
 - **The failures repeat.** Dip buying, pullbacks and stocks near their high are at the bottom
   again, and timing with random picks is worth nothing.
 
