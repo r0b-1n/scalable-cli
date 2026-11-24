@@ -957,7 +957,7 @@ eight the rule is ahead of more than half the draws.
 | calm risers | 45, 78 · 17, 63 · 6, 27 · 4, 36 | 0, 0 · 0, 2 · 0, 0 · 0, 4 | 0, 0 | 0, 2 |
 
 - Rotating among the leaders is ahead of most random draws in six to eight of eight cells in
-  nearly every form. The family works; the three rules that do not rotate by rank do not.
+  nearly every form. The family works; the three rules at the bottom of the table do not.
 - Every variant has one weak cell, and the weak cell moves: US 2 in the first decade for
   momentum-trend, US 1 in the second once the ranking leaves out the last month, US 2 in the
   second with a stop. Putting the best three together does not close the gap, it relocates it.
