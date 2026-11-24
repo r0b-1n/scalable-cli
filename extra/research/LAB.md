@@ -1135,6 +1135,33 @@ and lowers the drawdown by 6 to 18 points. With it the strategy earns about what
 earn, with a smaller drawdown: an income strategy that does not beat the market, which is
 what one would expect of it. A market exit costs it a third to a half of the return.
 
+## Dividend rules among 100 random draws
+
+`sc-lab monkeys --slot dividend`: every dividend candidate against the same 100 draws of eight
+random stocks, held (see "One random control is one lottery ticket"). 2005-2025, whole
+universes. % a year / Sharpe (draws beaten by return, by Sharpe, of 100); the best and the
+shipped ones:
+
+| rule | Europe | US 1 | US 2 | US 3 (holdout) |
+|---|---:|---:|---:|---:|
+| 100 random draws | 12.1 (10.2 to 14.6) / 0.66 | 14.5 (12.3 to 27.3) / 0.70 | 15.8 (12.7 to 19.8) / 0.73 | 14.4 (12.6 to 20.3) / 0.72 |
+| shipped playbook (with the correlation rule) | 9.2 / 0.70 (0, 72) | 12.5 / 0.73 (7, 66) | 12.5 / 0.68 (5, 16) | 13.1 / 0.83 (15, 97) |
+| ... before the correlation rule | 9.9 / 0.60 (4, 11) | 11.2 / 0.60 (0, 2) | 10.0 / 0.55 (0, 0) | 12.7 / 0.71 (8, 31) |
+| growing dividends only | 11.4 / 0.67 (31, 55) | 15.6 / 0.74 (69, 69) | 9.8 / 0.54 (0, 0) | 11.9 / 0.66 (1, 10) |
+| growing dividends, correlation rule | 10.5 / 0.75 (7, 86) | 12.7 / 0.71 (7, 54) | 11.0 / 0.62 (0, 3) | 14.0 / 0.76 (33, 67) |
+| with market exit | 9.2 / 0.80 (0, 97) | 6.9 / 0.60 (0, 2) | 7.5 / 0.65 (0, 8) | 6.3 / 0.58 (0, 2) |
+
+- By return the dividend playbook is below nearly every draw of random stocks in all four
+  universes: 0 to 15 of 100 beaten. None of the 17 candidates changes that anywhere except
+  "growing dividends only" in US 1. Picking by covered yield costs return against not picking
+  at all, on today's index members over these twenty years.
+- What it buys is a smoother ride, and only with the correlation rule: more return per risk
+  than 66 to 97 draws in three universes (16 in US 2), and a smaller maximum drawdown than 100,
+  70, 26 and 99 of the draws. It is also less invested (77 to 94 % against 99 %).
+- A market exit does not suit this strategy outside Europe.
+- This is harder on the playbook than the comparison with the single control further up, which
+  happened to be an average draw in Europe and a poor one in US 2 and US 3.
+
 ## The other playbooks
 
 **news-event** (changed in v2, with a cost). No new buys while the market is below its 200-day
@@ -1190,7 +1217,8 @@ were tried; none improved the edge on both data sets.
   real annual reports it could be replayed for 20 months only, with mixed results. It still
   stands on the least evidence.
 - **dividend**: low turnover, behaves like the market with a value tilt, and lags all three
-  benchmarks over 20 years. Good in 2011–12 and 2022, bad when dividends are cut across the
+  benchmarks over 20 years. It also earns less than nearly every draw of eight random stocks
+  from its own universe; what it offers is less drawdown, not more return. Good in 2011–12 and 2022, bad when dividends are cut across the
   board (2008, 2020).
 - **news-event**: not shown to work. The synthetic result assumes the effect; the real proxy
   loses money. Keep it on paper until a real news history (the journal of live paper runs) says

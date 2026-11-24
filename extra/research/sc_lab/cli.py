@@ -319,7 +319,8 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--out", type=Path, help="write every row as JSON")
     m = sub.add_parser("monkeys", help="where the candidates stand among many draws of a random control: is the edge more than luck?")
     m.add_argument("--data", nargs="+", default=["real"], help="fetched universes, replayed one by one (see fetch --name)")
-    m.add_argument("--only", nargs="+", default=["leaders_12m", "flee_world"], help="momentum candidates to place")
+    m.add_argument("--slot", default="momentum-trend", choices=SLOTS, help="strategy of the candidates; the draws are always random stocks, held")
+    m.add_argument("--only", nargs="+", help="candidates to place (default: all of the slot that do not pick at random)")
     m.add_argument("--control", default=CONTROL, help="the candidate that is drawn again and again; its rank must be random")
     m.add_argument("--draws", type=int, default=50)
     m.add_argument("--phase", default="two_decades_2005_25", choices=list(world.PHASES))
@@ -367,10 +368,12 @@ def main(argv: list[str] | None = None) -> int:
         known = BY_SLOT["momentum-trend"]
         if known[args.control]["rank"] != "random":
             parser.error(f"{args.control} does not pick at random")
-        variants = {name: known[name] for name in args.only} | {f"{DRAW}{k}": {**known[args.control], "draw": k} for k in range(1, args.draws + 1)}
+        mine = BY_SLOT[args.slot]
+        variants = {name: (args.slot, mine[name]) for name in args.only or [n for n, p in mine.items() if p.get("rank") != "random"]}
+        variants |= {f"{DRAW}{k}": ("momentum-trend", {**known[args.control], "draw": k}) for k in range(1, args.draws + 1)}
         by_universe = {}
         for name, path in zip(args.data, real_paths):  # one replay per job; a pool per universe, each worker loads it once
-            specs = [{"kind": "real", "phase": args.phase, "paths": [str(path)], "variants": {v: {"compound": True, "momentum-trend": p}}, "strategies": ["momentum-trend"], "sell_delay": 1} for v, p in variants.items()]
+            specs = [{"kind": "real", "phase": args.phase, "paths": [str(path)], "variants": {v: {"compound": True, slot: p}}, "strategies": [slot], "sell_delay": 1} for v, (slot, p) in variants.items()]
             with ProcessPoolExecutor() as pool:
                 by_universe[name] = [row for rows in pool.map(job, specs) for row in rows]
         if args.out:
