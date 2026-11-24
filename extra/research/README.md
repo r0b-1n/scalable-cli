@@ -253,7 +253,7 @@ sc-lab scoreboard --data real us   # the same rules on several fetched universes
 sc-lab monkeys --data real us      # a rule placed among 100 draws of random stocks: more than luck?
 ```
 
-What came out of it, in short: no strategy beats an ETF with the fixed budget; the momentum
+What came out of it, in short (read the last sentence first): no strategy beats an ETF with the fixed budget; the momentum
 templates keep up with reinvested profits, on a universe of today's index members that flatters
 every result. Against 100 draws of eight random stocks from the same universe, momentum-trend
 is ahead of most of them in both decades on four of five universes. The market exit of
@@ -263,7 +263,10 @@ earns less than nearly every draw and offers a smaller drawdown instead. With th
 fixed budget the rotation of momentum-trend loses its edge, because what it sells waits in
 cash; momentum-hold buys the same leaders and sells only 25 % below the purchase price, which
 was ahead of most draws on that account in all five universes; quality-value can be
-replayed for 20 months only; news-event has no evidence behind it. The full account, what it changed in the
+replayed for 20 months only; news-event has no evidence behind it. All of this is measured on
+lists of today's index members. When a rule may buy a US stock only from the day it joined the
+S&P 500 (`sc-lab fetch --members`), the return edge of the momentum templates disappears in two
+of three US universes and they earn less than the S&P 500 there. The full account, what it changed in the
 playbooks and what it cannot show: [LAB.md](LAB.md). What the strategies do with real ratings
 and orders shows in `sc-research journal scorecard`.
 

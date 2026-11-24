@@ -9,6 +9,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import time
 import urllib.parse
 from collections.abc import Iterable
@@ -133,6 +134,35 @@ def parse_dividends(data: Any) -> list[list[Any]]:
         if d.get("amount") and d.get("date")
     ]
     return sorted(rows)
+
+
+SP500_MEMBERS_URL = "https://en.wikipedia.org/w/index.php?title=List_of_S%26P_500_companies&action=raw"
+
+
+def sp500_members(wikitext: str) -> dict[str, str]:
+    """Ticker -> the day it joined the S&P 500, from the constituents table of Wikipedia's list (wikitext)."""
+    out = {}
+    for row in wikitext.split("id=\"constituents\"", 1)[-1].split("|}", 1)[0].split("\n|-"):
+        symbol, day = re.search(r"Symbol\|([A-Z.]+)\}\}", row), re.search(r"\b(\d{4}-\d{2}-\d{2})\b", row)
+        if symbol and day:
+            out[symbol.group(1)] = day.group(1)
+    return out
+
+
+def add_members(path: Path, members: dict[str, str]) -> dict[str, Any]:
+    """Write `member_from` into a fetched universe: a rule may buy a security only from the day it joined the index.
+
+    That takes out part of what today's list of members gives away (nobody knew in 2005 which
+    companies would be in the index in 2025); the companies that left the index are still missing.
+    """
+    data = json.loads(path.read_text(encoding="utf-8"))
+    dated = 0
+    for item in data["items"].values():
+        day = members.get(item["symbol"].replace("-", "."))
+        if day:
+            item["member_from"], dated = day, dated + 1
+    path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    return {"path": str(path), "securities": len(data["items"]), "dated": dated}
 
 
 def fetch(isins: Iterable[str], path: Path | None = None, *, known: dict[str, Any] | None = None) -> dict[str, Any]:

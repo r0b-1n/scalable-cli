@@ -52,6 +52,7 @@ class Security:
     dividends: dict[int, float] = field(default_factory=dict)  # day index -> cash per share
     facts: list[tuple[int, dict[str, Any]]] = field(default_factory=list)  # fundamentals as published on that day
     traits: dict[str, float] = field(default_factory=dict)
+    member_from: int = 0  # day index from which a rule may see it: the day it joined its index, where that is known
 
 
 @dataclass
@@ -401,6 +402,8 @@ def from_histories(name: str, items: dict[str, dict[str, Any]]) -> World:
         for day, amount in dividends:
             sec.dividends[index[day]] = sec.dividends.get(index[day], 0.0) + amount
         sec.facts = facts_from_reports(item.get("fundamentals") or [], days)
+        if item.get("member_from"):
+            sec.member_from = next((i for i, day in enumerate(days) if day >= item["member_from"]), len(days))
         world.securities[isin] = sec
     return world
 

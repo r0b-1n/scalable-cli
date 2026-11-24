@@ -55,6 +55,13 @@ drawdown / Sharpe, and in how many of the 12 the rule beat the index of its univ
   fixed budget, or with `reinvest_profits` and the shipped order limits, momentum-trend earns
   no more than random stocks that are simply held; what remains is the smoother ride (see
   "With the account as shipped").
+- **The largest caveat, found last.** Once a rule may buy a US stock only from the day it
+  joined the S&P 500, the return edge of the momentum templates is gone in two of the three
+  US universes (ahead of 0 and 3 of 100 random draws instead of 88 and 59) and they earn less
+  than the S&P 500 there. Much of what the replays above credit to picking leaders was buying
+  future index members before they were members. See "Only from the day it joined the index".
+  There are no such dates for the European universes, so their results stand untested on this
+  point.
 - No rule beats the index of its own universe everywhere, and every number here is flattered
   by using today's index members.
 - Dip buying and rotating without a reason to pick fail everywhere.
@@ -1215,6 +1222,50 @@ ahead of more than half the draws:
   members. Against the equal-weight index of its own universe, which has the same advantage,
   momentum-hold is ahead in 16 of 30: a coin. Holding the leaders of a universe on a fixed
   budget earns about what the universe earns.
+
+## Only from the day it joined the index
+
+Every universe here is a list of today's index members. A rule replayed on it in 2005 may
+buy a company that only joined the index in 2018, during the very rise that got it in. For
+the S&P 500 the day each member joined is public (Wikipedia's list of constituents);
+`sc-lab fetch --members --name <universe>` writes it into a fetched universe, and from then
+on a rule, the random control included, sees a stock only from that day. Of the 147 stocks of
+US 1, 59 were members before 2005, 40 joined in 2005-2015 and 48 since 2016.
+
+2005-2025, % a year / Sharpe (draws beaten of 100 by return, by Sharpe). "before": the same
+rule on the same universe without the dates, from the tables above.
+
+| | US 1 | US 2 | US 3 |
+|---|---:|---:|---:|
+| **budget and limits grow with the account** | | | |
+| 100 random draws | 13.3 (11.2 to 27.1) / 0.68 | 13.2 (10.8 to 19.7) / 0.66 | 11.9 (10.4 to 13.2) / 0.65 |
+| momentum-trend | 9.2 / 0.53 (0, 0) | 10.5 / 0.60 (3, 12) | 13.7 / 0.73 (99, 93) |
+| ... before | 19.3 / 0.82 (88, 88) | 16.4 / 0.72 (59, 36) | 18.2 / 0.85 (91, 99) |
+| momentum-defensive | 8.1 / 0.58 (0, 6) | 9.6 / 0.69 (2, 59) | 10.9 / 0.76 (17, 99) |
+| ... before | 18.8 / 0.97 (87, 100) | 16.6 / 0.90 (62, 99) | 24.5 / 1.13 (100, 100) |
+| rotation without the correlation rule | 8.8 / 0.48 (0, 0) | 10.4 / 0.56 (3, 3) | 11.6 / 0.60 (39, 10) |
+| ... ranked without the last month | 11.0 / 0.56 (4, 3) | 9.9 / 0.54 (2, 2) | 12.8 / 0.65 (82, 46) |
+| S&P 500, held | 11.5 | 11.5 | 11.5 |
+| **fixed budget** | | | |
+| 100 random draws | 12.3 (9.4 to 26.9) / 0.67 | 11.7 (8.1 to 19.1) / 0.64 | 10.0 (7.7 to 11.9) / 0.61 |
+| momentum-hold | 9.6 / 0.52 (6, 3) | 20.0 / 0.85 (100, 91) | 11.9 / 0.64 (95, 65) |
+| momentum-trend | 6.7 / 0.53 (0, 5) | 7.1 / 0.61 (1, 34) | 8.0 / 0.69 (6, 85) |
+| momentum-defensive | 5.6 / 0.57 (0, 8) | 5.8 / 0.67 (0, 63) | 6.1 / 0.69 (0, 85) |
+
+- The rotation loses 5 to 10 points a year and its place among the draws in US 1 and US 2;
+  the random baskets lose 1 to 3 points. The edge measured before was, for the larger part,
+  the knowledge of who would be in the index.
+- In US 3 momentum-trend still is ahead of 99 draws. One universe of three is what was left
+  of "four of five".
+- momentum-defensive keeps its return per risk in US 3 and partly in US 2 and loses it in
+  US 1.
+- momentum-hold on the fixed budget holds in two of three and falls to the bottom in US 1.
+- This removes one of two flaws. The other remains: companies that left the index (taken
+  over, shrunk, bankrupt) are not in the list at all, for the rules and the baskets alike.
+- The European universes have no such dates. Their results, the strongest in this document,
+  have the same flaw and could not be tested for it.
+- The dated copies are `us_m`, `us2_m` and `us3_m`; the tables above this section were made
+  without the dates and are kept as they were measured.
 
 ## What the agent does on its own account
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import tempfile
 import unittest
@@ -396,6 +397,23 @@ class ReportsTest(unittest.TestCase):
 
 
 class BenchmarkTest(unittest.TestCase):
+    def test_a_security_is_seen_only_from_the_day_it_joined_its_index(self) -> None:
+        from sc_lab.backtest import View
+
+        text = 'x\n{| class="wikitable" id="constituents"\n|-\n!Symbol\n|-\n|| {{NyseSymbol|BRK.B}}\n|| [[Berkshire]]\n|| 2010-02-16\n|| 0001067983\n|-\n|| {{NasdaqSymbol|AAA}}\n|| [[A]]\n|| 1957-03-04\n|}\n2020-01-01 {{NyseSymbol|ZZZ}}'
+        self.assertEqual(data.sp500_members(text), {"BRK.B": "2010-02-16", "AAA": "1957-03-04"})
+        days = [(dt.date(2020, 1, 1) + dt.timedelta(days=i)).isoformat() for i in range(400)]
+        history = [[day, 100.0 + i] for i, day in enumerate(days)]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "u.json")
+            path.write_text(json.dumps({"items": {"A": {"name": "a", "symbol": "BRK-B", "history": history}, "B": {"name": "b", "symbol": "OLD", "history": history}}}), encoding="utf-8")
+            self.assertEqual(data.add_members(path, {"BRK.B": days[300]})["dated"], 1)
+            lens = Lens(world.load_real(path))
+        before, after = View(lens, 299, {}, {}, set()), View(lens, 300, {}, {}, set())
+        self.assertIsNone(before.m("A"))
+        self.assertIsNotNone(after.m("A"))
+        self.assertIsNotNone(before.m("B"))  # no date known: always seen
+
     def test_usd_series_is_converted_at_the_latest_rate_and_spliced_without_a_jump(self) -> None:
         usd = [["2020-01-01", 100.0], ["2020-01-02", 110.0], ["2020-01-03", 120.0], ["2020-01-06", 130.0]]
         eur = data.to_eur(usd, [["2020-01-02", 1.1], ["2020-01-05", 1.3]])
