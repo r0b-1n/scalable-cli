@@ -1329,6 +1329,45 @@ rule on the same universe without the dates, from the tables above.
 - The dated copies are `us_m`, `us2_m` and `us3_m`; the tables above this section were made
   without the dates and are kept as they were measured.
 
+### Every momentum candidate on the fairest data
+
+All 109 momentum candidates on the whole S&P 500 with join dates and departed members
+(`spx_all`), begun in 2011 and in 2016, to the end of 2025, budget and limits growing, each
+against 50 random baskets of the same start. The median basket: 15.2 % a year, Sharpe 0.82
+from 2011; 14.8 %, 0.73 from 2016. The S&P 500 held: 15.0 and 14.0 %.
+
+Nine candidates are ahead of more than half the baskets by return from both starts, one by
+return per risk. % a year / Sharpe / maximum drawdown (baskets beaten of 50 by return, by
+Sharpe):
+
+| rule | from 2011 | from 2016 |
+|---|---:|---:|
+| rotation, sold by rank (momentum-trend since v5) | 16.7 / 0.74 / -36 (36, 11) | 21.8 / 0.87 / -35 (48, 45) |
+| ... monthly runs | 18.0 / 0.78 / -35 (43, 16) | 21.8 / 0.85 / -36 (48, 42) |
+| ... with a 25 % trailing stop | 17.4 / 0.78 / -31 (41, 16) | 18.5 / 0.79 / -45 (41, 32) |
+| ... sold by rank only below a 100 % gain | 19.9 / 0.81 / -37 (48, 21) | 39.9 / 1.09 / -45 (49, 49) |
+| leaders bought and never sold | 16.6 / 0.70 / -53 (34, 2) | 40.1 / 1.12 / -52 (49, 49) |
+| the weakest bought and kept, 25 % stop | 18.5 / 0.84 / -41 (46, 30) | 22.9 / 0.84 / -43 (49, 40) |
+| best tenth instead of best fifth | 14.6 / 0.68 / -34 (20, 1) | 21.2 / 0.86 / -36 (48, 43) |
+| near the high | 12.2 / 0.74 / -26 (0, 11) | 11.5 / 0.73 / -30 (5, 24) |
+
+- The rotation as shipped earns more than most random baskets and more than the index fund
+  from both starts, 1.5 and 7 points a year above the median basket. From 2011 it takes more
+  risk for it than nearly every basket (Sharpe 0.74 against 0.82); from 2016 it is ahead on
+  both counts. That is what is left of the momentum edge on data that neither knows who will
+  join the index nor forgets everyone who left: more return, not more return per risk.
+- The 40 % a year of the rules that hold from 2016 is one purchase: a basket of the leaders
+  of January 2016 that was never sold. The weakest stocks bought and kept do as well as the
+  leaders from 2011. Buy-and-keep results are draws, as before.
+- Nothing with a filter on top (the stock's own trend, its high, a calmer market, a narrower
+  ranking) is better than the plain rotation from both starts.
+- And the plain rotation stands alone among its neighbours from 2011: ranked by the 12-month
+  return without the last month it earns 10.2 % a year, by 6 months 13.5, by a blend 13.2,
+  with the keep line at 40 or 80 % 12.5 and 13.3, without the market filter 14.0, all below
+  the median basket's 15.2. By the test applied to other rules in this document (a rule that
+  works at one setting only is not a rule) its lead from 2011 is not established. From 2016
+  the neighbours hold with it (17.8 to 22.7 against 14.8).
+
 ## The correlation rule, taken out again
 
 Playbook v4 told the momentum templates to skip a leader that had moved with a position
