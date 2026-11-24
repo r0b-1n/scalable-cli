@@ -39,9 +39,9 @@ list, to the end of 2025:
 
 - **momentum-trend** earns somewhat more than a random basket and the index fund when its
   order limits grow with the account, with more risk from 2011. That lead is the years since
-  about 2017: begun in 2020 every form of the rotation beats every basket, begun in 2005 or
-  2008 almost none beats any. On the fixed budget as shipped it earns less than nearly every
-  basket.
+  2020, in which every form of the rotation beats nearly every basket; in 2011-2019 it was
+  behind nearly all of them, in 2005-2010 ahead at some settings only. On the fixed budget as
+  shipped it earns less than nearly every basket.
 - **momentum-defensive** pays in a decade with a long fall (2008) and costs in one without.
   It has the smaller drawdowns; from 2016 it earned half of what the index did.
 - **dividend** earns less than random baskets nearly everywhere; **quality-value** can be
@@ -1436,10 +1436,24 @@ The rotation and four neighbouring settings from six starts, all run to the end 
 | 2017 | 28 | 21 | 30 | 23 | 23 |
 | 2020 | 30 | 30 | 30 | 30 | 30 |
 
-- Every replay ends in 2025, so a later start is a shorter, more recent stretch. Begun in
-  2020 every form of the rotation beats every basket; begun in 2017 nearly every form beats
-  most; begun in 2008 or 2005 almost none beats any. The lead of the rotation on this data
-  is the years since about 2017 and does not reach back before them.
+- Every replay above ends in 2025, so the starts overlap and the last years count in all of
+  them. The same in five stretches that do not overlap, each with baskets drawn afresh
+  (`--window`), baskets beaten of 30 by return, and the median basket's % a year:
+
+  | stretch | median basket | rotation | without the last month | by 6 months | keep line at 80 % | with market exit |
+  |---|---:|---:|---:|---:|---:|---:|
+  | 2005-2010 | 5.1 | 24 | 0 | 2 | 28 | 30 |
+  | 2011-2016 | 18.4 | 2 | 0 | 1 | 1 | 8 |
+  | 2017-2019 | 10.3 | 1 | 0 | 23 | 1 | 0 |
+  | 2020-2022 | 10.2 | 27 | 30 | 27 | 30 | 15 |
+  | 2023-2025 | 9.3 | 29 | 28 | 30 | 30 | 29 |
+
+  The rotation as shipped is ahead of most baskets in three stretches and behind nearly all
+  of them in two, the nine calm years from 2011 to 2019. Every setting agrees only from 2020
+  on (ahead) and in 2011-2016 (behind); in 2005-2010 and 2017-2019 the answer depends on the
+  setting. The market exit was worth most in the stretch with 2008 and nothing in 2017-2019.
+- So the lead over the whole period is the last six years. Before them the rule was ahead in
+  one stretch of three, and only at some settings.
 - Before 2011 the baskets still have a small advantage here (the companies that left before
   2011 are not in the data), which makes the early lines look a little worse than they were.
 - The shipped setting is the best of the five, or level with the best, from three of the six
