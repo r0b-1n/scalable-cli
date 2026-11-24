@@ -249,6 +249,22 @@ def record_rating(
     return {"rating_id": rating_id, "price": quote.get("quote_mid_price"), "currency": quote.get("quote_currency")}
 
 
+def _share_in_eur(quote: dict[str, Any]) -> float | None:
+    """Ask price of one share in EUR; None when the quote or the exchange rate is not available."""
+    from .providers import ecb
+
+    price, currency = quote.get("quote_ask_price") or quote.get("quote_mid_price"), quote.get("quote_currency") or "EUR"
+    if not price:
+        return None
+    if currency == "EUR":
+        return float(price)
+    try:
+        rates, _ = research()._fx([currency])
+    except Exception:  # noqa: BLE001 - the check is a courtesy; the executor's preview decides
+        return None
+    return ecb.convert(float(price), currency, "EUR", rates)
+
+
 @mcp.tool(annotations=JOURNAL_WRITE)
 def propose_trade(
     strategy_id: str,
@@ -266,13 +282,18 @@ def propose_trade(
     """Suggest a trade for a strategy. NO ORDER IS PLACED: the proposal is stored in the journal as
     "pending"; a separate process checks budget and limits and the account owner approves (every sell
     and anything outside the limits needs their approval). Buy needs exactly one of amount (EUR) or
-    shares; sell needs shares. One open proposal per strategy and security."""
+    shares; sell needs shares. Only whole shares can be ordered, so an amount below the price of one
+    share is refused. One open proposal per strategy and security."""
     _call(strategies.load, strategy_id)
     isin = _call(_check_isin, isin)
     for label, value in (("amount", amount), ("shares", shares), ("limit_price", limit_price), ("stop_price", stop_price)):
         if value is not None and not DECIMAL_RE.fullmatch(value):
             raise ToolError(f"{label} must be a positive decimal, got {value!r}")
     quote = _result(research().quote(isin).get("data"))
+    if side == "buy" and amount is not None:
+        one = _share_in_eur(quote)
+        if one is not None and float(amount) < one:
+            raise ToolError(f"{amount} EUR is less than one share ({one:.2f} EUR). Only whole shares can be ordered: this security cannot be bought with this amount.")
     proposal_id = _call(
         journal().add_proposal,
         strategy_id=strategy_id,
