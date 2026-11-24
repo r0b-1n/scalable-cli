@@ -38,9 +38,10 @@ list, to the end of 2025:
 | momentum-hold on the fixed budget | 11.6 / 0.57 | 41.5 / 1.12 |
 
 - **momentum-trend** earns somewhat more than a random basket and the index fund when its
-  order limits grow with the account, with more risk from 2011. From 2011 no neighbouring
-  setting of the rule does the same, so that lead is not established. On the fixed budget as
-  shipped it earns less than nearly every basket.
+  order limits grow with the account, with more risk from 2011. That lead is the years since
+  about 2017: begun in 2020 every form of the rotation beats every basket, begun in 2005 or
+  2008 almost none beats any. On the fixed budget as shipped it earns less than nearly every
+  basket.
 - **momentum-defensive** pays in a decade with a long fall (2008) and costs in one without.
   It has the smaller drawdowns; from 2016 it earned half of what the index did.
 - **dividend** earns less than random baskets nearly everywhere; **quality-value** can be
@@ -1422,6 +1423,28 @@ Sharpe):
   the median basket's 15.2. By the test applied to other rules in this document (a rule that
   works at one setting only is not a rule) its lead from 2011 is not established. From 2016
   the neighbours hold with it (17.8 to 22.7 against 14.8).
+
+The rotation and four neighbouring settings from six starts, all run to the end of 2025
+(`sc-lab monkeys --data spx_all --starts ...`), baskets beaten of 30 by return:
+
+| start | rotation (momentum-trend) | without the last month | by 6 months | keep line at 80 % | without the market filter |
+|---|---:|---:|---:|---:|---:|
+| 2005 | 8 | 0 | 0 | 30 | 0 |
+| 2008 | 1 | 0 | 4 | 1 | 0 |
+| 2011 | 20 | 0 | 5 | 3 | 6 |
+| 2014 | 22 | 15 | 4 | 18 | 14 |
+| 2017 | 28 | 21 | 30 | 23 | 23 |
+| 2020 | 30 | 30 | 30 | 30 | 30 |
+
+- Every replay ends in 2025, so a later start is a shorter, more recent stretch. Begun in
+  2020 every form of the rotation beats every basket; begun in 2017 nearly every form beats
+  most; begun in 2008 or 2005 almost none beats any. The lead of the rotation on this data
+  is the years since about 2017, the run of a few very large technology stocks, and it does
+  not reach back before them.
+- Before 2011 the baskets still have a small advantage here (the companies that left before
+  2011 are not in the data), which makes the early lines look a little worse than they were.
+- The shipped setting is the best of the five from four of the six starts and never the
+  worst, which is as much as can be said for it.
 
 ## The correlation rule, taken out again
 
