@@ -94,6 +94,9 @@ class ReplayTest(unittest.TestCase):
         costly = run(self.lens, Greedy(), *self.span, budget=2000, slippage_pct=0.5)
         self.assertLess(costly["return_pct"], free["return_pct"])
         self.assertEqual(run(self.lens, Greedy(), *self.span, budget=2000, slippage_pct=0.0), free)
+        held, held_costly = run(self.lens, Hold(), *self.span, budget=2000), run(self.lens, Hold(), *self.span, budget=2000, slippage_pct=1.0)
+        self.assertEqual(held["sells"], 0)
+        self.assertLess(held_costly["return_pct"], held["return_pct"] - 1.0)  # paid on the way in and marked for the way out
 
     def test_every_strategy_replays_in_both_versions(self) -> None:
         for variant, params in VARIANTS.items():
@@ -154,6 +157,11 @@ class TournamentTest(unittest.TestCase):
         self.assertIn("20 days passed", self.play("dip_20d")["exits"])
         self.assertIn("profit target", self.play("dip_target", take_profit_pct=2)["exits"])
 
+    def test_review_rhythm_does_not_depend_on_the_day_the_replay_starts(self) -> None:
+        params = {**CANDIDATES["leaders_12m"], "every": 5, "exit_every": 2, "regime": None}
+        sells = [run(self.lens, Policy("momentum-trend", **params), self.span[0] + shift, self.span[1], budget=2000)["sells"] for shift in range(5)]
+        self.assertTrue(all(sells), sells)  # reviews happen whatever weekday the replay starts on
+
     def test_positions_can_be_reviewed_less_often_than_buys_are_made(self) -> None:
         daily = self.play("flee_world_daily")
         patient = self.play("flee_world_buy_daily")
@@ -199,6 +207,9 @@ class TournamentTest(unittest.TestCase):
         self.assertTrue(lines[2].startswith("| b | 9.0 / -10 | 1.0 / -10 | 7.0 | 7.0 | 1/1 | 0/1 |"))
         self.assertTrue(lines[3].startswith("| a | 5.0 / -10 | – |"))
         self.assertIn("hold the S&P 500", lines[5])
+        for r in rows:  # histories fetched without the benchmarks
+            del r["sp500_pct"], r["sp500_drawdown_pct"]
+        self.assertIn("| 7.0 | 7.0 | – | 0/1 |", leaderboard(rows).splitlines()[2])
 
 
 class PivotTest(unittest.TestCase):

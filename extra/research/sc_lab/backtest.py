@@ -166,6 +166,10 @@ def run(
     for t in range(start, end + 1):
         if parking and parking[t - 1] and parking[t]:
             cash *= parking[t] / parking[t - 1]
+        for isin, pos in positions.items():  # before the sells: who sells at today's close held the share on its ex-date
+            paid = pos.shares * world.securities[isin].dividends.get(t, 0.0)
+            cash, dividends = cash + paid, dividends + paid
+            pos.peak = max(pos.peak, close(isin, t))
         for isin, (due, reason) in list(pending.items()):
             if due <= t:
                 pos = positions.pop(isin)
@@ -176,10 +180,6 @@ def run(
                 closed[isin] = t
                 trades.append({"pnl": pos.shares * (sold - pos.price) - 2 * fee, "cost": pos.shares * pos.price, "days": t - pos.day})
                 reasons[reason] = reasons.get(reason, 0) + 1
-        for isin, pos in positions.items():
-            paid = pos.shares * world.securities[isin].dividends.get(t, 0.0)
-            cash, dividends = cash + paid, dividends + paid
-            pos.peak = max(pos.peak, close(isin, t))
 
         if (t - start) % policy.every == 0 and t > 0:
             view = View(lens, t - 1, positions, closed, set(pending))
@@ -216,8 +216,9 @@ def run(
         equity.append(cash + held)
         exposure.append(held / (cash + held))
 
-    for isin, pos in positions.items():  # still open: marked at the last close
-        trades.append({"pnl": pos.shares * (close(isin, end) - pos.price) - fee, "cost": pos.shares * pos.price, "days": end - pos.day, "open": True})
+    for isin, pos in positions.items():  # still open: marked at what a sale at the last close would bring before its fee
+        trades.append({"pnl": pos.shares * (close(isin, end) * (1 - slip) - pos.price) - fee, "cost": pos.shares * pos.price, "days": end - pos.day, "open": True})
+    equity[-1] -= slip * sum(p.shares * close(i, end) for i, p in positions.items())
     bench = [lens.index[i] / lens.index[start - 1] for i in range(start, end + 1)]
     ret, bench_ret, expo = (equity[-1] / budget - 1) * 100, (bench[-1] - 1) * 100, fmean(exposure) * 100
     invested_days = sum(t["cost"] * max(1, t["days"]) for t in trades)

@@ -127,7 +127,7 @@ def leaderboard(rows: list[dict[str, Any]]) -> str:
             cells += [
                 f"{median(rates):.1f}",
                 f"{rates[0]:.1f}",
-                f"{sum(r['return_pct'] > r['sp500_pct'] for r in drawn)}/{len(drawn)}",
+                f"{sum(r['return_pct'] > r['sp500_pct'] for r in drawn)}/{len(drawn)}" if all("sp500_pct" in r for r in drawn) else "–",
                 f"{sum(r['return_pct'] > r['benchmark_pct'] for r in drawn)}/{len(drawn)}",
                 f"{median(r['max_drawdown_pct'] for r in drawn):.0f}",
                 f"{median(r['sharpe'] for r in drawn):.2f}",

@@ -67,6 +67,14 @@ class JournalTest(unittest.TestCase):
         self.assertEqual(self.j.realised("s1"), 75.0)  # one share sold at 200, average cost 125
         self.j.add_order(**order, side="sell", shares=3, price=100, notional=300)
         self.assertEqual((self.j.realised("s1"), self.j.invested("s1")), (0.0, 0.0))  # the loss of 75 cancels the gain
+
+    def test_sells_with_missing_figures_do_not_break_the_book(self):
+        order = {"proposal_id": self.buy(), "strategy_id": "s1", "isin": "US0378331005", "order_id": "o"}
+        self.j.add_order(**order, side="buy", shares=4, price=100, notional=400)
+        self.j.add_order(**order, side="sell", shares=0, price=None, notional=0)  # settled by hand, quantity unknown
+        self.assertEqual((self.j.invested("s1"), self.j.realised("s1")), (400.0, 0.0))
+        self.j.add_order(**order, side="sell", shares=1, price=None, notional=0)  # quantity known, proceeds unknown
+        self.assertEqual((self.j.invested("s1"), self.j.realised("s1")), (300.0, 0.0))  # not booked as a loss of 100
         self.assertEqual(self.j.positions("s2"), [])
 
     def test_paper_and_live_never_mix(self):

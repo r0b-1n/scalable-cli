@@ -91,7 +91,7 @@ Budget growing with the account:
 
 | phase | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | quality-value | dividend | news-event |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +4250 / -34 | +1479 / -22 | – | +589 / -59 | +12 / -53 |
+| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +4250 / -34 | +1479 / -22 | – | +579 / -59 | +12 / -53 |
 | tune_2005_15 | +279 / -57 | +163 / -51 | +42 / -68 | +295 / -30 | +404 / -13 | – | +197 / -59 | +43 / -29 |
 | check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +922 / -33 | +202 / -22 | – | +78 / -47 | -52 / -61 |
 
@@ -111,7 +111,7 @@ it makes a 20-year comparison lopsided.
 2005–2025 (drawdown -34 %) and momentum-defensive +1,479 % (-22 %), against +877 % for the
 S&P 500 and +1,264 % for the equal-weight index. momentum-trend is ahead of the S&P 500 in both
 halves; momentum-defensive is far ahead in 2005–2015 and behind in 2016–2025 (+202 % against
-+271 %). Dividend (+589 %) and news-event (+12 %) stay behind either way.
++271 %). Dividend (+579 %) and news-event (+12 %) stay behind either way.
 
 How much of that to believe is what the rest of this document is about. In short:
 
@@ -557,7 +557,7 @@ account. 2005–2025, return % / maximum drawdown %:
 |---|---|---:|---:|---:|---:|---:|
 | Europe | fixed (v4) | +728 / -29 | +290 / -14 | +249 / -53 | +1264 / -57 | +877 / -51 |
 | Europe | reinvested (v4r) | +822 / -31 | +319 / -13 | +521 / -59 | | |
-| Europe | limits grow too (v4c) | +4250 / -34 | +1479 / -22 | +589 / -59 | | |
+| Europe | limits grow too (v4c) | +4250 / -34 | +1479 / -22 | +579 / -59 | | |
 | Europe + US | fixed (v4) | +609 / -35 | +484 / -12 | +332 / -49 | +2334 / -50 | +877 / -51 |
 | Europe + US | reinvested (v4r) | +1269 / -43 | +816 / -12 | +848 / -57 | | |
 | Europe + US | limits grow too (v4c) | +3863 / -52 | +6043 / -43 | +1012 / -53 | | |

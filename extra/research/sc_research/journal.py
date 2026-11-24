@@ -313,10 +313,11 @@ class Journal:
             if o["side"] == "buy":
                 p["shares"] += shares
                 p["cost"] += notional
-            elif p["shares"] > 0:
+            elif p["shares"] > 0 and shares > 0:
                 sold = min(shares, p["shares"])
                 cost = p["cost"] * sold / p["shares"]
-                realised += notional * sold / shares - cost
+                if notional > 0:  # proceeds unknown (settled by hand without an amount): no gain or loss is counted
+                    realised += notional * sold / shares - cost
                 p["cost"] -= cost
                 p["shares"] -= sold
         return held, realised
