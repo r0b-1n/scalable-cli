@@ -43,7 +43,10 @@ drawdown / Sharpe, and in how many of the 12 the rule beat the index of its univ
   Europe and the holdout, three quarters in US 1 and none in US 2.
 - Leaving when the world market is below its 200-day average gives more return per risk than
   random picks in all four universes and cuts the drawdown by a third to a half. That is the
-  best-supported statement in this document.
+  best-supported statement in this document, and it rests on the first decade: against 100
+  random draws the exit is ahead nearly everywhere in 2005-2015 (with 2008 in it) and behind
+  most draws in three of four universes in 2016-2025 (see "One random control is one lottery
+  ticket"). It is insurance against a long fall, paid for in the years without one.
 - No rule beats the index of its own universe everywhere, and every number here is flattered
   by using today's index members.
 - Dip buying and rotating without a reason to pick fail everywhere.
@@ -871,6 +874,32 @@ Below: % a year / Sharpe (draws beaten by return, by Sharpe, of 100).
   taking for the drawdown, and only together with a reason to pick.
 - One replay per rule on the whole universe: the rule's own number still hangs on a few names
   (compare the sampled medians in the short version).
+
+### The same by decade
+
+Draws beaten of 100, by return and by Sharpe, each decade replayed on its own:
+
+| rule | Europe | US 1 | US 2 | US 3 (holdout) |
+|---|---:|---:|---:|---:|
+| **2005-2015** | | | | |
+| strongest fifth, sold by rank | 89, 97 | 54, 31 | 2, 1 | 91, 90 |
+| ... without correlated names (momentum-trend) | 90, 100 | 86, 87 | 8, 7 | 90, 89 |
+| strongest fifth, out when the world market is weak | 100, 100 | 97, 100 | 67, 91 | 91, 100 |
+| ... without correlated names (momentum-defensive) | 99, 100 | 97, 100 | 72, 99 | 94, 100 |
+| **2016-2025** | | | | |
+| strongest fifth, sold by rank | 78, 86 | 86, 87 | 15, 15 | 91, 50 |
+| ... without correlated names (momentum-trend) | 83, 100 | 85, 71 | 61, 78 | 93, 66 |
+| strongest fifth, out when the world market is weak | 1, 22 | 15, 3 | 0, 0 | 94, 50 |
+| ... without correlated names (momentum-defensive) | 33, 86 | 2, 3 | 0, 0 | 87, 50 |
+
+- momentum-trend is ahead of most draws in seven of the eight cells; the exception is US 2 in
+  the first decade.
+- The market exit carries the first decade (2008) and costs the second: in 2016-2025 it left on
+  each short dip (2018, 2020, 2022) and came back late, and falls behind most random draws in
+  three universes, by return per risk too. Over both decades together it is still ahead by
+  return per risk everywhere, because one avoided 2008 outweighs ten years of small losses.
+- So the choice between the two momentum templates is a view on whether a fall of the 2008
+  kind comes during the holding period, not something the replay settles.
 
 ## What the agent does on its own account
 
