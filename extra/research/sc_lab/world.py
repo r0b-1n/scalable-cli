@@ -142,6 +142,26 @@ SCENARIOS: dict[str, tuple[str, list[dict[str, Any]]]] = {
         ],
     ),
     "earnings_storm": ("Quiet index, violent company-specific moves on results", [seg(500, 0.06, 0.14, jump=2.2, events=1.8, corr=1.3)]),
+    "stagflation": (
+        "Two years of a slowly falling market: growth derates, energy and value hold, results disappoint",
+        [seg(500, -0.14, 0.20, growth=-0.25, value=0.15, sectors={"Energy": 0.30, "Utilities": 0.05, "Technology": -0.15}, events=1.5, earn=-0.2)],
+    ),
+    "melt_up": (
+        "A melt-up led by momentum and growth, then a year of drifting",
+        [seg(300, 0.70, 0.18, mom=1.8, growth=0.30, earn=0.3), seg(200, 0.06, 0.20, mom=0.6, rev=0.5)],
+    ),
+    "flash_crash": (
+        "Three days of panic, recovered within weeks",
+        [seg(250, 0.12, 0.12), seg(3, -0.18, 1.20, corr=0.3), seg(17, 0.19, 0.50, corr=0.5, rev=1.0), seg(230, 0.08, 0.14)],
+    ),
+    "sector_collapse": (
+        "A flat index while one sector collapses and another takes its place",
+        [seg(150, 0.05, 0.13), seg(120, 0.0, 0.18, sectors={"Financials": -0.90, "Technology": 0.30}, events=1.5), seg(230, 0.08, 0.15)],
+    ),
+    "l_shaped": (
+        "A sharp fall that is not recovered: two years of going nowhere afterwards",
+        [seg(60, -0.30, 0.50, corr=0.4, events=2.0), seg(440, 0.04, 0.18, mom=0.6, rev=0.8, earn=-0.1)],
+    ),
 }
 
 

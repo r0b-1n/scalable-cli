@@ -59,7 +59,7 @@ the replay cannot show.
   day, whole shares, 0.99 EUR per order, a fixed budget per strategy. Decisions use data up to
   the previous close and fill at the next close. Sells wait one more day (the owner approves
   them by hand).
-- **Synthetic worlds** (9 scenarios, 48 fictional companies, 8 sectors): prices, quarterly
+- **Synthetic worlds** (14 scenarios, 48 fictional companies, 8 sectors): prices, quarterly
   results, profit warnings, dividend cuts, rumours that fade, macro events. Fundamentals are
   published point in time. Trend persistence is calibrated to real data (rank correlation of
   12-1 month return with the next quarter: 0.045 synthetic, 0.049 real). These worlds encode
@@ -104,6 +104,11 @@ lets budget and order limits grow with the account (`--variants v4c`). Histories
 | geo_shock | +22 / -22 | – | – | +22 / -22 | +2 / -26 | +20 / -23 | +15 / -19 | -12 / -20 |
 | rotation | +21 / -9 | – | – | +7 / -14 | +2 / -16 | +31 / -11 | +25 / -10 | +13 / -8 |
 | earnings_storm | +10 / -17 | – | – | +11 / -17 | -6 / -21 | +17 / -20 | +22 / -11 | +33 / -7 |
+| stagflation | -3 / -25 | – | – | +14 / -22 | -16 / -24 | -2 / -21 | +19 / -12 | -5 / -13 |
+| melt_up | +81 / -18 | – | – | +55 / -18 | +54 / -15 | +77 / -16 | +51 / -14 | +37 / -8 |
+| flash_crash | +39 / -22 | – | – | +20 / -24 | +2 / -22 | +55 / -22 | +13 / -12 | +14 / -8 |
+| sector_collapse | +19 / -15 | – | – | +5 / -17 | -1 / -15 | +50 / -10 | +35 / -10 | +13 / -8 |
+| l_shaped | -18 / -35 | – | – | -17 / -25 | -15 / -20 | +5 / -23 | +0 / -11 | -1 / -7 |
 | dotcom_bust_2000_03 | -26 / -44 | – | – | -30 / -35 | -23 / -24 | – | -15 / -21 | -57 / -61 |
 | bull_2003_07 | +252 / -14 | – | – | +179 / -16 | +87 / -12 | – | +140 / -9 | +39 / -11 |
 | financial_crisis_2007_09 | -49 / -57 | -43 / -51 | -64 / -68 | -39 / -43 | -5 / -7 | – | -29 / -36 | -3 / -12 |
@@ -1063,6 +1068,19 @@ were tried; none improved the edge on both data sets.
 - **Rate shock** (2022): momentum's worst phase against the index (-12 % for both against
   -5 %): last year's winners were what got sold. Dividend names held up (+4 %).
 - **Narrow trends** (2017): momentum-trend is far ahead of every benchmark (+43 % against +19 %).
+- **Five more synthetic phases**, added last and not used for anything else:
+  - *Flash crash* (three days of panic, recovered in weeks): the worst case for a market
+    exit. momentum-defensive sells into the low and ends at +2 % against +39 % for the index;
+    momentum-trend holds on and makes +20 %.
+  - *Stagflation* (two years of a slowly falling market): momentum-trend finds the few sectors
+    that rise (+14 % against -3 %); momentum-defensive is out of step with a market that keeps
+    crossing its average (-16 %); dividend does best (+19 %).
+  - *Melt-up*: everything rises and every strategy lags the index, quality-value least.
+  - *Sector collapse under a flat index*: the momentum rules earn nothing (+5 % and -1 %), the
+    two strategies that read balance sheets do well.
+  - *L-shaped fall*: nobody is protected by rules that react to prices after the fact; the
+    momentum rules lose about as much as the index (-17 % and -15 % against -18 %), with a
+    smaller drawdown on the way.
 
 ## Conclusions by strategy
 
