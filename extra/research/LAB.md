@@ -1439,12 +1439,11 @@ The rotation and four neighbouring settings from six starts, all run to the end 
 - Every replay ends in 2025, so a later start is a shorter, more recent stretch. Begun in
   2020 every form of the rotation beats every basket; begun in 2017 nearly every form beats
   most; begun in 2008 or 2005 almost none beats any. The lead of the rotation on this data
-  is the years since about 2017, the run of a few very large technology stocks, and it does
-  not reach back before them.
+  is the years since about 2017 and does not reach back before them.
 - Before 2011 the baskets still have a small advantage here (the companies that left before
   2011 are not in the data), which makes the early lines look a little worse than they were.
-- The shipped setting is the best of the five from four of the six starts and never the
-  worst, which is as much as can be said for it.
+- The shipped setting is the best of the five, or level with the best, from three of the six
+  starts and never the worst, which is as much as can be said for it.
 
 ## The correlation rule, taken out again
 
