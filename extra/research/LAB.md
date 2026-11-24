@@ -13,6 +13,7 @@ sc-lab tournament                 # price-based algorithms against each other, w
 sc-lab tournament --slot dividend # the same for variations of the dividend rules
 sc-lab fetch --universe sp500 --sample 150 --name us && sc-lab tournament --data us   # another universe
 sc-lab tournament --data real us  # both together
+sc-lab fetch --universe sp500 --sample 150 --exclude us --name us2   # a second sample without overlap, to see what repeats
 sc-lab walkforward --data real us # each year, follow the algorithm with the best record: does choosing work?
 ```
 
@@ -297,6 +298,53 @@ The same tournament on 147 stocks drawn at random from today's S&P 500, in EUR
   less than in Europe.
 - Dip buying, stocks near their high and low-volatility risers fail here too.
 
+## A second US sample: what repeats and what does not
+
+148 other S&P 500 members, none of them in the first sample
+(`sc-lab fetch --universe sp500 --sample 150 --exclude us --name us2`).
+
+| algorithm | 2005–15 % p.a. / drawdown | 2016–25 % p.a. / drawdown | samples: median % p.a. | worst % p.a. | beat S&P 500 | beat index | median drawdown | median Sharpe | synthetic return % | synthetic edge % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| flee_sp500 | 21.5 / -20 | 11.7 / -32 | 13.3 | 11.3 | 11/12 | 0/12 | -33 | 0.70 | – | – |
+| leaders_monthly | 20.5 / -52 | 18.5 / -32 | 14.9 | 12.7 | 12/12 | 1/12 | -53 | 0.68 | – | – |
+| flee_monthly | 18.1 / -26 | 10.8 / -30 | 13.0 | 8.5 | 9/12 | 0/12 | -36 | 0.69 | – | – |
+| leaders_flee | 16.9 / -36 | 7.1 / -32 | 13.6 | 10.1 | 11/12 | 0/12 | -40 | 0.71 | – | – |
+| trend_v2 | 16.7 / -39 | 11.3 / -42 | 11.2 | 8.3 | 5/12 | 0/12 | -43 | 0.62 | – | – |
+| leaders_blend | 16.6 / -48 | 18.9 / -39 | 14.3 | 12.7 | 12/12 | 1/12 | -53 | 0.68 | – | – |
+| leaders_blend_flee | 16.2 / -43 | 8.7 / -34 | 13.3 | 10.3 | 9/12 | 0/12 | -42 | 0.68 | – | – |
+| flee_world | 15.6 / -24 | 8.0 / -34 | 12.6 | 10.1 | 9/12 | 0/12 | -29 | 0.70 | – | – |
+| leaders_6m | 15.1 / -55 | 15.5 / -34 | 15.8 | 13.0 | 12/12 | 3/12 | -53 | 0.76 | – | – |
+| flee_random | 14.0 / -23 | 3.3 / -29 | 9.6 | 7.7 | 3/12 | 0/12 | -25 | 0.71 | – | – |
+| breakout | 13.8 / -42 | 8.8 / -31 | 12.4 | 10.7 | 10/12 | 0/12 | -45 | 0.72 | – | – |
+| leaders_trail25 | 13.7 / -51 | 13.3 / -36 | 12.3 | 10.1 | 11/12 | 1/12 | -49 | 0.64 | – | – |
+| leaders_12m | 13.2 / -57 | 18.9 / -36 | 13.0 | 10.6 | 10/12 | 0/12 | -56 | 0.64 | – | – |
+| leaders_200d | 12.9 / -49 | 13.7 / -40 | 11.2 | 6.3 | 5/12 | 0/12 | -52 | 0.58 | – | – |
+| control_random_rotate | 12.6 / -33 | 10.4 / -33 | 9.7 | 8.0 | 2/12 | 0/12 | -36 | 0.62 | – | – |
+| control_random_hold | 11.9 / -53 | 16.3 / -38 | 13.7 | 12.1 | 12/12 | 0/12 | -51 | 0.68 | – | – |
+| leaders_no_filter | 11.8 / -63 | 13.6 / -38 | 12.9 | 8.2 | 8/12 | 0/12 | -56 | 0.63 | – | – |
+| flee_breadth | 11.8 / -47 | 3.3 / -31 | 8.5 | 7.0 | 0/12 | 0/12 | -38 | 0.51 | – | – |
+| calm_risers | 11.5 / -43 | 6.9 / -31 | 11.6 | 8.3 | 8/12 | 0/12 | -40 | 0.70 | – | – |
+| near_high | 11.1 / -47 | 11.1 / -33 | 11.1 | 9.3 | 3/12 | 0/12 | -43 | 0.64 | – | – |
+| pullback | 10.8 / -41 | 4.6 / -29 | 6.9 | 5.0 | 0/12 | 0/12 | -35 | 0.48 | – | – |
+| dip_20d | 7.6 / -34 | -0.5 / -40 | 7.7 | 0.4 | 0/12 | 0/12 | -33 | 0.53 | – | – |
+| *hold the index* | 18.2 / -42 | 16.2 / -37 | – | – | – | – | – | – | – | – |
+| *hold the S&P 500* | 9.2 / -51 | 14.0 / -33 | – | – | – | – | – | – | – | – |
+| *hold the MSCI World* | 3.3 / -68 | 11.3 / -34 | – | – | – | – | – | – | – | – |
+
+- **No rule beats the index of this universe**, in almost none of the 12 samples each. The
+  market-exit rule that led the first US sample (18.6 % a year, ahead of the index in 7 of 12)
+  makes 12.6 % here and is behind eight random stocks held (13.7 %). Plain leader rotation is
+  level with the random control, as in the first sample.
+- **The smaller drawdown repeats.** Rules that leave with the market: -29 to -42 %. Rules that
+  do not, and random picks: -49 to -56 %.
+- **The failures repeat.** Dip buying, pullbacks and stocks near their high are at the bottom
+  again, and timing with random picks is worth nothing.
+
+Over three universes the return of a momentum rule over random picks from the same universe
+is: clear in Europe, clear in one US sample for the market-exit rule only, absent in the other.
+That is not an established edge. What is established is narrower: a market exit roughly
+halves the drawdown, and it costs return in markets that recover quickly.
+
 ## A second momentum template: momentum-defensive
 
 `momentum-defensive` is the shipped rotation plus one rule: when an MSCI World ETF closes below
@@ -395,9 +443,11 @@ closest to what the agents do: 219 stocks, `--data real us`.
   median drawdown of -33 %.
 - `leaders_12m`, the rule of `momentum-trend`, is in the lower half: 15.2 % a year, drawdown
   -51 %, behind eight random stocks held throughout (17.5 %).
-- Taken with the two regions alone: plain rotation is supported in Europe only; rotation with
-  a market exit is at least as good everywhere except Europe 2016–2025. If one of the two
-  templates is to be run on paper first, it should be `momentum-defensive`.
+- This table contains the first US sample, in which the market-exit rule did unusually well;
+  the second US sample above does not repeat that. Read it as: on the mixed universe the agents
+  trade, the market exit did not cost return and cut the drawdown. If one of the two templates
+  is to be run on paper first, it should be `momentum-defensive`, for the drawdown and not for
+  a higher return.
 
 ## Is choosing by replay worth anything?
 
@@ -563,8 +613,10 @@ were tried; none improved the edge on both data sets.
 
 ## Conclusions by strategy
 
-- **momentum-trend** and **momentum-defensive**: the only strategies with a case against the
-  benchmarks, and only with reinvested profits. Expect drawdowns of 30–50 % from the first and
+- **momentum-trend** and **momentum-defensive**: the only strategies that kept up with the
+  benchmarks in these replays, and only with reinvested profits. Their return over random
+  picks from the same universe did not repeat on a second US sample; the smaller drawdown of
+  the defensive one did. Expect drawdowns of 30–50 % from the first and
   25–35 % from the second, which trades more and lags in markets that recover quickly.
 - **quality-value**: best risk-adjusted result in the synthetic worlds, by construction.
   Untested on real data. The agent run on German names had no fundamentals either (SEC filings
