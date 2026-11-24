@@ -645,8 +645,8 @@ Munich Re, ASML, most large US technology names); at 500 EUR it would be 5 to 8 
 | momentum-defensive | +290 / +315 / +344 | +459 / +484 / +510 | +404 / +388 / +417 |
 | dividend | +241 / +236 / +237 | +515 / +527 / +579 | +547 / +549 / +550 |
 
-Larger orders are a little better more often than not, most steadily for momentum-defensive,
-and never clearly worse. The limit of 250 EUR is a safety choice of the owner; this says that
+Larger orders are a little better more often than not, most steadily for momentum-defensive.
+For momentum-trend the picture is mixed (one US sample falls from +609 to +483 % at 1,000 EUR). The limit of 250 EUR is a safety choice of the owner; this says that
 raising it together with the budget would not hurt the rules, not that it must be raised.
 
 ## How often to run
