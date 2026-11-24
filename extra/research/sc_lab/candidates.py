@@ -128,6 +128,9 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     "hold_top50": _c(exit_rank_pct=None, stop_pct=25, entry_rank_pct=50),
     "hold_diverse": _c(exit_rank_pct=None, stop_pct=25, max_correlation=0.4),
     "hold_any_market": _c(exit_rank_pct=None, stop_pct=25, regime=None),
+    # --- the same, bought over months instead of weeks: less hangs on the start day (the stop is reviewed at the same rhythm)
+    "hold_monthly": _c(exit_rank_pct=None, stop_pct=25, every=21, max_buys=1),
+    "hold_quarterly": _c(exit_rank_pct=None, stop_pct=25, every=63, max_buys=1),
     "hold_laggards": _c(exit_rank_pct=None, stop_pct=25, rank="-return_pct"),
     **{f"leaders_hold_stop{n}": _c(exit_rank_pct=None, stop_pct=n) for n in (15, 20, 35, 50)},  # is 25 a lone setting?
     "leaders_hold_stop25": _c(exit_rank_pct=None, stop_pct=25),  # plus a small screen: the momentum-hold template

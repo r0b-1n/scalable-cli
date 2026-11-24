@@ -1149,6 +1149,20 @@ The last line by decade (fixed budget, 60 draws, beaten by return), next to mome
   repaired, because nothing is replaced unless it falls 25 %. The rotation is steadier over
   those short stretches (ahead in 9 of 10) and worse over the long ones (6 of 15). The hold
   rule needs the years its playbook names as its horizon.
+- Spreading the purchases does not cure that. One buy a month (the budget is spent after
+  about eight months) or one a quarter (two years) instead of two a week, draws beaten of 60
+  by return, weekly · monthly · quarterly:
+
+  | start | Europe | eurozone | US 1 | US 2 | US 3 |
+  |---|---:|---:|---:|---:|---:|
+  | 2005 | 41 · 45 · 44 | 55 · 33 · 47 | 54 · 55 · 55 | 60 · 60 · 60 | 57 · 57 · 57 |
+  | 2017 | 60 · 56 · 44 | 28 · 0 · 0 | 54 · 59 · 59 | 57 · 57 · 55 | 23 · 13 · 49 |
+  | 2020 | 38 · 44 · 56 | 4 · 43 · 57 | 60 · 58 · 58 | 58 · 54 · 41 | 1 · 46 · 57 |
+
+  Begun in 2020, weeks before the crash, buying slowly turns the two worst cells into
+  ordinary ones. Begun in 2017 it makes the eurozone cell worse: there the leaders of the
+  following two years did badly as a group, and buying them later is still buying them. Over
+  the fifteen cells buying quarterly is better seven times and worse six. Not adopted.
 - Shipped as the template `momentum-hold`, disabled like every template. It is for an
   account that keeps the fixed budget; with limits that follow the account the rotation is
   the better rule. The lab replays it as the candidate `leaders_hold_stop25`
