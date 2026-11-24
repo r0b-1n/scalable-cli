@@ -46,6 +46,7 @@ NEUTRAL = {
     "max_hold_days": None,  # sell after this many trading days
     "take_profit_pct": None,  # sell this far above the purchase price
     "market_exit": False,  # sell everything once the market filter (`regime`) fails
+    "exit_every": 1,  # review positions only on every n-th trading day, whatever `every` is: buy often, sell rarely
     "market_exit_band_pct": 0,  # ... by this much: the index this far below its 200-day average
 }
 
@@ -105,6 +106,8 @@ class Policy:
     def exits(self, v: View) -> list[tuple[str, str]]:
         """(isin, reason) for every position with a kill criterion."""
         out, p = [], self.p
+        if v.day % p["exit_every"]:
+            return out
         flee = p["market_exit"] and p["regime"] and not _market_ok(v, p["regime"], p["market_exit_band_pct"])
         for isin, pos in v.positions.items():
             m = v.m(isin)

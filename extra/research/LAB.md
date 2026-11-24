@@ -9,7 +9,7 @@ sc-lab fetch                      # once: daily histories + dividends, S&P 500 a
 sc-lab run --pivot                # all phases, shipped playbooks ("v3"), strategies as columns
 sc-lab run --variants v1 v2 v3 v3c --seeds 4 5 6 --out rows.json
 sc-lab run --strategies momentum-trend --variants-file my.json --variants a b   # try parameters
-sc-lab tournament                 # 48 price-based algorithms against each other, with robustness checks
+sc-lab tournament                 # price-based algorithms against each other, with robustness checks
 sc-lab tournament --slot dividend # the same for variations of the dividend rules
 sc-lab fetch --universe sp500 --sample 150 --name us && sc-lab tournament --data us   # another universe
 sc-lab tournament --data real us  # both together
@@ -158,7 +158,7 @@ monthly instead of weekly runs, parking idle cash in an MSCI World ETF (it adds 
 drawdown to a strategy whose point is to be out of the market). Approving sells 0, 1, 3 or 5
 days late barely moves the means.
 
-## Tournament: 48 price-based algorithms against each other
+## Tournament: price-based algorithms against each other
 
 `sc-lab tournament` runs the candidates of `sc_lab/candidates.py` in the momentum slot, with a
 budget that grows with the account. They are ranked by the tuning window 2005–2015 alone. The
@@ -463,6 +463,22 @@ profits and 70 % when the limits grow too. An owner who turns `reinvest_profits`
 raise `max_order_eur` from time to time. The drawdown grows with the share invested. (The
 replay also reinvests dividends and deducts fees; the executor's cap counts price gains and
 losses of closed trades only.)
+
+## How often to run
+
+The defensive rule with other rhythms, median of 12 samples, % a year / median drawdown:
+
+| | Europe | US | both |
+|---|---:|---:|---:|
+| weekly (shipped) | 13.9 / -26 | 18.6 / -33 | 18.7 / -33 |
+| twice a week | 14.0 / -24 | 17.9 / -37 | 18.4 / -28 |
+| daily | 11.7 / -27 | 15.4 / -30 | 16.2 / -31 |
+| buy daily, review positions weekly | 14.2 / -25 | 17.6 / -32 | |
+| monthly | 11.8 / -33 | 18.0 / -36 | 21.0 / -37 |
+
+Daily runs churn. Buying daily while selling weekly gets back into the market sooner after an
+exit and is slightly better in Europe and slightly worse in the US. Nothing beats the weekly
+run in more than one universe; it stays.
 
 ## How many positions
 

@@ -154,6 +154,12 @@ class TournamentTest(unittest.TestCase):
         self.assertIn("20 days passed", self.play("dip_20d")["exits"])
         self.assertIn("profit target", self.play("dip_target", take_profit_pct=2)["exits"])
 
+    def test_positions_can_be_reviewed_less_often_than_buys_are_made(self) -> None:
+        daily = self.play("flee_world_daily")
+        patient = self.play("flee_world_buy_daily")
+        self.assertLess(patient["sells"], daily["sells"])
+        self.assertGreater(patient["buys"], 0)
+
     def test_random_control_ignores_prices_and_is_reproducible(self) -> None:
         self.assertEqual(self.play("control_random_hold"), self.play("control_random_hold"))
         self.assertNotIn("no longer among the leaders", self.play("control_random_hold")["exits"])  # only bad news sells
