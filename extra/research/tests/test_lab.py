@@ -186,6 +186,16 @@ class TournamentTest(unittest.TestCase):
         strict = self.play("leaders_12m", max_correlation=-1.0)  # nothing is uncorrelated enough for a second position
         self.assertLessEqual(strict["open"], 1)
 
+    def test_volatile_securities_get_smaller_orders(self) -> None:
+        from sc_lab.backtest import View
+
+        view = View(self.lens, self.world.start + 50, {}, {}, set())
+        isin = max(self.world.securities, key=lambda i: view.m(i)["volatility_annualized_pct"])
+        vol = view.m(isin)["volatility_annualized_pct"]
+        self.assertEqual(Policy("momentum-trend").size(view, isin), 1.0)
+        self.assertAlmostEqual(Policy("momentum-trend", target_volatility_pct=vol / 2).size(view, isin), 0.5)
+        self.assertEqual(Policy("momentum-trend", target_volatility_pct=vol * 2).size(view, isin), 1.0)
+
     def test_random_control_ignores_prices_and_is_reproducible(self) -> None:
         self.assertEqual(self.play("control_random_hold"), self.play("control_random_hold"))
         self.assertNotIn("no longer among the leaders", self.play("control_random_hold")["exits"])  # only bad news sells

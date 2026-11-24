@@ -196,7 +196,7 @@ def run(
                 invested = sum(p.shares * p.price for p in positions.values())
                 scale = equity[-1] / budget if compound is True and equity else 1.0
                 room = min(
-                    limits["max_order_eur"] * scale,
+                    limits["max_order_eur"] * scale * (policy.size(view, isin) if hasattr(policy, "size") else 1.0),
                     cash if compound else budget - invested,
                     cash - fee,
                     limits["max_day_eur"] * scale - spend.get(t, 0.0),

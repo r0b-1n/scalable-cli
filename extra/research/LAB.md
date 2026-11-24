@@ -592,6 +592,11 @@ to check it on; the synthetic worlds, which were not looked at, agree (mean retu
 momentum-trend rules +14.8 % against +9.9 %, drawdown -20 % against -23 %). Both momentum
 playbooks now ask for it, and the agent has `get_correlations` to measure it.
 
+Smaller orders for volatile stocks were tried on top of this (`*_calm_25`, `*_calm_35`: the
+order shrinks in proportion when a stock's 1-year volatility is above 25 or 35 %). It lowers
+the return in all three universes and the return per risk in none or one of them: the money
+not spent on a volatile leader sits idle. Not adopted.
+
 ## Reinvesting profits
 
 A strategy's budget is a cap on what is invested at cost. By default it never moves: gains are

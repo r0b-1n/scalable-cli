@@ -47,6 +47,7 @@ NEUTRAL = {
     "take_profit_pct": None,  # sell this far above the purchase price
     "market_exit": False,  # sell everything once the market filter (`regime`) fails
     "max_correlation": None,  # skip a security whose daily returns of the last six months correlate more than this with a position
+    "target_volatility_pct": None,  # order size shrinks in proportion when a security's 1-year volatility is above this
     "pick": None,  # a number: among the securities that pass, buy in a random order seeded with it (the agent's own choice among leaders)
     "exit_every": 1,  # review positions only on every n-th run: buy often, sell rarely
     "market_exit_band_pct": 0,  # ... by this much: the index this far below its 200-day average
@@ -112,6 +113,13 @@ class Policy:
             if all(_correlation(v, isin, other) <= p["max_correlation"] for other in (*v.positions, *chosen)):
                 chosen.append(isin)
         return chosen
+
+    def size(self, v: View, isin: str) -> float:
+        """Share of the order limit to spend on `isin`: 1, or less for a security more volatile than the target."""
+        target, m = self.p["target_volatility_pct"], v.m(isin)
+        if target is None or not m or m["volatility_annualized_pct"] <= target:
+            return 1.0
+        return target / m["volatility_annualized_pct"]
 
     def exits(self, v: View) -> list[tuple[str, str]]:
         """(isin, reason) for every position with a kill criterion."""

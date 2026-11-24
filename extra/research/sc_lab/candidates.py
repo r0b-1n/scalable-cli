@@ -102,6 +102,11 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     "leaders_diverse_60": _c(max_correlation=0.6),
     "flee_world_diverse_40": _c(regime="msci_world", market_exit=True, max_correlation=0.4),
     "flee_world_diverse_60": _c(regime="msci_world", market_exit=True, max_correlation=0.6),
+    # --- smaller orders for volatile stocks
+    "leaders_diverse_calm_25": _c(max_correlation=0.4, target_volatility_pct=25),
+    "leaders_diverse_calm_35": _c(max_correlation=0.4, target_volatility_pct=35),
+    "flee_world_diverse_calm_25": _c(regime="msci_world", market_exit=True, max_correlation=0.4, target_volatility_pct=25),
+    "flee_world_diverse_calm_35": _c(regime="msci_world", market_exit=True, max_correlation=0.4, target_volatility_pct=35),
     # --- controls
     "control_random_hold": _c(rank="random", regime=None, exit_rank_pct=None),
     "control_random_rotate": _c(rank="random"),
