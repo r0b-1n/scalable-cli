@@ -57,6 +57,7 @@ class Server(unittest.TestCase):
                 "list_strategies",
                 "screen_universe",
                 "get_journal",
+                "get_scorecard",
                 "record_rating",
                 "propose_trade",
             },
@@ -113,6 +114,9 @@ class Server(unittest.TestCase):
         self.assertEqual(journal["proposals"][0]["status"], "pending")
         self.assertEqual(journal["ratings"][0]["thesis"], "trend intact")
         self.assertEqual(journal["orders"], [])
+        card = self.call("get_scorecard", {"strategy_id": sid}).structured_content
+        self.assertEqual(card["money"], [])  # nothing was executed
+        self.assertEqual([(r["score"], r["ratings"], r["mean_return_pct"]) for r in card["ratings"]], [(4, 1, 0.0)])
         # Nothing but reads reached the broker CLI.
         self.assertFalse([c for c in self.fake.calls if "trade" in c or "--confirm" in c])
 

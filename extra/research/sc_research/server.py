@@ -190,6 +190,17 @@ def get_journal(strategy_id: str | None = None, isin: str | None = None, limit: 
     return out
 
 
+@mcp.tool(annotations=READ)
+def get_scorecard(strategy_id: str | None = None) -> dict[str, Any]:
+    """How earlier decisions turned out: per strategy the gain of its executed orders against the same
+    euros in an MSCI World ETF on the same days, and per score what the rated securities did since
+    the rating (mean_return_pct, mean_vs_etf_pct, up_pct, mean_age_days). If high scores have not
+    done better than low ones, be more careful with high scores. Few or recent ratings are noise."""
+    from . import scorecard
+
+    return _call(scorecard.report, research(), journal(), strategy_id)
+
+
 @mcp.tool(annotations=JOURNAL_WRITE)
 def record_rating(
     strategy_id: str,

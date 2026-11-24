@@ -29,6 +29,7 @@ plain **JSON CLI** for scripts.
 | `list_strategies` | the owner's strategies: criteria, playbook, budget, limits | local |
 | `screen_universe` | triage of a strategy's universe, paged | `sc` |
 | `get_journal` | earlier ratings, theses, proposals and positions for a strategy or ISIN | local |
+| `get_scorecard` | how earlier orders and ratings turned out, against an MSCI World ETF | local, `sc` |
 | `record_rating` | saves a rating: score 1–5, confidence, horizon, thesis, kill criteria, sources | local |
 | `propose_trade` | saves a trade proposal for the owner or `sc-executor` to decide. **No order.** | local |
 
