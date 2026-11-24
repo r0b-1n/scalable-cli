@@ -30,6 +30,7 @@ export default function StrategyModal({ strategy, onClose, onSaved }: Props) {
   const [enabled, setEnabled] = useState(strategy.enabled);
   const [mode, setMode] = useState(strategy.approval_mode);
   const [budget, setBudget] = useState(String(strategy.budget_eur));
+  const [reinvest, setReinvest] = useState(strategy.reinvest_profits);
   const [limits, setLimits] = useState<Record<string, string>>(
     Object.fromEntries(LIMITS.map((k) => [k, String(strategy.limits[k])]))
   );
@@ -47,6 +48,7 @@ export default function StrategyModal({ strategy, onClose, onSaved }: Props) {
         enabled,
         approval_mode: mode,
         budget_eur: Number(budget),
+        reinvest_profits: reinvest,
         limits: Object.fromEntries(LIMITS.map((k) => [k, Number(limits[k])])),
         schedule: { days: DAYS.filter((d) => days.includes(d)), times: times.split(",").map((s) => s.trim()).filter(Boolean) },
         playbook,
@@ -90,6 +92,14 @@ export default function StrategyModal({ strategy, onClose, onSaved }: Props) {
               onChange={(e) => setLimits({ ...limits, [k]: e.target.value })}
             />
           ))}
+        </div>
+
+        <div className="space-y-1">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-text-primary">
+            <input type="checkbox" checked={reinvest} onChange={(e) => setReinvest(e.target.checked)} />
+            {a.reinvest}
+          </label>
+          <p className="text-xs text-text-secondary">{a.reinvestHint}</p>
         </div>
 
         <div className="space-y-2">

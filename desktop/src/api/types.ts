@@ -655,6 +655,7 @@ export interface AgentStrategy {
   approval_mode: "manual" | "auto";
   live_enabled: boolean;
   budget_eur: number;
+  reinvest_profits: boolean;
   limits: Record<string, number>;
   universe: string[];
   schedule: { days: string[]; times: string[] };
