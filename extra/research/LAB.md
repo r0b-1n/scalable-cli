@@ -814,6 +814,24 @@ replayed from payment history alone, without the cash-flow cover the playbook as
 is a verdict on the price-and-payment screen, not on the agent reading a balance sheet. The
 template stays unchanged.
 
+Later, over all four universes (`sc-lab scoreboard --slot dividend --data real us us2 us3`),
+median % a year / drawdown / Sharpe; no variant beat the index of its universe in more than 3
+of 48 samples:
+
+| dividend rules | Europe | US 1 | US 2 | US 3 |
+|---|---:|---:|---:|---:|
+| before the correlation rule | 9.2 / -55 / 0.58 | 11.7 / -53 / 0.64 | 10.6 / -52 / 0.59 | 10.9 / -47 / 0.61 |
+| with it (shipped) | 8.7 / -37 / 0.70 | 11.0 / -45 / 0.67 | 11.3 / -46 / 0.66 | 11.7 / -41 / 0.71 |
+| growing dividends only | 10.8 / -50 / 0.66 | 14.4 / -52 / 0.71 | 11.8 / -49 / 0.63 | 11.4 / -50 / 0.64 |
+| growing dividends, with the rule | 9.2 / -42 / 0.72 | 13.8 / -40 / 0.74 | 10.6 / -44 / 0.61 | 12.7 / -38 / 0.70 |
+| with a market exit | 7.7 / -22 / 0.71 | 7.1 / -24 / 0.62 | 7.5 / -22 / 0.66 | 5.8 / -26 / 0.54 |
+| eight random stocks held (from the momentum table) | 11.8 / -66 / 0.65 | 27.1 / -60 / 0.88 | 13.7 / -51 / 0.68 | 13.2 / -53 / 0.69 |
+
+The correlation rule raises the return per risk of the dividend rules in all four universes
+and lowers the drawdown by 6 to 18 points. With it the strategy earns about what random picks
+earn, with a smaller drawdown: an income strategy that does not beat the market, which is
+what one would expect of it. A market exit costs it a third to a half of the return.
+
 ## The other playbooks
 
 **news-event** (changed in v2, with a cost). No new buys while the market is below its 200-day

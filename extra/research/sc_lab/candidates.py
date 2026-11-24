@@ -132,4 +132,6 @@ DIVIDEND: dict[str, dict[str, Any]] = {
 }
 DIVIDEND = {name: {"max_correlation": None, **params} for name, params in DIVIDEND.items()}  # nothing inherits what a later playbook added
 DIVIDEND["dividend_diverse"] = {"max_correlation": 0.4}  # the shipped rule
+DIVIDEND["dividend_growers_diverse"] = {"max_correlation": 0.4, "min_growth": 1.05, "min_yield_pct": 1.5}
+DIVIDEND["dividend_flee_diverse"] = {"max_correlation": 0.4, "regime": "msci_world", "market_exit": True}
 BY_SLOT = {"momentum-trend": CANDIDATES, "dividend": DIVIDEND}
