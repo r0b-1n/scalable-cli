@@ -901,6 +901,39 @@ Draws beaten of 100, by return and by Sharpe, each decade replayed on its own:
 - So the choice between the two momentum templates is a view on whether a fall of the 2008
   kind comes during the holding period, not something the replay settles.
 
+### Is there an exit that keeps 2008 and costs less afterwards?
+
+Every exit rule in the lab, by decade, draws beaten of 100 by return and by Sharpe
+(Europe · US 1 · US 2 · US 3):
+
+| exit | 2005-2015 | 2016-2025 |
+|---|---|---|
+| world market below its 200-day average (momentum-defensive, without the correlation rule) | 100, 100 · 97, 100 · 67, 91 · 91, 100 | 1, 22 · 15, 3 · 0, 0 · 94, 50 |
+| ... for two weekly reviews in a row | 99, 100 · 97, 100 · 67, 88 · 91, 100 | 6, 19 · 38, 8 · 0, 0 · 45, 9 |
+| ... three | 98, 100 · 97, 100 · 79, 99 · 100, 100 | 2, 5 · 52, 13 · 0, 0 · 18, 2 |
+| ... four | 89, 100 · 97, 100 · 77, 96 · 91, 100 | 65, 71 · 85, 66 · 7, 0 · 92, 36 |
+| ... by 2 % or more | 99, 100 · 97, 100 · 67, 86 · 91, 100 | 57, 75 · 46, 10 · 0, 0 · 20, 5 |
+| ... and a loss brake at -20 % | 100, 100 · 97, 100 · 45, 79 · 91, 100 | 1, 24 · 14, 3 · 0, 0 · 100, 90 |
+| own index below its average by 3 % | 96, 100 · 97, 97 · 34, 39 · 90, 98 | 79, 99 · 50, 8 · 10, 0 · 100, 40 |
+| ... by 6 % | 86, 99 · 97, 90 · 74, 76 · 88, 92 | 82, 100 · 6, 1 · 10, 0 · 67, 11 |
+| fewer than half the stocks above their average | 76, 100 · 71, 93 · 7, 27 · 88, 99 | 67, 96 · 2, 1 · 0, 0 · 100, 95 |
+| index far below its high | 44, 100 · 63, 92 · 29, 60 · 91, 100 | 20, 56 · 18, 8 · 0, 0 · 100, 96 |
+| loss brake on the account, -20 % | 98, 100 · 89, 80 · 65, 72 · 88, 92 | 76, 79 · 46, 10 · 10, 3 · 87, 27 |
+| loss brake on the account, -25 % | 99, 100 · 97, 97 · 63, 60 · 90, 98 | 76, 79 · 50, 15 · 0, 0 · 88, 27 |
+| no exit, buy only in a calm market | 91, 99 · 97, 87 · 11, 11 · 91, 97 | 79, 93 · 65, 32 · 51, 41 · 93, 50 |
+
+- No exit is ahead of most draws in all four universes in the second decade. Every one of
+  them holds in 2005-2015 except in US 2 here and there.
+- Waiting four weekly reviews looks like the answer (first decade kept, second decade ahead in
+  three universes by return), but waiting two or three is worse than not waiting at all. A
+  rule that only works at one setting is not a rule; not adopted, as before.
+- US 2 defeats every exit in 2016-2025: 0 to 10 draws beaten by return, by all of them.
+- The loss brake costs least in the second decade among the rules that still protect in the
+  first, and it is still behind the plain rotation of momentum-trend there.
+
+The second decade had no fall that lasted. Any rule that sells into a fall is paid only when
+the fall goes on, and nothing tried here can tell the two kinds apart in advance.
+
 ## What the agent does on its own account
 
 In the paper runs the agent did two things the playbook does not ask for: it left out leaders
