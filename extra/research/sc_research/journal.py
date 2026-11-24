@@ -303,9 +303,10 @@ class Journal:
             ).fetchone()
         return float(row[0]), int(row[1])
 
-    def positions(self, strategy_id: str) -> list[dict[str, Any]]:
-        """What a strategy holds, derived from its executed orders (average-cost basis)."""
+    def _book(self, strategy_id: str) -> tuple[dict[str, dict[str, float]], float]:
+        """(position per ISIN, realised gain) from a strategy's executed orders, on an average-cost basis."""
         held: dict[str, dict[str, float]] = {}
+        realised = 0.0
         for o in reversed(self.orders(strategy_id=strategy_id, limit=100_000)):
             p = held.setdefault(o["isin"], {"shares": 0.0, "cost": 0.0})
             shares, notional = float(o["shares"] or 0), float(o["notional"] or 0)
@@ -314,8 +315,19 @@ class Journal:
                 p["cost"] += notional
             elif p["shares"] > 0:
                 sold = min(shares, p["shares"])
-                p["cost"] -= p["cost"] * sold / p["shares"]
+                cost = p["cost"] * sold / p["shares"]
+                realised += notional * sold / shares - cost
+                p["cost"] -= cost
                 p["shares"] -= sold
+        return held, realised
+
+    def realised(self, strategy_id: str) -> float:
+        """Price gains minus losses of what a strategy has sold, in EUR. Dividends and fees are not in the journal."""
+        return round(self._book(strategy_id)[1], 2)
+
+    def positions(self, strategy_id: str) -> list[dict[str, Any]]:
+        """What a strategy holds, derived from its executed orders (average-cost basis)."""
+        held, _ = self._book(strategy_id)
         return [
             {"isin": isin, "shares": round(p["shares"], 6), "cost": round(p["cost"], 2)}
             for isin, p in held.items()

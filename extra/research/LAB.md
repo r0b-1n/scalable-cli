@@ -439,6 +439,31 @@ ranking holds there. It would not hold for small caps or orders outside the main
 monthly run is cheaper to trade and came out ahead here, but on Europe alone it was the worst
 of the market-exit versions, so the weekly schedule stays.
 
+## Reinvesting profits
+
+A strategy's budget is a cap on what is invested at cost. By default it never moves: gains are
+not reinvested, and losses do not shrink it. The strategy setting `reinvest_profits` (off by
+default) adds realised gains to the cap and subtracts realised losses; the order limits stay
+as they are. `--variants v3r` replays that, `v3c` also scales the order limits with the
+account. 2005–2025, return % / maximum drawdown %:
+
+| universe | budget | momentum-trend | momentum-defensive | dividend | index | S&P 500 |
+|---|---|---:|---:|---:|---:|---:|
+| Europe | fixed (v3) | +498 / -34 | +291 / -13 | +249 / -53 | +1264 / -57 | +877 / -51 |
+| Europe | reinvested (v3r) | +1125 / -38 | +516 / -14 | +521 / -59 | | |
+| Europe | limits grow too (v3c) | +2435 / -38 | +1578 / -27 | +589 / -59 | | |
+| Europe + US | fixed (v3) | +601 / -33 | +496 / -12 | +332 / -49 | +2334 / -50 | +877 / -51 |
+| Europe + US | reinvested (v3r) | +1837 / -46 | +1084 / -16 | +848 / -57 | | |
+| Europe + US | limits grow too (v3c) | +3368 / -54 | +5094 / -35 | +1012 / -53 | | |
+
+Reinvesting alone doubles to triples the result of 20 years. It does not get all the way,
+because 250 EUR orders at two a week cannot keep a grown account invested: on both universes
+the defensive rule is 27 % invested on average with a fixed budget, 52 % with reinvested
+profits and 70 % when the limits grow too. An owner who turns `reinvest_profits` on should
+raise `max_order_eur` from time to time. The drawdown grows with the share invested. (The
+replay also reinvests dividends and deducts fees; the executor's cap counts price gains and
+losses of closed trades only.)
+
 ## How many positions
 
 The shipped limits (250 EUR per order on a 2,000 EUR budget) make eight positions.

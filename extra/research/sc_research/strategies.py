@@ -36,6 +36,9 @@ DEFAULTS: dict[str, Any] = {
     "approval_mode": "manual",
     "live_enabled": False,
     "budget_eur": 0.0,
+    # False: at most budget_eur is invested at cost, whatever was won or lost before.
+    # True: realised gains raise that cap and realised losses lower it.
+    "reinvest_profits": False,
     "limits": DEFAULT_LIMITS,
     "universe": ["holdings", "watchlist"],
     "schedule": {"days": ["mon", "tue", "wed", "thu", "fri"], "times": ["09:30"]},
@@ -97,7 +100,7 @@ def validate(raw: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("name must not be empty")
     if s["approval_mode"] not in APPROVAL_MODES:
         raise ValueError(f"approval_mode must be one of {APPROVAL_MODES}")
-    for flag in ("enabled", "live_enabled"):
+    for flag in ("enabled", "live_enabled", "reinvest_profits"):
         if not isinstance(s[flag], bool):
             raise ValueError(f"{flag} must be true or false")
     unknown_limits = set(s["limits"]) - set(DEFAULT_LIMITS)

@@ -124,6 +124,8 @@ class ReplayTest(unittest.TestCase):
         fixed = run(self.lens, Hold(), *self.span, budget=300)
         grown = run(self.lens, Hold(), *self.span, budget=300, compound=True)
         self.assertGreaterEqual(grown["buys"], fixed["buys"])
+        reinvested = run(self.lens, Greedy(), *self.span, budget=2000, compound="budget")
+        self.assertGreater(reinvested["buys"], 0)
 
 
 class TournamentTest(unittest.TestCase):

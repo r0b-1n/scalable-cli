@@ -64,6 +64,9 @@ class JournalTest(unittest.TestCase):
         self.assertEqual(self.j.spent("s1", dt.datetime.now(dt.UTC) + dt.timedelta(days=1)), (0.0, 0))
         self.assertEqual(self.j.positions("s1"), [{"isin": "US0378331005", "shares": 3.0, "cost": 375.0}])
         self.assertEqual(self.j.invested("s1"), 375.0)
+        self.assertEqual(self.j.realised("s1"), 75.0)  # one share sold at 200, average cost 125
+        self.j.add_order(**order, side="sell", shares=3, price=100, notional=300)
+        self.assertEqual((self.j.realised("s1"), self.j.invested("s1")), (0.0, 0.0))  # the loss of 75 cancels the gain
         self.assertEqual(self.j.positions("s2"), [])
 
     def test_paper_and_live_never_mix(self):

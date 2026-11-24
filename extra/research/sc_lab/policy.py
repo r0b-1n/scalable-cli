@@ -305,4 +305,5 @@ VARIANTS: dict[str, dict[str, Any]] = {
     },
     "v3": {},
     "v3c": {"compound": True},
+    "v3r": {"compound": "budget"},  # reinvest_profits: the budget grows, the order limits do not
 }

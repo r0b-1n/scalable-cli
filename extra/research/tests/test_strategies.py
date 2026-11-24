@@ -52,6 +52,7 @@ class StrategiesTest(unittest.TestCase):
             {"name": ""},
             {"approval_mode": "yolo"},
             {"enabled": "yes"},
+            {"reinvest_profits": 1},
             {"budget_eur": -1},
             {"limits": {"max_order_eur": True}},
             {"limits": {"max_position_weight_pct": 101}},

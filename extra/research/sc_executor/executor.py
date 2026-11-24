@@ -196,6 +196,7 @@ class Executor:
                 out.append(f"sells {result['calculation']['shares']} shares but the strategy holds {held}")
             return out, notional
         limits, now = strategy["limits"], dt.datetime.now(dt.UTC)
+        budget = round(strategy["budget_eur"] + (j.realised(sid) if strategy["reinvest_profits"] else 0.0), 2)
         day, orders_today = j.spent(sid, now - dt.timedelta(days=1))
         week, _ = j.spent(sid, now - dt.timedelta(days=7))
         holdings = (self.sc(["broker", "holdings"]).get("result") or {}).get("items") or []
@@ -204,7 +205,7 @@ class Executor:
         checks = (
             (isin in self.research.universes(strategy["universe"]), "security is not in the strategy's universe"),
             (notional <= limits["max_order_eur"], f"order {notional} EUR exceeds max_order_eur {limits['max_order_eur']}"),
-            (j.invested(sid) + notional <= strategy["budget_eur"], f"exceeds the budget of {strategy['budget_eur']} EUR ({j.invested(sid)} invested)"),
+            (j.invested(sid) + notional <= budget, f"exceeds the budget of {budget} EUR ({j.invested(sid)} invested)"),
             (day + notional <= limits["max_day_eur"], f"exceeds max_day_eur {limits['max_day_eur']} ({round(day, 2)} spent in 24h)"),
             (week + notional <= limits["max_week_eur"], f"exceeds max_week_eur {limits['max_week_eur']} ({round(week, 2)} spent in 7 days)"),
             (orders_today < limits["max_orders_per_day"], f"already {orders_today} orders in 24h (max_orders_per_day {limits['max_orders_per_day']})"),

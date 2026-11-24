@@ -1,3 +1,4 @@
+import datetime as dt
 import os
 import tempfile
 import unittest
@@ -96,6 +97,24 @@ class ExecutorTest(unittest.TestCase):
                 ex.run_once()  # same reason: no second decision row
                 self.assertEqual(len(self.j.decisions(pid)), 1)
                 self.j.set_status(pid, "rejected", actor="test")
+
+    def test_realised_gains_raise_the_budget_only_when_the_owner_asked_for_it(self):
+        for reinvest, blocked in ((False, True), (True, False)):
+            with self.subTest(reinvest=reinvest):
+                self.strategy(approval_mode="auto", budget_eur=300, reinvest_profits=reinvest)
+                ex = self.executor()
+                if not self.j.realised("t"):
+                    earlier = {"proposal_id": self.buy(isin="US5949181045"), "strategy_id": "t", "isin": "US5949181045", "order_id": "old"}
+                    self.j.set_status(earlier["proposal_id"], "rejected", actor="test")
+                    old = (dt.datetime.now(dt.UTC) - dt.timedelta(days=30)).isoformat(timespec="seconds")
+                    with mock.patch("sc_research.journal.now_iso", lambda: old):  # outside the daily and weekly limits
+                        self.j.add_order(**earlier, side="buy", shares=1, price=100, notional=100)
+                        self.j.add_order(**earlier, side="sell", shares=1, price=5000, notional=5000)
+                pid = self.buy()
+                out = ex.run_once()[0]
+                self.assertEqual("budget" in (out.get("reason") or ""), blocked, out)
+                if blocked:
+                    self.j.set_status(pid, "rejected", actor="test")
 
     def test_budget_universe_and_disabled_strategy(self):
         for fields, text in (({"budget_eur": 300}, "budget"), ({"universe": ["watchlist"]}, "universe"), ({"enabled": False}, "disabled")):

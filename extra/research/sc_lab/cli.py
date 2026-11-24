@@ -217,6 +217,7 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--positions", type=int, help="size orders so the budget holds this many positions (shipped limits: 8)")
     t.add_argument("--slippage", type=float, default=0.0, help="percent lost on every fill, buys and sells")
     t.add_argument("--fixed-budget", action="store_true", help="budget and limits as shipped instead of growing with the account")
+    t.add_argument("--reinvest", action="store_true", help="the budget grows with the account, the order limits stay: the setting reinvest_profits")
     t.add_argument("--out", type=Path, help="write every row as JSON")
     t.add_argument("--data", nargs="+", default=["real"], help="fetched universes to replay together (see fetch --name)")
     w = sub.add_parser("walkforward", help="each year, follow the candidate that did best over the years before: is choosing by replay worth anything?")
@@ -249,7 +250,8 @@ def main(argv: list[str] | None = None) -> int:
         known = {**BY_SLOT[args.slot], **(json.loads(args.candidates_file.read_text(encoding="utf-8")) if args.candidates_file else {})}
         # Order size as a share of the 2,000 EUR budget; the shipped 250 EUR makes eight positions.
         limits = {"max_order_eur": 2000 / args.positions} if args.positions else None
-        variants = {name: {"compound": not args.fixed_budget, "slippage_pct": args.slippage, "limits": limits, args.slot: known[name]} for name in args.only or known}
+        growth = "budget" if args.reinvest else not args.fixed_budget
+        variants = {name: {"compound": growth, "slippage_pct": args.slippage, "limits": limits, args.slot: known[name]} for name in args.only or known}
         rows = matrix(
             scenarios=list(world.SCENARIOS) if args.seeds else [], phases=[TUNE, CHECK] if have else [], seeds=args.seeds, variants=variants,
             strategies=[args.slot], sell_delay=args.sell_delay, real_paths=real_paths, samples=args.samples if have else 0, share=args.share,

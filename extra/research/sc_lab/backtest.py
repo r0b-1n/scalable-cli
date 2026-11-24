@@ -136,14 +136,15 @@ class View:
 
 
 def run(
-    lens: Lens, policy: Any, start: int, end: int, *, budget: float, sell_delay: int = 1, limits: dict[str, float] | None = None, fee: float = FEE, park: str | None = None, compound: bool = False, slippage_pct: float = 0.0
+    lens: Lens, policy: Any, start: int, end: int, *, budget: float, sell_delay: int = 1, limits: dict[str, float] | None = None, fee: float = FEE, park: str | None = None, compound: bool | str = False, slippage_pct: float = 0.0
 ) -> dict[str, Any]:  # fmt: skip
     """Replay `policy` from day `start` to `end` (inclusive) and report how it did against the equal-weight index.
 
     `park` names a benchmark ("index" or one of the world's) that uninvested cash sits in,
     moved in and out for free: an upper bound on what an ETF as the resting place would add.
     `compound` lets budget and limits grow with the account. As shipped they are fixed euro
-    amounts, so over years the profits pile up as cash.
+    amounts, so over years the profits pile up as cash. `compound="budget"` grows the budget
+    only and keeps the order limits: what the strategy setting `reinvest_profits` does.
     `slippage_pct` is paid on every fill: buys above the close, sells below it (half the spread
     plus whatever the price moves between decision and fill).
     """
@@ -193,7 +194,7 @@ def run(
                     continue
                 price = close(isin, t) * (1 + slip)
                 invested = sum(p.shares * p.price for p in positions.values())
-                scale = equity[-1] / budget if compound and equity else 1.0
+                scale = equity[-1] / budget if compound is True and equity else 1.0
                 room = min(
                     limits["max_order_eur"] * scale,
                     cash if compound else budget - invested,
