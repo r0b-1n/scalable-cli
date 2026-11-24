@@ -11,7 +11,9 @@ try:
 except ImportError:  # the `mcp` extra is optional
     server = None
 
-from .helpers import FakeSc, research
+from sc_research import research as research_mod
+
+from .helpers import FakeSc, fixture, research
 
 
 @unittest.skipIf(server is None, "mcp extra not installed")
@@ -24,6 +26,7 @@ class Server(unittest.TestCase):
             mock.patch.dict(os.environ, {"SC_RESEARCH_DATA_DIR": tmp.name}),
             mock.patch.object(server, "_research", research(self.fake)),
             mock.patch.object(server, "_journal", None),
+            mock.patch.object(research_mod.ecb, "fx_rates", lambda c: research_mod.ecb.parse_fx(fixture("ecb_exr.csv"))),  # no network in tests
         ):
             patcher.start()
             self.addCleanup(patcher.stop)

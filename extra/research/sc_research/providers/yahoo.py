@@ -73,6 +73,32 @@ def parse_fundamentals(data: Any) -> list[dict[str, Any]]:
     return [reports[day] for day in sorted(reports)]
 
 
+FUNDAMENTALS_TTL = 12 * 3600
+
+
+def summary(reports: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Ratios of the latest annual report against the one before; None without two reports."""
+    if len(reports) < 2:
+        return None
+    before, last = reports[-2], reports[-1]
+
+    def ratio(a: Any, b: Any, scale: float = 100.0) -> float | None:
+        return round(a / b * scale, 1) if a is not None and b else None
+
+    net_debt = last["total_debt"] - last.get("cash", 0.0) if last.get("total_debt") is not None else None
+    growth = ratio(last.get("revenue"), before.get("revenue"))
+    return {
+        "fiscal_year_end": last["as_of"],
+        "currency": last.get("currency"),
+        "revenue_growth_yoy_pct": None if growth is None else round(growth - 100, 1),
+        "operating_margin_pct": ratio(last.get("operating_income"), last.get("revenue")),
+        "net_debt": net_debt,
+        "net_debt_to_free_cash_flow_years": ratio(net_debt, last.get("free_cash_flow"), 1.0) if (last.get("free_cash_flow") or 0) > 0 else None,
+        "dividends_of_free_cash_flow_pct": ratio(last.get("dividends_paid"), last.get("free_cash_flow")) if (last.get("free_cash_flow") or 0) > 0 else None,
+        "dividends_of_net_income_pct": ratio(last.get("dividends_paid"), last.get("net_income")) if (last.get("net_income") or 0) > 0 else None,
+    }
+
+
 def fundamentals(symbol: str) -> list[dict[str, Any]]:
     types = ",".join(f"annual{name}" for name in FUNDAMENTALS)
     url = f"{FUNDAMENTALS_URL}{urllib.parse.quote(symbol, safe='')}?type={types}&period1=0&period2={int(time.time())}"

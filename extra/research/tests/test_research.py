@@ -21,6 +21,7 @@ def offline_providers():
         mock.patch.object(research_mod.edgar, "submissions", lambda cik: fixture("edgar_submissions_aapl.json")),
         mock.patch.object(research_mod.ecb, "fx_rates", lambda c: research_mod.ecb.parse_fx(fixture("ecb_exr.csv"))),
         mock.patch.object(research_mod.gdelt, "articles", mock.Mock(side_effect=RateLimited("gdelt", 429, "slow down"))),
+        mock.patch.object(research_mod.yahoo, "listing", mock.Mock(side_effect=AssertionError("SEC data is there: no fallback"))),
     ]
 
 
@@ -79,11 +80,35 @@ class Dossier(unittest.TestCase):
 
 
 class EdgarWithoutUserAgent(unittest.TestCase):
+    REPORTS = [
+        {"as_of": "2023-12-31", "currency": "EUR", "revenue": 1000.0},
+        {"as_of": "2024-12-31", "currency": "EUR", "revenue": 1100.0, "operating_income": 220.0, "net_income": 150.0, "free_cash_flow": 120.0, "dividends_paid": 60.0, "total_debt": 300.0, "cash": 60.0},
+    ]
+
+    def dossier(self, listing, reports):
+        figi = lambda isin: research_mod.openfigi.parse_mapping(fixture("openfigi_mapping.json")[0], isin)  # noqa: E731
+        with (
+            mock.patch.object(research_mod.openfigi, "map_isin", figi),
+            mock.patch.dict("os.environ", {"SEC_USER_AGENT": ""}),
+            mock.patch.object(research_mod.yahoo, "listing", lambda isin: listing),
+            mock.patch.object(research_mod.yahoo, "fundamentals", lambda symbol: reports),
+        ):
+            return research().security_dossier(ISIN, ["fundamentals"])["sections"]["fundamentals"]
+
     def test_unavailable(self):
-        with mock.patch.object(research_mod.openfigi, "map_isin", lambda isin: research_mod.openfigi.parse_mapping(fixture("openfigi_mapping.json")[0], isin)), mock.patch.dict("os.environ", {"SEC_USER_AGENT": ""}):
-            s = research().security_dossier(ISIN, ["fundamentals"])["sections"]
-        self.assertEqual(s["fundamentals"]["status"], "unavailable")
-        self.assertIn("SEC_USER_AGENT", s["fundamentals"]["reason"])
+        for listing, reports in ((None, self.REPORTS), ({"symbol": "X.DE", "name": "X"}, [])):
+            section = self.dossier(listing, reports)
+            self.assertEqual(section["status"], "unavailable")
+            self.assertIn("SEC_USER_AGENT", section["reason"])  # the SEC answer stays when there is nothing better
+
+    def test_annual_reports_stand_in_and_say_what_they_replace(self):
+        section = self.dossier({"symbol": "X.DE", "name": "X"}, self.REPORTS)
+        self.assertEqual(section["status"], "ok")
+        self.assertIn("yahoo", section["source"])
+        self.assertIn("SEC_USER_AGENT", section["instead_of"]["reason"])
+        latest = section["data"]["latest"]
+        self.assertEqual((latest["revenue_growth_yoy_pct"], latest["operating_margin_pct"], latest["net_debt"], latest["net_debt_to_free_cash_flow_years"]), (10.0, 20.0, 240.0, 2.0))
+        self.assertEqual((latest["dividends_of_free_cash_flow_pct"], latest["dividends_of_net_income_pct"]), (50.0, 40.0))
 
 
 class Valuation(unittest.TestCase):

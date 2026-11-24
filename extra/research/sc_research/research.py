@@ -21,7 +21,7 @@ from . import charts, metrics, sc
 from . import universe as universe_lists
 from .cache import Cache
 from .provenance import Unavailable, now_iso, section
-from .providers import cboe, ecb, edgar, gdelt, openfigi
+from .providers import cboe, ecb, edgar, gdelt, openfigi, yahoo
 
 ALL_SECTIONS = (
     "quote",
@@ -171,9 +171,29 @@ class Research:
             doc, fetched = self._cached(f"sec:subs:{reg['cik']}", edgar.SUBMISSIONS_TTL, lambda: edgar.submissions(reg["cik"]))
             return edgar.recent_filings(doc), fetched
 
+        def annual_reports() -> tuple[Any, float]:
+            def fetch() -> dict[str, Any]:
+                listing = yahoo.listing(isin)
+                reports = yahoo.fundamentals(listing["symbol"]) if listing else []
+                if not reports:
+                    raise Unavailable("no annual reports for this security at Yahoo Finance")
+                return {
+                    "symbol": listing["symbol"],
+                    "annual_reports": reports,
+                    "latest": yahoo.summary(reports),
+                    "note": "Annual figures as reported, about four fiscal years, no quarters and no filings. For banks and insurers free cash flow says little: judge a dividend by dividends_of_net_income_pct.",
+                }
+
+            return self._cached(f"yahoo:fund:{isin}", yahoo.FUNDAMENTALS_TTL, fetch)
+
         out = {}
         if "fundamentals" in want:
             out["fundamentals"] = section("sec-edgar:companyfacts (+ecb fx for valuation)", facts)
+            if out["fundamentals"]["status"] != "ok":  # no SEC registrant (most European companies) or SEC not reachable
+                fallback = section("yahoo-finance:fundamentals-timeseries (unofficial, annual reports only)", annual_reports)
+                if fallback["status"] == "ok":
+                    fallback["instead_of"] = {"source": out["fundamentals"]["source"], "reason": out["fundamentals"].get("reason") or out["fundamentals"].get("error")}
+                    out["fundamentals"] = fallback
         if "filings" in want:
             out["filings"] = section("sec-edgar:submissions", filings)
         return out

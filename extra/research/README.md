@@ -55,6 +55,7 @@ hides the others.
 |---|---|---|---|
 | Scalable via `sc` | account, quotes, charts, news, transactions | session (`sc login`) | the CLI's own rate limits apply |
 | [OpenFIGI](https://www.openfigi.com/api) | ISIN to ticker, exchange, name | optional `OPENFIGI_API_KEY` | 25 requests/min without a key |
+| Yahoo Finance (unofficial) | annual reports of about four years where SEC EDGAR has none (most European companies); daily closes for paper trading and the lab | none | no documented limits; can change or stop without notice |
 | [SEC EDGAR](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) | XBRL fundamentals (us-gaap and ifrs-full), filings | **`SEC_USER_AGENT` required** | SEC fair access: name and contact address in the User-Agent; at most 10 requests/s |
 | [ECB Data Portal](https://data.ecb.europa.eu/help/api/overview) | EUR reference FX, key rates | none | |
 | [GDELT DOC 2.0](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/) | worldwide news coverage | none | about one request every 5 seconds |

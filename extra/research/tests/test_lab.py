@@ -294,6 +294,11 @@ class ReportsTest(unittest.TestCase):
         self.assertEqual([r["as_of"] for r in reports], ["2022-12-31", "2023-12-31"])
         self.assertEqual((reports[1]["revenue"], reports[1]["dividends_paid"], reports[1]["currency"]), (1100e6, 50e6, "EUR"))
         self.assertNotIn("dividends_paid", reports[0])
+        self.assertIsNone(yahoo.summary(reports[:1]))
+        self.assertEqual(yahoo.summary(reports)["revenue_growth_yoy_pct"], 10.0)
+        bank = [{"as_of": "2023-12-31", "revenue": 10.0}, {"as_of": "2024-12-31", "revenue": 12.0, "net_income": 4.0, "free_cash_flow": -3.0, "dividends_paid": 2.0, "total_debt": 9.0, "cash": 1.0}]
+        latest = yahoo.summary(bank)
+        self.assertEqual((latest["dividends_of_net_income_pct"], latest["dividends_of_free_cash_flow_pct"], latest["net_debt"], latest["net_debt_to_free_cash_flow_years"]), (50.0, None, 8.0, None))
 
     def test_a_report_counts_only_once_it_is_public_and_needs_a_year_before(self) -> None:
         full = {"operating_income": 220e6, "net_income": 150e6, "free_cash_flow": 120e6, "eps": 1.5, "shares": 100e6, "total_debt": 300e6, "cash": 100e6, "dividends_paid": 50e6}
