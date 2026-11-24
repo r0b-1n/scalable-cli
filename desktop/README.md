@@ -76,6 +76,12 @@ Type-check and build the frontend on its own:
 npm run build       # tsc && vite build
 ```
 
+On Windows with the GNU Rust toolchain (`x86_64-pc-windows-gnu`), MinGW's `bin` directory has to
+be on `PATH`: without `dlltool` and `windres` the build stops in a dependency or in the app's
+build script. A debug build of `src-tauri` then still fails at link time (`export ordinal too
+large`, the library is also built as a DLL) and `cargo test` exits before running a test; use
+`cargo check` for a quick check and `cargo build --release` for a binary that runs.
+
 ## Run against the local mock backend
 
 The repo ships a full local mock of the Scalable API, so the app can be exercised without a real
