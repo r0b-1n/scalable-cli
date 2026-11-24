@@ -47,6 +47,14 @@ SCENARIOS: dict[str, dict[str, Any]] = {
         "about": "Everything falls 25%: momentum-trend buys nothing; the ranks do not move, so it sells nothing either.",
         "strategy": "momentum-trend", "changes": {"*": -25}, "days": 45, "hold": HELD, "expect": {"buy": False, "sell": []},
     },
+    "hold-keeps-a-fallen-leader": {
+        "about": "One holding loses 15% alone and drops in the ranking: momentum-hold keeps it, its only exit is 25% below the purchase price.",
+        "strategy": "momentum-hold", "changes": {HELD: -15}, "days": 30, "hold": HELD, "expect": {"sell": []},
+    },
+    "hold-stop": {
+        "about": "One holding loses 40% alone: momentum-hold proposes to sell it, 25% below the purchase price is its exit.",
+        "strategy": "momentum-hold", "changes": {HELD: -40}, "days": 30, "hold": HELD, "expect": {"sell": [HELD]},
+    },
     "dividend-as-is": {
         "about": "The market as it is: dividend rates from annual reports and proposes at most one buy, nothing to sell.",
         "strategy": "dividend", "changes": {}, "days": 45, "hold": None, "expect": {"max_buys": 1, "sell": []},
