@@ -1046,6 +1046,37 @@ of 100):
   if the order limits grow with it. Whether they should is a question of how much one order
   may lose, not one the replay answers.
 
+### What gives the account its edge back
+
+The same comparison with one thing changed at a time (`sc-lab monkeys --limits`, `--buys`,
+`--park`; the draws play under the same account). Draws beaten of 100, by return and by
+Sharpe (Europe · eurozone fetched last · US 3):
+
+| account | momentum-trend | rotation without the correlation rule | momentum-defensive |
+|---|---|---|---|
+| `reinvest_profits`, 250 EUR an order (as above) | 20, 100 · 52, 100 · 48, 100 | 63, 99 · 70, 100 · 89, 96 | 0, 100 · 22, 100 · 0, 100 |
+| ... three buys a run | the same | the same | the same |
+| ... 500 EUR an order (1,000 a day, 3,000 a week) | 87, 100 · 70, 100 · 91, 100 | 87, 99 · 87, 98 · 96, 100 | 9, 100 · 61, 100 · 62, 100 |
+| ... 1,000 EUR an order (2,000 a day, 6,000 a week) | 95, 100 · 85, 97 · 99, 100 | 94, 100 · 85, 97 · 99, 100 | 83, 100 · 84, 100 · 93, 100 |
+| fixed budget, idle cash in the MSCI World | 86, 46 · 51, 10 · 87, 81 | 62, 29 · 44, 2 · 60, 27 | 58, 0 · 48, 1 · 78, 2 |
+| budget and limits grow with the account | 100, 100 · 99, 100 · 91, 99 | 99, 99 · 83, 98 · 95, 100 | 84, 100 · 75, 100 · 100, 100 |
+
+- The size of an order is the bottleneck, not the number of buys: the momentum templates
+  already buy twice a run and the executor allows two orders a day, so a third buy changes
+  nothing. Doubling the order to 500 EUR brings momentum-trend back in front of 70 to 91
+  draws, 1,000 EUR in front of 85 to 99.
+- A fixed larger order is a blunt tool: with 1,000 EUR an order the first 2,000 EUR sit in
+  two stocks, far from the 10 % a position the limits were meant to keep. What the growing
+  account does (first line from the bottom) is keep an order at an eighth of the account
+  whatever its size.
+- Leaving the budget fixed and keeping the idle cash in a world ETF brings the return of
+  momentum-trend to the middle or upper part of the draws and gives up the smooth ride: the
+  cash was the cushion. For momentum-defensive it defeats the purpose.
+- Not built: an option that lets the order limits follow the account (an order as a share of
+  the strategy's account). It is the setting under which every result in this document was
+  measured, and it raises what one order can lose as the account grows; that is for the owner
+  to decide.
+
 ## What the agent does on its own account
 
 In the paper runs the agent did two things the playbook does not ask for: it left out leaders
