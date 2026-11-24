@@ -1128,7 +1128,7 @@ The last line by decade (fixed budget, 60 draws, beaten by return), next to mome
   choice (never below 74), laggards a coin that lands on either side; the correlation rule,
   which helps the rotation, does not help here.
 - How much hangs on the start day: the same replay begun in other years and run to the end
-  of 2025 (`sc-lab monkeys --window`), fixed budget, draws beaten of 60 by return:
+  of 2025 (`sc-lab monkeys --account fixed --starts 2008 2011 2014 2017 2020`), fixed budget, draws beaten of 60 by return:
 
   | start | | Europe | eurozone | US 1 | US 2 | US 3 |
   |---|---|---:|---:|---:|---:|---:|

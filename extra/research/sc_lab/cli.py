@@ -39,7 +39,7 @@ def job(spec: dict[str, Any]) -> list[dict[str, Any]]:
         for strategy in spec["strategies"]:
             policy = Policy(strategy, **params.get(strategy, {}))
             result = run(lens, policy, start, end, budget=params.get("budget", policy.budget), sell_delay=spec["sell_delay"], limits=params.get("limits"), park=params.get("park"), compound=params.get("compound", False), slippage_pct=params.get("slippage_pct", 0.0))
-            rows.append({"kind": spec["kind"], "phase": spec["phase"], "seed": spec.get("seed"), "sample": spec.get("sample"), "strategy": strategy, "variant": variant, **result})
+            rows.append({"kind": spec["kind"], "phase": spec["phase"], "window": spec.get("window"), "seed": spec.get("seed"), "sample": spec.get("sample"), "strategy": strategy, "variant": variant, **result})
     return rows
 
 
@@ -235,6 +235,25 @@ def monkeys(by_universe: dict[str, list[dict[str, Any]]]) -> str:
     return "\n".join(out + [f"| {name} | " + " | ".join(cells) + " |" for name, cells in lines.items()])
 
 
+def starts(by_start: dict[str, dict[str, list[dict[str, Any]]]]) -> str:
+    """Markdown: one line per start and rule, universes as columns; a cell is the draws beaten by return, by Sharpe.
+
+    For rules whose result hangs on the day they begin: the same replay from several starts.
+    """
+    universes = list(next(iter(by_start.values())))
+    out = ["| start | rule | " + " | ".join(universes) + " |", "|---|---|" + "---:|" * len(universes)]
+    for start, by_universe in by_start.items():
+        names = list(dict.fromkeys(r["variant"] for rows in by_universe.values() for r in rows if not r["variant"].startswith(DRAW)))
+        for name in names:
+            cells = []
+            for rows in by_universe.values():
+                draws = [r for r in rows if r["variant"].startswith(DRAW)]
+                r = next((r for r in rows if r["variant"] == name), None)
+                cells.append("–" if not r else f"{sum(r['cagr_pct'] > d['cagr_pct'] for d in draws)}, {sum(r['sharpe'] > d['sharpe'] for d in draws)}")
+            out.append(f"| {start if name == names[0] else ''} | {name} | " + " | ".join(cells) + " |")
+    return "\n".join(out)
+
+
 def _compound(returns: list[float]) -> float:
     """% a year of a list of yearly returns in %."""
     total = 1.0
@@ -330,6 +349,7 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--park", help='where idle cash rests, draws included: "index" or a benchmark, e.g. msci_world')
     m.add_argument("--phase", default="two_decades_2005_25", choices=list(world.PHASES))
     m.add_argument("--window", nargs=2, metavar=("FROM", "TO"), help="instead of --phase: any stretch, e.g. 2011-01-01 2025-12-31; for rules whose result hangs on the day they start")
+    m.add_argument("--starts", type=int, nargs="+", metavar="YEAR", help="instead of --phase: the replay begun on 1 January of each of these years and run to the end of 2025, one line per start and rule")
     m.add_argument("--out", type=Path, help="write every row as JSON")
     w = sub.add_parser("walkforward", help="each year, follow the candidate that did best over the years before: is choosing by replay worth anything?")
     w.add_argument("--slot", default="momentum-trend", choices=SLOTS)
@@ -382,14 +402,18 @@ def main(argv: list[str] | None = None) -> int:
         variants = {name: (args.slot, {**mine[name], **more}) for name in args.only or [n for n, p in mine.items() if p.get("rank") != "random"]}
         account = {"compound": {"growing": True, "reinvest": "budget", "fixed": False}[args.account], "park": args.park, "limits": {k: float(v) for k, v in (item.split("=") for item in args.limits)}}
         variants |= {f"{DRAW}{k}": ("momentum-trend", {**known[args.control], "draw": k}) for k in range(1, args.draws + 1)}
+        windows = [[f"{year}-01-01", "2025-12-31"] for year in args.starts] if args.starts else [args.window]
         by_universe = {}
         for name, path in zip(args.data, real_paths):  # one replay per job; a pool per universe, each worker loads it once
-            specs = [{"kind": "real", "phase": args.phase, "window": args.window, "paths": [str(path)], "variants": {v: {**account, slot: p}}, "strategies": [slot], "sell_delay": 1} for v, (slot, p) in variants.items()]
+            specs = [{"kind": "real", "phase": args.phase, "window": window, "paths": [str(path)], "variants": {v: {**account, slot: p}}, "strategies": [slot], "sell_delay": 1} for window in windows for v, (slot, p) in variants.items()]
             with ProcessPoolExecutor() as pool:
                 by_universe[name] = [row for rows in pool.map(job, specs) for row in rows]
         if args.out:
             args.out.write_text(json.dumps(by_universe, indent=1), encoding="utf-8")
-        print(monkeys(by_universe))
+        if args.starts:
+            print(starts({str(year): {name: [r for r in rows if r["window"] == window] for name, rows in by_universe.items()} for year, window in zip(args.starts, windows)}))
+        else:
+            print(monkeys(by_universe))
         return 0
     if args.cmd == "walkforward":
         if not have:

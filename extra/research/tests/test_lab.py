@@ -11,7 +11,7 @@ from unittest import mock
 from sc_lab import data, world
 from sc_lab.backtest import Lens, run
 from sc_lab.candidates import BY_SLOT, CANDIDATES
-from sc_lab.cli import calendar, leaderboard, monkeys, pivot, scoreboard, walk_forward
+from sc_lab.cli import calendar, leaderboard, monkeys, pivot, scoreboard, starts, walk_forward
 from sc_lab.policy import BASELINE, VARIANTS, Policy
 
 
@@ -161,6 +161,8 @@ class TournamentTest(unittest.TestCase):
         lines = monkeys({"a": rows}).splitlines()
         self.assertEqual(lines[2], "| random draws | 10.5 (2.0 to 19.0) / 1.05 |")
         self.assertEqual(lines[3], "| rule | 15.5 / 0.35 (15, 3 of 20) |")
+        by_start = starts({"2008": {"a": rows}, "2011": {"a": rows + [{"variant": "other", "cagr_pct": 0.0, "sharpe": 9.0}]}}).splitlines()
+        self.assertEqual(by_start[2:], ["| 2008 | rule | 15, 3 |", "| 2011 | rule | 15, 3 |", "|  | other | 0, 20 |"])
 
     def test_the_rank_exit_can_spare_the_winners(self) -> None:
         all_of_them, losers = self.play("leaders_no_filter"), self.play("leaders_no_filter", exit_rank_max_gain_pct=0)
