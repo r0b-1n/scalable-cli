@@ -18,6 +18,36 @@ sc-lab fetch --universe sp500 --exclude us us2 --name us3              # the res
 sc-lab walkforward --data real us # each year, follow the algorithm with the best record: does choosing work?
 ```
 
+## The short version
+
+Four universes of today's index members (Europe, and three samples of the S&P 500 that share
+no stock; the third was fetched last and used only to check), 2005–2025, budget growing with
+the account. Median of 12 replays on a random 70 % of each universe: % a year / maximum
+drawdown / Sharpe, and in how many of the 12 the rule beat the index of its universe.
+
+| rule | Europe | US 1 | US 2 | US 3 (holdout) | more return than random picks in | more return per risk in |
+|---|---:|---:|---:|---:|---:|---:|
+| strongest fifth, sold by rank | 16.7 / -43 / 0.91 (12) | 14.6 / -59 / 0.65 (2) | 12.7 / -55 / 0.64 (0) | 18.8 / -47 / 0.82 (11) | 2 of 4 | 2 of 4 |
+| ... without correlated names (momentum-trend) | 18.2 / -35 / 1.00 (12) | 15.3 / -50 / 0.72 (4) | 15.8 / -57 / 0.72 (3) | 18.3 / -43 / 0.85 (6) | 3 of 4 | 3 of 4 |
+| strongest fifth, out when the world market is weak | 13.9 / -26 / 0.96 (10) | 18.6 / -33 / 0.93 (7) | 12.8 / -29 / 0.71 (0) | 22.5 / -39 / 1.04 (12) | 2 of 4 | 4 of 4 |
+| ... without correlated names (momentum-defensive) | 11.9 / -19 / 1.02 (1) | 18.4 / -36 / 1.00 (7) | 13.7 / -29 / 0.81 (0) | 20.1 / -38 / 1.02 (11) | 3 of 4 | 4 of 4 |
+| eight random stocks, held | 11.8 / -66 / 0.65 (2) | 27.1 / -60 / 0.88 (9) | 13.7 / -51 / 0.68 (0) | 13.2 / -53 / 0.69 (0) | – | – |
+| random stocks, rotated by the same rules | 9.9 / -36 / 0.71 (0) | 8.0 / -40 / 0.52 (0) | 9.7 / -38 / 0.61 (0) | 12.2 / -34 / 0.76 (0) | 0 of 4 | 2 of 4 |
+| buy the dip | 4.4 / -26 / 0.42 (0) | 7.2 / -35 / 0.50 (0) | 7.8 / -33 / 0.53 (0) | 12.1 / -37 / 0.73 (0) | 0 of 4 | 1 of 4 |
+
+- Whether picking leaders earns more than picking at random depends on the universe: yes in
+  two or three of four. The 27 % of the random picks in US 1 is a lottery ticket (a sample with
+  Nvidia), which is the point of a control.
+- Leaving when the world market is below its 200-day average gives more return per risk than
+  random picks in all four universes and cuts the drawdown by a third to a half. That is the
+  best-supported statement in this document.
+- No rule beats the index of its own universe everywhere, and every number here is flattered
+  by using today's index members.
+- Dip buying and rotating without a reason to pick fail everywhere.
+
+The rest of the document is how these numbers came about, what was tried and dropped, and what
+the replay cannot show.
+
 ## What is replayed, and what is not
 
 - **Rules, not the model.** A language model cannot be replayed over thousands of days, and on
