@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from sc_research import cli, prices, strategies
+from sc_research import cli, prices, scenario, strategies
 
 
 class StrategiesTest(unittest.TestCase):
@@ -43,6 +43,22 @@ class StrategiesTest(unittest.TestCase):
         strategies.save({"id": "own-idea", "name": "Mine"})
         with self.assertRaises(ValueError):
             strategies.adopt_template("own-idea")
+
+    def test_scenarios_name_shipped_strategies_and_judge_proposals(self):
+        ids = {s["id"] for s in strategies.load_all()}
+        for name, spec in scenario.SCENARIOS.items():
+            self.assertIn(spec["strategy"], ids, name)
+            self.assertTrue(spec["changes"] and spec["about"], name)
+
+        def proposal(side, isin, order_type="market"):
+            return {"side": side, "isin": isin, "order_type": order_type}
+
+        held = scenario.HELD
+        self.assertEqual(scenario.verdict({"buy": False, "sell": [held]}, [proposal("sell", held)]), [])
+        self.assertEqual(scenario.verdict({"buy": True, "sell": []}, [proposal("buy", "DE0007164600")]), [])
+        problems = scenario.verdict({"buy": False, "sell": [held]}, [proposal("buy", "DE0007164600", "limit")])
+        self.assertEqual(len(problems), 3)  # a buy that should not be, the missing sell, an order type that cannot run
+        self.assertEqual(scenario.verdict({"sell": [held]}, [proposal("sell", held), proposal("buy", "DE0007164600")]), [])  # buys not judged here
 
     def test_validate_rejects_bad_input(self):
         ok = {"id": "x", "name": "X"}

@@ -218,6 +218,10 @@ and give it a mock, config and data directory of its own:
 sc-research prices what-if --out /tmp/crash/prices.json --change '*=-25' --change DE000BAY0017=-45 --days 45
 ```
 
+`sc-research scenario list` names ready-made what-if markets with what the playbook calls for
+in each; `sc-research scenario run <name>` builds a throwaway mock for one, runs the strategy's
+agent once and says whether its proposals match. A run costs model usage like any agent run.
+
 `prices sync` uses Yahoo Finance's unofficial, keyless endpoints. They can change or stop
 without notice. Prices are EUR or USD only, and USD is converted at a fixed rate.
 

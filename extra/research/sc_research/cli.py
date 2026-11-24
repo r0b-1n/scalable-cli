@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import agent, prices, scorecard, strategies, universe
+from . import agent, prices, scenario, scorecard, strategies, universe
 from .cache import NullCache
 from .http import HttpError
 from .journal import Journal, data_dir
@@ -56,6 +56,10 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("action", choices=["start", "log"])
     a.add_argument("id", help="start: strategy id; log: run id")
     sub.add_parser("paths", help="where journal, strategies, charts and prices live")
+    sn = sub.add_parser("scenario", help="play a what-if market through one real agent run on a throwaway mock and check its proposals (costs model usage)")
+    sn.add_argument("action", choices=["list", "run"])
+    sn.add_argument("name", nargs="?", help=f"one of: {', '.join(scenario.SCENARIOS)}")
+    sn.add_argument("--keep", action="store_true", help="keep the throwaway environment (journal, run log, prices) for a look")
     p = sub.add_parser("prices", help="real daily closes for the paper-trading mock (--prices-file)")
     p.add_argument("action", choices=["sync", "what-if"], help="what-if: a copy of the prices file with a market that did not happen, for testing the agents")
     p.add_argument("--universe", action="append", choices=[*universe.DYNAMIC, *universe.SOURCES], help="repeatable; default: all")
@@ -99,6 +103,13 @@ def main(argv: list[str] | None = None) -> int:
             result = scorecard.report(r, Journal(), args.strategy) if args.view == "scorecard" else _journal(args)
         elif args.cmd == "run":
             result = agent.run(args.id) if args.action == "start" else agent.read_log(int(args.id))
+        elif args.cmd == "scenario":
+            if args.action == "list":
+                result = {name: spec["about"] for name, spec in scenario.SCENARIOS.items()}
+            elif not args.name:
+                raise ValueError("scenario run needs a name; see `sc-research scenario list`")
+            else:
+                result = scenario.run(args.name, keep=args.keep)
         elif args.cmd == "paths":
             result = {"data_dir": str(data_dir()), "prices_file": str(prices.default_path())}
         elif args.cmd == "prices" and args.action == "what-if":
