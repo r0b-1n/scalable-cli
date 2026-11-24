@@ -2,7 +2,8 @@
  * The Agents screen in a plain browser, for looking at it without the app:
  * `npm run dev`, then http://localhost:1420/preview.html (`?tab=approvals|journal|scorecard|runs`
  * opens another tab, `&row=2` then clicks the second row of its first table, which opens the
- * dialog behind it).
+ * dialog behind it, and `&press=<text>` then presses the button with that text: here every
+ * action is refused, which shows how the dialog reports a failure).
  *
  * Every backend command is answered from `agents.fixture.json`, recorded from
  * paper runs against the local mock. Commands that would change something
@@ -45,6 +46,10 @@ const row = Number(query.get("row"));
 if (row > 0) {
   // After the first answers have rendered. Good enough for a preview; nothing waits on it.
   setTimeout(() => document.querySelectorAll<HTMLElement>("tbody tr")[row - 1]?.click(), 1200);
+}
+const press = query.get("press");
+if (press) {
+  setTimeout(() => [...document.querySelectorAll<HTMLElement>("button")].find((b) => b.textContent?.includes(press))?.click(), 3000);
 }
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
