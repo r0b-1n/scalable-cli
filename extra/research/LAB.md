@@ -584,7 +584,11 @@ The ETF stood 3 % below its 200-day average. In the first run the strategy held 
 agent read the signal with `scan_securities`, rated and proposed nothing and said why. Before
 the second run a test position was bought on the mock: the agent proposed selling all of it
 with the market rule as the reason, noted that the stock itself still led the ranking, and
-`sc-executor run-once` left the proposal pending for the owner. Two runs cost 0.34 USD.
+`sc-executor run-once` left the proposal pending for the owner. Two runs cost 0.34 USD. The other
+branch was run later in a what-if environment, the same closes with the last nine weeks of
+the ETF raised until it stood 6.5 % above its average: the agent called `rank_universe`, rated
+five leaders, left out one whose share costs more than an order and one that moved with a
+better candidate (correlation 0.57), and proposed two buys, which stayed pending (0.51 USD).
 
 All runs so far used the DAX 40. One run of momentum-trend over the whole shipped universe (597
 securities in six slices of the screen, 2026-11-24) also went through: the agent added the
