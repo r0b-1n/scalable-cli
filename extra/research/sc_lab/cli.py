@@ -113,11 +113,15 @@ def calendar(rows: list[dict[str, Any]]) -> str:
             groups.setdefault((row["phase"], row["variant"]), []).append(row)
     for (phase, variant), g in groups.items():
         held = {"index": g[0]["benchmark_yearly_pct"], "S&P 500": g[0].get("sp500_yearly_pct"), "MSCI World": g[0].get("msci_world_yearly_pct")}
-        columns = {**{k: v for k, v in held.items() if v}, **{r["strategy"]: r["yearly_pct"] for r in g if r["buys"]}}
+        played = {r["strategy"]: r["yearly_pct"] for r in g if r["buys"]}
+        columns = {**{k: v for k, v in held.items() if v}, **played}
         years = sorted(g[0]["yearly_pct"])
+        if len(played) > 1:  # equal budgets, set level again every January
+            columns["together"] = {y: fmean(c[y] for c in played.values()) for y in years}
         out += [f"{phase} ({variant}), % per calendar year:", "", "| year | " + " | ".join(columns) + " |", "|---|" + "---:|" * len(columns)]
         out += [f"| {year} | " + " | ".join(f"{c[year]:+.0f}" if year in c else "–" for c in columns.values()) + " |" for year in years]
         out.append("| **worst year** | " + " | ".join(f"{min(c.values()):+.0f}" for c in columns.values()) + " |")
+        out.append("| **% a year** | " + " | ".join(f"{_compound([c[y] for y in years if y in c]):.1f}" for c in columns.values()) + " |")
         out.append("| **years below zero** | " + " | ".join(str(sum(v < 0 for v in c.values())) for c in columns.values()) + " |")
         if held["S&P 500"]:
             ahead = [sum(c[y] > held["S&P 500"][y] for y in years if y in c and y in held["S&P 500"]) for c in columns.values()]

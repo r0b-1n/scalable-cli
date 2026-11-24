@@ -165,47 +165,66 @@ with real money.
 `sc-lab run --phases two_decades_2005_25 --variants v4c --yearly`: Europe, budget and limits
 growing with the account, % per calendar year.
 
-| year | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | dividend |
-|---|---:|---:|---:|---:|---:|---:|
-| 2005 | +36 | +20 | +24 | +39 | +39 | +31 |
-| 2006 | +27 | +4 | +6 | +28 | +12 | +29 |
-| 2007 | +13 | -5 | -3 | +11 | +11 | +27 |
-| 2008 | -40 | -34 | -41 | -25 | +0 | -33 |
-| 2009 | +46 | +23 | -9 | +14 | +14 | +11 |
-| 2010 | +16 | +24 | +20 | +29 | +18 | +5 |
-| 2011 | -8 | +5 | -3 | +5 | +7 | -8 |
-| 2012 | +27 | +14 | +13 | +23 | +22 | +6 |
-| 2013 | +30 | +27 | +21 | +20 | +38 | +23 |
-| 2014 | +8 | +29 | +20 | +1 | +3 | +12 |
-| 2015 | +17 | +13 | +11 | +14 | +16 | +24 |
-| 2016 | +9 | +16 | +10 | +11 | +1 | +10 |
-| 2017 | +19 | +8 | +8 | +56 | +41 | +17 |
-| 2018 | -11 | -0 | -5 | +18 | -7 | -6 |
-| 2019 | +31 | +34 | +31 | +56 | +24 | +26 |
-| 2020 | +7 | +8 | +5 | +48 | +2 | -5 |
-| 2021 | +22 | +40 | +33 | +5 | +7 | +3 |
-| 2022 | -5 | -13 | -14 | -19 | -12 | -16 |
-| 2023 | +25 | +22 | +20 | +20 | +3 | +18 |
-| 2024 | +19 | +33 | +26 | +39 | +50 | +8 |
-| 2025 | +29 | +4 | +8 | +64 | +30 | +46 |
-| **worst year** | -40 | -34 | -41 | -25 | -12 | -33 |
-| **years below zero** | 4 | 4 | 6 | 2 | 2 | 5 |
-| **years ahead of the S&P 500** (of 21) | 11 | – | 4 | 14 | 12 | 7 |
+| year | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | dividend | together |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2005 | +36 | +20 | +24 | +39 | +39 | +31 | +36 |
+| 2006 | +27 | +4 | +6 | +28 | +12 | +29 | +23 |
+| 2007 | +13 | -5 | -3 | +11 | +11 | +27 | +16 |
+| 2008 | -40 | -34 | -41 | -25 | +0 | -33 | -19 |
+| 2009 | +46 | +23 | -9 | +14 | +14 | +11 | +13 |
+| 2010 | +16 | +24 | +20 | +29 | +18 | +5 | +18 |
+| 2011 | -8 | +5 | -3 | +5 | +7 | -8 | +1 |
+| 2012 | +27 | +14 | +13 | +23 | +22 | +6 | +17 |
+| 2013 | +30 | +27 | +21 | +20 | +38 | +23 | +27 |
+| 2014 | +8 | +29 | +20 | +1 | +3 | +12 | +6 |
+| 2015 | +17 | +13 | +11 | +14 | +16 | +24 | +18 |
+| 2016 | +9 | +16 | +10 | +11 | +1 | +10 | +7 |
+| 2017 | +19 | +8 | +8 | +56 | +41 | +17 | +38 |
+| 2018 | -11 | -0 | -5 | +18 | -7 | -6 | +2 |
+| 2019 | +31 | +34 | +31 | +56 | +24 | +26 | +35 |
+| 2020 | +7 | +8 | +5 | +48 | +2 | -5 | +15 |
+| 2021 | +22 | +40 | +33 | +5 | +7 | +3 | +5 |
+| 2022 | -5 | -13 | -14 | -19 | -12 | -16 | -16 |
+| 2023 | +25 | +22 | +20 | +20 | +3 | +18 | +14 |
+| 2024 | +19 | +33 | +26 | +39 | +50 | +8 | +33 |
+| 2025 | +29 | +4 | +8 | +64 | +30 | +46 | +46 |
+| **worst year** | -40 | -34 | -41 | -25 | -12 | -33 | -19 |
+| **% a year** | 13.2 | 11.5 | 7.0 | 19.7 | 14.0 | 9.4 | 14.8 |
+| **years below zero** | 4 | 4 | 6 | 2 | 2 | 5 | 2 |
+| **years ahead of the S&P 500** (of 21) | 11 | – | 4 | 14 | 12 | 7 | 12 |
 
 The same on Europe and both US samples together (367 stocks, `--data real us us2`), last lines
 only:
 
-| | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | dividend |
-|---|---:|---:|---:|---:|---:|---:|
-| **worst year** | -29 | -34 | -41 | -39 | -27 | -36 |
-| **years below zero** | 3 | 4 | 6 | 3 | 5 | 2 |
-| **years ahead of the S&P 500** (of 21) | 17 | – | 4 | 14 | 11 | 13 |
+| | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | dividend | together |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **worst year** | -29 | -34 | -41 | -39 | -27 | -36 | -26 |
+| **% a year** | 16.8 | 11.5 | 7.0 | 21.8 | 18.6 | 16.7 | 19.8 |
+| **years below zero** | 3 | 4 | 6 | 3 | 5 | 2 | 2 |
+| **years ahead of the S&P 500** (of 21) | 17 | – | 4 | 14 | 11 | 13 | 15 |
 
 Both momentum templates are ahead of the S&P 500 in a little more than half of the years in
 either universe. What differs is the bad year: in Europe momentum-defensive never lost more than
 12 % in a calendar year; on the larger universe its worst year is -27 % and momentum-trend's is
 -39 %, worse than the S&P 500's. The years also show what the market exit costs: 2018, 2020 and
 2023 in Europe, when momentum-trend stayed in and the market came back.
+
+**All three together.** The column "together" gives each of the three strategies the same
+budget and sets them level again every January. Per universe, 2005–2025:
+
+| | Europe | US 1 | US 2 | US 3 | S&P 500 |
+|---|---:|---:|---:|---:|---:|
+| % a year | 14.8 | 17.3 | 14.4 | 20.3 | 11.5 |
+| worst calendar year | -19 | -17 | -28 | -15 | -34 |
+| years below zero (of 21) | 2 | 2 | 4 | 3 | 4 |
+| years ahead of the S&P 500 | 12 | 15 | 15 | 14 | – |
+
+Run side by side the three are steadier than most of them alone: in every universe the worst
+year of the mix is milder than that of two of its three members, and in one universe milder
+than all three, because the
+strategies have their bad years at different times (dividend in 2008 and 2020, the momentum
+rules in 2022). The level of the returns carries the caveats of everything above: today's index
+members, and a budget that grows with the account.
 
 ## The momentum playbook, four versions
 

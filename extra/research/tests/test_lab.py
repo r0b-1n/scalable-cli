@@ -243,6 +243,10 @@ class CalendarTest(unittest.TestCase):
         self.assertIn("| year | index | S&P 500 | a |", text)
         self.assertIn("| 2021 | -10 | +20 | -5 |", text)
         self.assertIn("| **worst year** | -10 | +10 | -5 |", text)
+        both = calendar([row("a", {"2020": 30.0, "2021": -5.0}), row("b", {"2020": 10.0, "2021": 15.0})])
+        self.assertIn("| year | index | S&P 500 | a | b | together |", both)
+        self.assertIn("| 2021 | -10 | +20 | -5 | +15 | +5 |", both)
+        self.assertIn("| **% a year** |", both)
         self.assertIn("| **years ahead of the S&P 500** (of 2) | 0 | – | 1 |", text)
 
 
