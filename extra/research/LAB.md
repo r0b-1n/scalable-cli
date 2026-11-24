@@ -1194,6 +1194,21 @@ The last line by decade (fixed budget, 60 draws, beaten by return), next to mome
   2008 and 2011, US 1 from 2014). Ahead of more than half the draws in 19 of 25 cells against
   20 of 25 for the hold rule: the weak cells move, they do not go away. Not adopted; with the
   correlation rule on top it swings more, not less.
+- On the fairest data (the whole S&P 500 with join dates and departed members, see "Only
+  from the day it joined the index"), fixed budget, % a year and baskets beaten of 30 by
+  return:
+
+  | start | median basket | held with a 25 % stop | the weakest, held the same way | rotation | S&P 500 |
+  |---|---:|---:|---:|---:|---:|
+  | 2005 | 10.3 | 20.5 (30) | 9.3 (6) | 7.8 (2) | 11.5 |
+  | 2011 | 13.7 | 11.6 (6) | 14.2 (17) | 9.7 (0) | 15.0 |
+  | 2016 | 13.9 | 41.5 (29) | 22.8 (29) | 14.5 (17) | 14.0 |
+
+  The hold rule is first or last among the baskets, never in between, and from two of the
+  three starts the weakest stocks held the same way do about as well: it behaves like one
+  more basket with a wide spread, as a single purchase must. What the table does settle is
+  the comparison it was made for: on a fixed budget it earns more than the rotation from all
+  three starts, and the rotation is below nearly every basket.
 - Shipped as the template `momentum-hold`, disabled like every template. It is for an
   account that keeps the fixed budget; with limits that follow the account the rotation is
   the better rule. The lab replays it as the candidate `leaders_hold_stop25`
