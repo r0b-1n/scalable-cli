@@ -220,10 +220,13 @@ def monkeys(by_universe: dict[str, list[dict[str, Any]]]) -> str:
 
     The first line is the draws: median % a year (5th to 95th percentile) / median Sharpe.
     A candidate's cell is % a year / Sharpe and, in brackets, how many of the draws it beat
-    by return and by Sharpe.
+    by return and by Sharpe. The last lines are the yardsticks bought once and held: the
+    equal-weight index of the universe, the S&P 500 and the MSCI World, % a year and the draws
+    they beat. They are fully invested from the first day, whatever the account of the draws.
     """
     names = list(dict.fromkeys(r["variant"] for rows in by_universe.values() for r in rows if not r["variant"].startswith(DRAW)))
-    lines: dict[str, list[str]] = {name: [] for name in ["random draws", *names]}
+    yardsticks = {"benchmark_pct": "index of the universe, held", "sp500_pct": "S&P 500, held", "msci_world_pct": "MSCI World, held"}
+    lines: dict[str, list[str]] = {name: [] for name in ["random draws", *names, *yardsticks.values()]}
     for rows in by_universe.values():
         draws = [r for r in rows if r["variant"].startswith(DRAW)]
         cagr, n = sorted(r["cagr_pct"] for r in draws), len(draws)
@@ -231,8 +234,12 @@ def monkeys(by_universe: dict[str, list[dict[str, Any]]]) -> str:
         for name in names:
             r = next((r for r in rows if r["variant"] == name), None)
             lines[name].append("–" if not r else f"{r['cagr_pct']:.1f} / {r['sharpe']:.2f} ({sum(r['cagr_pct'] > d['cagr_pct'] for d in draws)}, {sum(r['sharpe'] > d['sharpe'] for d in draws)} of {n})")
+        for key, label in yardsticks.items():
+            total = draws[0].get(key)
+            held = None if total is None else _cagr(total, draws[0]["days"])
+            lines[label].append("–" if held is None else f"{held:.1f} ({sum(held > d['cagr_pct'] for d in draws)} of {n})")
     out = ["| rule | " + " | ".join(by_universe) + " |", "|---|" + "---:|" * len(by_universe)]
-    return "\n".join(out + [f"| {name} | " + " | ".join(cells) + " |" for name, cells in lines.items()])
+    return "\n".join(out + [f"| {name} | " + " | ".join(cells) + " |" for name, cells in lines.items() if set(cells) != {"–"}])
 
 
 def starts(by_start: dict[str, dict[str, list[dict[str, Any]]]]) -> str:
