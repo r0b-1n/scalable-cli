@@ -1163,6 +1163,23 @@ The last line by decade (fixed budget, 60 draws, beaten by return), next to mome
   ordinary ones. Begun in 2017 it makes the eurozone cell worse (0 of 60): a later purchase of the
   leaders of that universe did no better than an early one. Over
   the fifteen cells buying quarterly is better seven times and worse six. Not adopted.
+- Neither does selling by rank only what has not gained (`rotate_losers`: the cost of a
+  loser goes back into the fixed budget, a winner is kept). Over twenty years it equals the
+  hold rule (64 · 88 · 88 · 100 · 95 of 100). By start year, draws beaten of 60 by return,
+  held with a stop · losers rotated:
+
+  | start | Europe | eurozone | US 1 | US 2 | US 3 |
+  |---|---:|---:|---:|---:|---:|
+  | 2008 | 50 · 50 | 48 · 57 | 19 · 20 | 50 · 19 | 59 · 59 |
+  | 2011 | 56 · 55 | 59 · 60 | 39 · 39 | 40 · 16 | 36 · 52 |
+  | 2014 | 38 · 47 | 53 · 24 | 42 · 2 | 58 · 55 | 60 · 50 |
+  | 2017 | 60 · 60 | 28 · 56 | 54 · 55 | 57 · 57 | 23 · 13 |
+  | 2020 | 38 · 58 | 4 · 57 | 60 · 60 | 58 · 60 | 1 · 50 |
+
+  It repairs the start of 2020 completely and breaks three cells that were fine (US 2 from
+  2008 and 2011, US 1 from 2014). Ahead of more than half the draws in 19 of 25 cells against
+  20 of 25 for the hold rule: the weak cells move, they do not go away. Not adopted; with the
+  correlation rule on top it swings more, not less.
 - Shipped as the template `momentum-hold`, disabled like every template. It is for an
   account that keeps the fixed budget; with limits that follow the account the rotation is
   the better rule. The lab replays it as the candidate `leaders_hold_stop25`

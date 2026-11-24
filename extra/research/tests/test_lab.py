@@ -162,6 +162,14 @@ class TournamentTest(unittest.TestCase):
         self.assertEqual(lines[2], "| random draws | 10.5 (2.0 to 19.0) / 1.05 |")
         self.assertEqual(lines[3], "| rule | 15.5 / 0.35 (15, 3 of 20) |")
 
+    def test_the_rank_exit_can_spare_the_winners(self) -> None:
+        all_of_them, losers = self.play("leaders_no_filter"), self.play("leaders_no_filter", exit_rank_max_gain_pct=0)
+        never = self.play("leaders_no_filter", exit_rank_max_gain_pct=-100)  # nothing has lost that much
+        reason = "no longer among the leaders"
+        self.assertGreater(all_of_them["exits"][reason], losers["exits"].get(reason, 0))
+        self.assertGreater(losers["exits"].get(reason, 0), 0)
+        self.assertEqual(never["exits"].get(reason, 0), 0)
+
     def test_the_very_top_can_be_left_out_and_the_calendar_can_be_the_filter(self) -> None:
         from sc_lab.backtest import View
 

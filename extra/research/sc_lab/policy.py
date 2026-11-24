@@ -42,6 +42,7 @@ NEUTRAL = {
     "min_return_1m_pct": None,
     "max_move_pct": None,  # news-event: skip if the price already moved this much on the news
     "min_vs_sma_200d_pct": None,  # buy only this far above the 200-day average
+    "exit_rank_max_gain_pct": None,  # the rank exit sells only positions that gained less than this: winners are kept
     "skip_top_pct": None,  # ... but not among the very best this many percent: the one-off rockets
     "entry_rank_pct": None,  # buy only among the best this many percent of the universe by the ranking metric
     "exit_rank_pct": None,  # sell once a position is no longer among them
@@ -167,7 +168,8 @@ class Policy:
                 reason = "profit target"
             if not reason and self.p["trail_pct"] is not None and price <= pos.peak * (1 - self.p["trail_pct"] / 100):
                 reason = "trailing stop"
-            if not reason and self.p["exit_rank_pct"] is not None and self._rank_pct(v, isin) >= self.p["exit_rank_pct"]:
+            keep = p["exit_rank_max_gain_pct"] is not None and price >= pos.price * (1 + p["exit_rank_max_gain_pct"] / 100)
+            if not reason and not keep and self.p["exit_rank_pct"] is not None and self._rank_pct(v, isin) >= self.p["exit_rank_pct"]:
                 reason = "no longer among the leaders"
             if reason:
                 out.append((isin, reason))

@@ -121,6 +121,12 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     "leaders_hold": _c(exit_rank_pct=None),
     "leaders_hold_diverse": _c(exit_rank_pct=None, max_correlation=0.4),
     "leaders_exit90_diverse": _c(exit_rank_pct=90, max_correlation=0.4),
+    # --- between rotating and holding: sell by rank only what has not gained (its cost goes back into the budget)
+    "rotate_losers": _c(exit_rank_max_gain_pct=0),
+    "rotate_losers_diverse": _c(exit_rank_max_gain_pct=0, max_correlation=0.4),
+    "rotate_below_25": _c(exit_rank_max_gain_pct=25),
+    "rotate_below_100": _c(exit_rank_max_gain_pct=100),
+    "rotate_losers_stop25": _c(exit_rank_max_gain_pct=0, stop_pct=25),
     # --- the hold rule with another way to choose what is bought
     "hold_6m": _c(exit_rank_pct=None, stop_pct=25, rank="return_6m_pct"),
     "hold_12_1": _c(exit_rank_pct=None, stop_pct=25, rank="return_12_1_pct"),
