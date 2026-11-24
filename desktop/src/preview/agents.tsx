@@ -1,7 +1,8 @@
 /**
  * The Agents screen in a plain browser, for looking at it without the app:
  * `npm run dev`, then http://localhost:1420/preview.html (`?tab=approvals|journal|scorecard|runs`
- * opens another tab).
+ * opens another tab, `&row=2` then clicks the second row of its first table, which opens the
+ * dialog behind it).
  *
  * Every backend command is answered from `agents.fixture.json`, recorded from
  * paper runs against the local mock. Commands that would change something
@@ -39,12 +40,19 @@ mockIPC((command, args) => {
   }
 });
 
+const query = new URLSearchParams(location.search);
+const row = Number(query.get("row"));
+if (row > 0) {
+  // After the first answers have rendered. Good enough for a preview; nothing waits on it.
+  setTimeout(() => document.querySelectorAll<HTMLElement>("tbody tr")[row - 1]?.click(), 1200);
+}
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <LanguageProvider>
       <ToastProvider>
         <main className="mx-auto max-w-6xl p-8">
-          <Agents initialTab={(new URLSearchParams(location.search).get("tab") as Tab | null) ?? "strategies"} />
+          <Agents initialTab={(query.get("tab") as Tab | null) ?? "strategies"} />
         </main>
       </ToastProvider>
     </LanguageProvider>
