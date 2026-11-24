@@ -285,9 +285,13 @@ def propose_trade(
     "pending"; a separate process checks budget and limits and the account owner approves (every sell
     and anything outside the limits needs their approval). Buy needs exactly one of amount (EUR) or
     shares; sell needs shares. Only whole shares can be ordered, so an amount below the price of one
-    share is refused. One open proposal per strategy and security."""
+    share is refused. Only market orders can be executed so far; other order types are refused.
+    One open proposal per strategy and security."""
     _call(strategies.load, strategy_id)
     isin = _call(_check_isin, isin)
+    if order_type != "market":
+        # The executor previews and submits market orders only; any other proposal could never be approved.
+        raise ToolError(f"order_type {order_type!r} cannot be executed yet: propose a market order (the owner sees the price in the preview before approving)")
     for label, value in (("amount", amount), ("shares", shares), ("limit_price", limit_price), ("stop_price", stop_price)):
         if value is not None and not DECIMAL_RE.fullmatch(value):
             raise ToolError(f"{label} must be a positive decimal, got {value!r}")

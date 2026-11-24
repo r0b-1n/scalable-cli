@@ -111,7 +111,7 @@ class Server(unittest.TestCase):
         self.assertEqual(proposal.structured_content["order_placed"], False)
         duplicate = self.call("propose_trade", {"strategy_id": sid, "side": "buy", "isin": isin, "amount": "250", "rationale": "again"})
         self.assertIn("open proposal", duplicate.content[0].text)
-        for bad in ({"amount": "--confirm"}, {"strategy_id": "nope", "amount": "1"}, {"side": "sell", "amount": "1"}, {"amount": "200"}):  # 200 EUR is less than one share
+        for bad in ({"amount": "--confirm"}, {"strategy_id": "nope", "amount": "1"}, {"side": "sell", "amount": "1"}, {"amount": "200"}, {"amount": "250", "order_type": "limit", "limit_price": "200"}):  # 200 EUR is less than one share; limit orders cannot be executed yet
             result = self.call("propose_trade", {"strategy_id": sid, "side": "buy", "isin": "DE0007164600", "rationale": "x", **bad})
             self.assertTrue(result.is_error, bad)
         journal = self.call("get_journal", {"strategy_id": sid}).structured_content
