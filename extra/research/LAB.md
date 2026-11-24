@@ -922,14 +922,14 @@ Every exit rule in the lab, by decade, draws beaten of 100 by return and by Shar
 | loss brake on the account, -25 % | 99, 100 · 97, 97 · 63, 60 · 90, 98 | 76, 79 · 50, 15 · 0, 0 · 88, 27 |
 | no exit, buy only in a calm market | 91, 99 · 97, 87 · 11, 11 · 91, 97 | 79, 93 · 65, 32 · 51, 41 · 93, 50 |
 
-- No exit is ahead of most draws in all four universes in the second decade. Every one of
-  them holds in 2005-2015 except in US 2 here and there.
+- No exit is ahead of most draws in all four universes in the second decade. By return per
+  risk nearly every one holds in 2005-2015, US 2 being the weak spot there too.
 - Waiting four weekly reviews looks like the answer (first decade kept, second decade ahead in
   three universes by return), but waiting two or three is worse than not waiting at all. A
   rule that only works at one setting is not a rule; not adopted, as before.
 - US 2 defeats every exit in 2016-2025: 0 to 10 draws beaten by return, by all of them.
-- The loss brake costs least in the second decade among the rules that still protect in the
-  first, and it is still behind the plain rotation of momentum-trend there.
+- Apart from that one setting, the loss brake costs least in the second decade among the
+  rules that still protect in the first, and it is still behind the plain rotation of momentum-trend there.
 
 The second decade had no fall that lasted. Any rule that sells into a fall is paid only when
 the fall goes on, and nothing tried here can tell the two kinds apart in advance.
