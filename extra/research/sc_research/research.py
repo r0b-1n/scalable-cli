@@ -392,6 +392,51 @@ class Research:
         """Deduplicated ISINs of several universes, in order."""
         return list(dict.fromkeys(isin for name in names for isin in self.universe(name)))
 
+    def rank(self, isins: list[str], held: list[str], *, top_pct: float = 20, keep_pct: float = 60, max_share_eur: float | None = None) -> dict[str, Any]:
+        """The whole universe ranked by 1-year return: breadth, the leaders, and where `held` stands.
+
+        Rank 1 is the highest return. `leaders` are the best `top_pct` percent; a position is still
+        among the better `keep_pct` percent while its rank is at most `keep_rank`. Securities
+        without a year of data are not ranked. The universe is scanned in slices of 100, like
+        `screen`, so the calls to the broker are spread out.
+        """
+        rows: list[dict[str, Any]] = []
+        dear: set[str] = set()
+        above = with_trend = 0
+        for at in range(0, len(isins), 100):
+            part = self.screen(isins[at : at + 100], {}, max_share_eur)
+            rows += part["passed"]
+            dear.update(part.get("one_share_above_max_order") or [])
+            above, with_trend = above + part["above_sma_200d_count"], with_trend + part["with_trend_data"]
+        ranked = sorted((r for r in rows if (r.get("metrics_1y") or {}).get("return_pct") is not None), key=lambda r: r["metrics_1y"]["return_pct"], reverse=True)
+        place = {r["isin"]: n for n, r in enumerate(ranked, start=1)}
+
+        def line(r: dict[str, Any]) -> dict[str, Any]:
+            m = r["metrics_1y"]
+            return {
+                "rank": place[r["isin"]],
+                "isin": r["isin"],
+                "name": r.get("name"),
+                "return_1y_pct": round(m["return_pct"], 1),
+                "vs_sma_200d_pct": None if m.get("vs_sma_200d_pct") is None else round(m["vs_sma_200d_pct"], 1),
+                "below_high_pct": None if m.get("below_high_pct") is None else round(m["below_high_pct"], 1),
+                "one_share_above_max_order": r["isin"] in dear,
+            }
+
+        by_isin = {r["isin"]: r for r in ranked}
+        return {
+            "generated_at": now_iso(),
+            "universe_size": len(isins),
+            "ranked": len(ranked),
+            "above_sma_200d_count": above,
+            "with_trend_data": with_trend,
+            "above_sma_200d_pct": round(above / with_trend * 100, 1) if with_trend else None,
+            "leaders": [line(r) for r in ranked[: int(len(ranked) * top_pct / 100)]],
+            "keep_rank": int(len(ranked) * keep_pct / 100),
+            "held": [line(by_isin[i]) if i in by_isin else {"isin": i, "rank": None} for i in held],
+            "guidance": GUIDANCE,
+        }
+
     def correlations(self, isin: str, others: list[str]) -> dict[str, Any]:
         """How closely `isin` has moved with each of `others`: correlation of returns over the last six months (1y charts)."""
         isin = _check_isin(isin)

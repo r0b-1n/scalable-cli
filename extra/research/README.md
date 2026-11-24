@@ -28,6 +28,7 @@ plain **JSON CLI** for scripts.
 | `get_gamma_exposure` | dealer gamma exposure by strike and expiry with a heatmap SVG. **US-listed only**, delayed data | CBOE |
 | `list_strategies` | the owner's strategies: criteria, playbook, budget, limits | local |
 | `screen_universe` | a strategy's universe against its criteria, paged; also the share of the slice above its 200-day average, the 1-year return of every scanned security for ranking, and the securities of which one share costs more than the strategy's order limit | `sc` |
+| `rank_universe` | a strategy's whole universe ranked by 1-year return in one call: breadth, the best fifth, the rank below which a position is no longer among the better 60 %, and the rank of every position | `sc` |
 | `get_journal` | earlier ratings, theses, proposals and positions for a strategy or ISIN | local |
 | `get_correlations` | how closely a candidate has moved with a strategy's positions over six months | `sc` |
 | `get_scorecard` | how earlier orders and ratings turned out, against an MSCI World ETF | local, `sc` |

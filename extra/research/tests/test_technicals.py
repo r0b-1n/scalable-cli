@@ -130,6 +130,19 @@ class ResearchTechnicals(unittest.TestCase):
         self.assertEqual(gamma["data"]["call_wall"], 110.0)
         self.assertTrue(Path(gamma["data"]["chart_file"]).exists())
 
+    def test_rank_counts_the_whole_universe_and_places_positions(self):
+        r = research()
+        isins = [f"US{n:09d}7" for n in range(250)]  # three slices of the screen
+        with mock.patch.object(research_mod.ecb, "fx_rates", lambda c: research_mod.ecb.parse_fx(fixture("ecb_exr.csv"))):
+            out = r.rank(isins, [isins[0], "DE0000000001"], max_share_eur=200.0)
+        self.assertEqual((out["universe_size"], out["ranked"], out["with_trend_data"]), (250, 250, 250))
+        self.assertEqual((len(out["leaders"]), out["keep_rank"]), (50, 150))
+        self.assertEqual([x["rank"] for x in out["leaders"]], list(range(1, 51)))
+        self.assertTrue(all(x["one_share_above_max_order"] for x in out["leaders"]))  # 231 USD a share, 200 EUR an order
+        self.assertEqual(out["held"][1], {"isin": "DE0000000001", "rank": None})
+        self.assertIsNotNone(out["held"][0]["rank"])
+        self.assertIn(out["above_sma_200d_pct"], (0.0, 100.0))  # one fixture chart for every ISIN
+
     def test_correlation_uses_common_dates_and_needs_enough_of_them(self):
         day = dt.datetime(2026, 1, 1, tzinfo=dt.UTC)
         up = [(day + dt.timedelta(days=i), 100.0 * (1 + 0.01 * (i % 3))) for i in range(60)]

@@ -59,6 +59,7 @@ class Server(unittest.TestCase):
                 "get_gamma_exposure",
                 "list_strategies",
                 "screen_universe",
+                "rank_universe",
                 "get_journal",
                 "get_scorecard",
                 "get_correlations",
@@ -118,6 +119,11 @@ class Server(unittest.TestCase):
         self.assertEqual(journal["proposals"][0]["status"], "pending")
         self.assertEqual(journal["ratings"][0]["thesis"], "trend intact")
         self.assertEqual(journal["orders"], [])
+        ranking = self.call("rank_universe", {"strategy_id": sid}).structured_content
+        self.assertEqual(ranking["ranked"], ranking["with_trend_data"])
+        self.assertEqual(len(ranking["leaders"]), int(ranking["ranked"] * 0.2))
+        self.assertEqual([x["rank"] for x in ranking["leaders"][:3]], [1, 2, 3])
+        self.assertEqual((ranking["keep_rank"], ranking["held"]), (int(ranking["ranked"] * 0.6), []))  # nothing executed, nothing held
         moves = self.call("get_correlations", {"strategy_id": sid, "isin": isin, "also": ["DE0007164600", "NOT-AN-ISIN"]}).structured_content
         self.assertEqual(moves["correlations"], {"DE0007164600": 1.0, "NOT-AN-ISIN": None})  # the fixture has one chart for every ISIN
         card = self.call("get_scorecard", {"strategy_id": sid}).structured_content

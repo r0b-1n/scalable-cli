@@ -181,7 +181,8 @@ Steps:
 1. list_strategies() for budget, limits and current positions; get_journal(strategy_id="{sid}")
    for earlier ratings, theses and proposals; get_scorecard(strategy_id="{sid}") for how earlier
    ratings turned out; get_market_context() for the backdrop.
-2. screen_universe(strategy_id="{sid}") slice by slice until next_offset is null.
+2. screen_universe(strategy_id="{sid}") slice by slice until next_offset is null; where the playbook
+   names rank_universe, call rank_universe(strategy_id="{sid}") instead and skip the slices.
 3. Shortlist at most five candidates. For each: get_security_dossier, get_technical_analysis and,
    for US-listed names, get_gamma_exposure. Chart technique and gamma are supporting evidence only.
 4. record_rating for every shortlisted security, with thesis, kill criteria and sources.

@@ -176,6 +176,22 @@ def screen_universe(strategy_id: str, offset: int = 0, limit: int = 100) -> dict
 
 
 @mcp.tool(annotations=READ)
+def rank_universe(strategy_id: str) -> dict[str, Any]:
+    """Rank a strategy's whole universe by 1-year return in one call, exactly: market breadth
+    (above_sma_200d_pct, from counts over the whole universe), the leaders (the best fifth, rank 1 =
+    highest return, with one_share_above_max_order marking what the strategy cannot buy), keep_rank
+    (a position is among the better 60% while its rank is at most this) and the rank of every
+    position of the strategy in `held` (rank null: not enough data). Use it instead of adding up
+    the slices of screen_universe by hand. The first call of a run scans every security and can
+    take a minute or two."""
+    strategy = _call(strategies.load, strategy_id)
+    r = research()
+    targets = _call(r.universes, strategy["universe"])
+    held = [p["isin"] for p in journal().positions(strategy_id)]
+    return {**_call(r.rank, targets, held, max_share_eur=strategy["limits"]["max_order_eur"]), "strategy_id": strategy_id}
+
+
+@mcp.tool(annotations=READ)
 def get_journal(strategy_id: str | None = None, isin: str | None = None, limit: int = 20) -> dict[str, Any]:
     """Memory of earlier runs: past ratings with thesis and kill criteria, trade proposals with their
     status, executed orders, and (with strategy_id) the strategy's positions and recent runs. Read it
