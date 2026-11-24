@@ -1119,6 +1119,14 @@ The last line by decade (fixed budget, 60 draws, beaten by return), next to mome
   89 · 100 · 91; 25 %: 74 · 89 · 88 · 100 · 91; 35 %: 77 · 89 · 89 · 100 · 91; 50 %: 87 ·
   98 · 89 · 100 · 63; no stop: 76 · 99 · 91 · 100 · 54. Anything from 15 to 35 % does the
   same; only in US 3 does it matter that there is a stop at all.
+- What is bought matters less than that it is kept. The same rule choosing differently, draws
+  beaten by return (Europe · eurozone · US 1 · US 2 · US 3): by 6-month return 81 · 90 · 100 ·
+  100 · 76; by 12-month return without the last month 62 · 77 · 89 · 100 · 83; without
+  correlated names 38 · 77 · 90 · 100 · 89; without the market filter 74 · 85 · 88 · 100 · 71;
+  best tenth or best half instead of best fifth: no difference, the strongest are bought first
+  either way. Buying the weakest instead: 88 · 4 · 67 · 64 · 100. Leaders are the steady
+  choice (never below 74), laggards a coin that lands on either side; the correlation rule,
+  which helps the rotation, does not help here.
 - Shipped as the template `momentum-hold`, disabled like every template. It is for an
   account that keeps the fixed budget; with limits that follow the account the rotation is
   the better rule. The lab replays it as the candidate `leaders_hold_stop25`

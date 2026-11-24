@@ -121,6 +121,14 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     "leaders_hold": _c(exit_rank_pct=None),
     "leaders_hold_diverse": _c(exit_rank_pct=None, max_correlation=0.4),
     "leaders_exit90_diverse": _c(exit_rank_pct=90, max_correlation=0.4),
+    # --- the hold rule with another way to choose what is bought
+    "hold_6m": _c(exit_rank_pct=None, stop_pct=25, rank="return_6m_pct"),
+    "hold_12_1": _c(exit_rank_pct=None, stop_pct=25, rank="return_12_1_pct"),
+    "hold_top10": _c(exit_rank_pct=None, stop_pct=25, entry_rank_pct=10),
+    "hold_top50": _c(exit_rank_pct=None, stop_pct=25, entry_rank_pct=50),
+    "hold_diverse": _c(exit_rank_pct=None, stop_pct=25, max_correlation=0.4),
+    "hold_any_market": _c(exit_rank_pct=None, stop_pct=25, regime=None),
+    "hold_laggards": _c(exit_rank_pct=None, stop_pct=25, rank="-return_pct"),
     **{f"leaders_hold_stop{n}": _c(exit_rank_pct=None, stop_pct=n) for n in (15, 20, 35, 50)},  # is 25 a lone setting?
     "leaders_hold_stop25": _c(exit_rank_pct=None, stop_pct=25),  # plus a small screen: the momentum-hold template
     # --- the three that held best against 100 random draws in both decades, combined
