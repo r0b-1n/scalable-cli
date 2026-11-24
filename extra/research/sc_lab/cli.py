@@ -27,7 +27,7 @@ def job(spec: dict[str, Any]) -> list[dict[str, Any]]:
     if spec["kind"] == "real":
         _real = _real or Lens(world.load_real(*map(Path, spec["paths"])))
         lens = _real
-        start, end = world.window(lens.world, *world.PHASES[spec["phase"]])
+        start, end = world.window(lens.world, *(spec.get("window") or world.PHASES[spec["phase"]]))
         if spec.get("sample"):  # a random part of the universe: how much hangs on a few names
             isins = sorted(lens.world.securities)
             lens = lens.subset(sorted(random.Random(spec["sample"]).sample(isins, round(len(isins) * spec["share"]))))
@@ -329,6 +329,7 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--buys", type=int, help="buys per run for the candidates (shipped: 2 for momentum, else 1); the executor's max_orders_per_day caps it, see --limits")
     m.add_argument("--park", help='where idle cash rests, draws included: "index" or a benchmark, e.g. msci_world')
     m.add_argument("--phase", default="two_decades_2005_25", choices=list(world.PHASES))
+    m.add_argument("--window", nargs=2, metavar=("FROM", "TO"), help="instead of --phase: any stretch, e.g. 2011-01-01 2025-12-31; for rules whose result hangs on the day they start")
     m.add_argument("--out", type=Path, help="write every row as JSON")
     w = sub.add_parser("walkforward", help="each year, follow the candidate that did best over the years before: is choosing by replay worth anything?")
     w.add_argument("--slot", default="momentum-trend", choices=SLOTS)
@@ -383,7 +384,7 @@ def main(argv: list[str] | None = None) -> int:
         variants |= {f"{DRAW}{k}": ("momentum-trend", {**known[args.control], "draw": k}) for k in range(1, args.draws + 1)}
         by_universe = {}
         for name, path in zip(args.data, real_paths):  # one replay per job; a pool per universe, each worker loads it once
-            specs = [{"kind": "real", "phase": args.phase, "paths": [str(path)], "variants": {v: {**account, slot: p}}, "strategies": [slot], "sell_delay": 1} for v, (slot, p) in variants.items()]
+            specs = [{"kind": "real", "phase": args.phase, "window": args.window, "paths": [str(path)], "variants": {v: {**account, slot: p}}, "strategies": [slot], "sell_delay": 1} for v, (slot, p) in variants.items()]
             with ProcessPoolExecutor() as pool:
                 by_universe[name] = [row for rows in pool.map(job, specs) for row in rows]
         if args.out:

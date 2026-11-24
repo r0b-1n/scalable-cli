@@ -1127,6 +1127,28 @@ The last line by decade (fixed budget, 60 draws, beaten by return), next to mome
   either way. Buying the weakest instead: 88 · 4 · 67 · 64 · 100. Leaders are the steady
   choice (never below 74), laggards a coin that lands on either side; the correlation rule,
   which helps the rotation, does not help here.
+- How much hangs on the start day: the same replay begun in other years and run to the end
+  of 2025 (`sc-lab monkeys --window`), fixed budget, draws beaten of 60 by return:
+
+  | start | | Europe | eurozone | US 1 | US 2 | US 3 |
+  |---|---|---:|---:|---:|---:|---:|
+  | 2008 | held with a 25 % stop | 50 | 48 | 19 | 50 | 59 |
+  | | momentum-trend | 46 | 31 | 0 | 4 | 4 |
+  | 2011 | held with a 25 % stop | 56 | 59 | 39 | 40 | 36 |
+  | | momentum-trend | 59 | 27 | 2 | 4 | 16 |
+  | 2014 | held with a 25 % stop | 38 | 53 | 42 | 58 | 60 |
+  | | momentum-trend | 50 | 37 | 3 | 22 | 47 |
+  | 2017 | held with a 25 % stop | 60 | 28 | 54 | 57 | 23 |
+  | | momentum-trend | 50 | 48 | 4 | 35 | 60 |
+  | 2020 | held with a 25 % stop | 38 | 4 | 60 | 58 | 1 |
+  | | momentum-trend | 55 | 39 | 49 | 39 | 59 |
+
+  Begun in 2008, 2011 or 2014 the hold rule is ahead of more than half the draws in 14 of 15
+  cells. Begun in 2017 or 2020 it is ahead in 6 of 10 and near the very bottom in three: over
+  six or nine years eight stocks bought in the same weeks are one bet, and a bad start is not
+  repaired, because nothing is replaced unless it falls 25 %. The rotation is steadier over
+  those short stretches (ahead in 9 of 10) and worse over the long ones (4 of 15). The hold
+  rule needs the years its playbook names as its horizon.
 - Shipped as the template `momentum-hold`, disabled like every template. It is for an
   account that keeps the fixed budget; with limits that follow the account the rotation is
   the better rule. The lab replays it as the candidate `leaders_hold_stop25`
