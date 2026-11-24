@@ -308,6 +308,10 @@ class ReportsTest(unittest.TestCase):
         self.assertEqual(days[at], "2024-04-01")  # the first day on or after 30 March, 90 days after the balance sheet date
         self.assertEqual((facts["revenue_growth_yoy_pct"], facts["operating_margin_pct"], facts["net_debt"], facts["dividend_per_share"]), (10.0, 20.0, 200.0, 0.5))
         self.assertEqual((facts["free_cash_flow_ttm"], facts["shares_outstanding_m"], facts["quarters_of_shrinking_revenue"]), (120.0, 100.0, 0))
+        self.assertFalse(facts["financial"])
+        bank = {k: v for k, v in full.items() if k not in ("operating_income", "free_cash_flow")}
+        ((_, facts),) = world.facts_from_reports([reports[0], {"as_of": "2023-12-31", "revenue": 1100e6, **bank}], days)
+        self.assertEqual((facts["financial"], facts["operating_margin_pct"], facts["eps_ttm"]), (True, None, 1.5))
 
 
 class BenchmarkTest(unittest.TestCase):

@@ -63,45 +63,45 @@ lets budget and order limits grow with the account (`--variants v4c`). Histories
 | phase | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | quality-value | dividend | news-event |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | bull | +70 / -9 | – | – | +53 / -10 | +46 / -10 | +69 / -11 | +56 / -9 | +6 / -14 |
-| bear | -35 / -47 | – | – | -7 / -17 | -12 / -15 | -16 / -30 | -12 / -24 | -1 / -6 |
-| crash_v | +26 / -33 | – | – | +11 / -32 | +1 / -22 | +29 / -28 | +16 / -18 | +9 / -11 |
-| sideways | +15 / -16 | – | – | +3 / -19 | -2 / -21 | +14 / -19 | +12 / -12 | +9 / -6 |
-| bubble_burst | +5 / -45 | – | – | +30 / -26 | +25 / -17 | +11 / -37 | +10 / -32 | +21 / -7 |
-| rate_shock | +1 / -26 | – | – | +4 / -22 | -5 / -20 | +1 / -25 | +3 / -13 | +4 / -13 |
-| geo_shock | +22 / -22 | – | – | +22 / -22 | +2 / -26 | +20 / -23 | +19 / -21 | -12 / -20 |
+| bear | -35 / -47 | – | – | -7 / -17 | -12 / -15 | -16 / -30 | -10 / -19 | -1 / -6 |
+| crash_v | +26 / -33 | – | – | +11 / -32 | +1 / -22 | +29 / -28 | +9 / -16 | +9 / -11 |
+| sideways | +15 / -16 | – | – | +3 / -19 | -2 / -21 | +14 / -19 | +9 / -11 | +9 / -6 |
+| bubble_burst | +5 / -45 | – | – | +30 / -26 | +25 / -17 | +11 / -37 | +7 / -28 | +21 / -7 |
+| rate_shock | +1 / -26 | – | – | +4 / -22 | -5 / -20 | +1 / -25 | +4 / -12 | +4 / -13 |
+| geo_shock | +22 / -22 | – | – | +22 / -22 | +2 / -26 | +20 / -23 | +15 / -19 | -12 / -20 |
 | rotation | +21 / -9 | – | – | +7 / -14 | +2 / -16 | +31 / -11 | +25 / -10 | +13 / -8 |
 | earnings_storm | +10 / -17 | – | – | +11 / -17 | -6 / -21 | +17 / -20 | +22 / -11 | +33 / -7 |
-| dotcom_bust_2000_03 | -26 / -44 | – | – | -30 / -35 | -23 / -24 | – | -23 / -30 | -57 / -61 |
-| bull_2003_07 | +252 / -14 | – | – | +179 / -16 | +87 / -12 | – | +158 / -8 | +39 / -11 |
-| financial_crisis_2007_09 | -49 / -57 | -43 / -51 | -64 / -68 | -39 / -43 | -5 / -7 | – | -48 / -57 | -3 / -12 |
-| recovery_2009_10 | +96 / -12 | +63 / -13 | +65 / -11 | +49 / -8 | +33 / -9 | – | +5 / -12 | +11 / -14 |
-| euro_crisis_2011_12 | -5 / -27 | +26 / -17 | +12 / -17 | +15 / -12 | +13 / -6 | – | +5 / -26 | -8 / -24 |
-| bull_2012_15 | +90 / -13 | +82 / -7 | +68 / -24 | +43 / -11 | +34 / -11 | – | +67 / -10 | +26 / -12 |
-| sideways_2015_16 | -1 / -22 | +4 / -18 | -2 / -23 | -2 / -8 | +4 / -7 | – | -11 / -23 | -14 / -22 |
-| bull_2017 | +19 / -5 | +8 / -9 | +8 / -7 | +43 / -6 | +33 / -6 | – | +11 / -4 | +23 / -12 |
-| selloff_2018 | -11 / -18 | -0 / -19 | -5 / -15 | -9 / -19 | -15 / -17 | – | -12 / -17 | -10 / -13 |
-| covid_2020 | +6 / -40 | +5 / -33 | +4 / -34 | +22 / -17 | +3 / -6 | – | -26 / -45 | -24 / -34 |
-| bull_2021 | +22 / -7 | +40 / -5 | +33 / -5 | +7 / -6 | +7 / -6 | – | +10 / -8 | +5 / -11 |
-| rate_shock_2022 | -5 / -22 | -13 / -17 | -14 / -17 | -12 / -18 | -12 / -13 | – | +4 / -18 | -13 / -14 |
-| bull_2023_24 | +49 / -10 | +62 / -9 | +51 / -8 | +45 / -8 | +59 / -8 | +8 / -6 | +19 / -8 | +3 / -23 |
-| year_2025 | +29 / -15 | +4 / -23 | +8 / -22 | +28 / -14 | +22 / -6 | +4 / -6 | +58 / -18 | +7 / -11 |
-| reports_2024_25 | +41 / -15 | +26 / -23 | +25 / -22 | +53 / -19 | +40 / -10 | +17 / -6 | +89 / -19 | +18 / -10 |
-| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +728 / -29 | +290 / -14 | +19 / -8 | +265 / -53 | +19 / -45 |
-| tune_2005_15 | +279 / -57 | +163 / -51 | +42 / -68 | +181 / -29 | +180 / -14 | – | +136 / -53 | +40 / -25 |
-| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +465 / -31 | +122 / -15 | +19 / -7 | +102 / -39 | -28 / -55 |
+| dotcom_bust_2000_03 | -26 / -44 | – | – | -30 / -35 | -23 / -24 | – | -15 / -21 | -57 / -61 |
+| bull_2003_07 | +252 / -14 | – | – | +179 / -16 | +87 / -12 | – | +140 / -9 | +39 / -11 |
+| financial_crisis_2007_09 | -49 / -57 | -43 / -51 | -64 / -68 | -39 / -43 | -5 / -7 | – | -29 / -36 | -3 / -12 |
+| recovery_2009_10 | +96 / -12 | +63 / -13 | +65 / -11 | +49 / -8 | +33 / -9 | – | +3 / -5 | +11 / -14 |
+| euro_crisis_2011_12 | -5 / -27 | +26 / -17 | +12 / -17 | +15 / -12 | +13 / -6 | – | +1 / -18 | -8 / -24 |
+| bull_2012_15 | +90 / -13 | +82 / -7 | +68 / -24 | +43 / -11 | +34 / -11 | – | +48 / -9 | +26 / -12 |
+| sideways_2015_16 | -1 / -22 | +4 / -18 | -2 / -23 | -2 / -8 | +4 / -7 | – | +3 / -6 | -14 / -22 |
+| bull_2017 | +19 / -5 | +8 / -9 | +8 / -7 | +43 / -6 | +33 / -6 | – | +13 / -4 | +23 / -12 |
+| selloff_2018 | -11 / -18 | -0 / -19 | -5 / -15 | -9 / -19 | -15 / -17 | – | -10 / -15 | -10 / -13 |
+| covid_2020 | +6 / -40 | +5 / -33 | +4 / -34 | +22 / -17 | +3 / -6 | – | -11 / -29 | -24 / -34 |
+| bull_2021 | +22 / -7 | +40 / -5 | +33 / -5 | +7 / -6 | +7 / -6 | – | +4 / -10 | +5 / -11 |
+| rate_shock_2022 | -5 / -22 | -13 / -17 | -14 / -17 | -12 / -18 | -12 / -13 | – | -9 / -19 | -13 / -14 |
+| bull_2023_24 | +49 / -10 | +62 / -9 | +51 / -8 | +45 / -8 | +59 / -8 | +8 / -6 | +13 / -8 | +3 / -23 |
+| year_2025 | +29 / -15 | +4 / -23 | +8 / -22 | +28 / -14 | +22 / -6 | +4 / -6 | +27 / -10 | +7 / -11 |
+| reports_2024_25 | +41 / -15 | +26 / -23 | +25 / -22 | +53 / -19 | +40 / -10 | +17 / -6 | +71 / -16 | +18 / -10 |
+| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +728 / -29 | +290 / -14 | +19 / -8 | +241 / -40 | +19 / -45 |
+| tune_2005_15 | +279 / -57 | +163 / -51 | +42 / -68 | +181 / -29 | +180 / -14 | – | +125 / -40 | +40 / -25 |
+| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +465 / -31 | +122 / -15 | +19 / -7 | +99 / -29 | -28 / -55 |
 
 Budget growing with the account:
 
 | phase | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | quality-value | dividend | news-event |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +4250 / -34 | +1479 / -22 | +19 / -8 | +673 / -59 | +12 / -53 |
-| tune_2005_15 | +279 / -57 | +163 / -51 | +42 / -68 | +295 / -30 | +404 / -13 | – | +197 / -59 | +43 / -29 |
-| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +922 / -33 | +202 / -22 | +20 / -7 | +103 / -47 | -52 / -61 |
+| two_decades_2005_25 | +1264 / -57 | +877 / -51 | +316 / -68 | +4250 / -34 | +1479 / -22 | +19 / -8 | +556 / -44 | +12 / -53 |
+| tune_2005_15 | +279 / -57 | +163 / -51 | +42 / -68 | +295 / -30 | +404 / -13 | – | +183 / -44 | +43 / -29 |
+| check_2016_25 | +260 / -40 | +271 / -33 | +192 / -34 | +922 / -33 | +202 / -22 | +20 / -7 | +128 / -33 | -52 / -61 |
 
 ## Did the strategies beat the S&P 500 and the MSCI World?
 
 **As shipped, with a fixed budget: no.** Over 2005–2025 the S&P 500 made +877 % in EUR,
-momentum-trend +728 %, momentum-defensive +290 %, dividend +265 %, news-event +19 %.
+momentum-trend +728 %, momentum-defensive +290 %, dividend +241 %, news-event +19 %.
 momentum-trend is well ahead of the MSCI World (+316 %, understated before 2008) and
 momentum-defensive level with it, with less than half and a fifth of its drawdown.
 
@@ -114,7 +114,7 @@ it makes a 20-year comparison lopsided.
 2005–2025 (drawdown -34 %) and momentum-defensive +1,479 % (-22 %), against +877 % for the
 S&P 500 and +1,264 % for the equal-weight index. momentum-trend is ahead of the S&P 500 in both
 halves; momentum-defensive is far ahead in 2005–2015 and behind in 2016–2025 (+202 % against
-+271 %). Dividend (+673 %) and news-event (+12 %) stay behind either way.
++271 %). Dividend (+556 %) and news-event (+12 %) stay behind either way.
 
 How much of that to believe is what the rest of this document is about. In short:
 
@@ -135,39 +135,39 @@ growing with the account, % per calendar year.
 
 | year | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | dividend |
 |---|---:|---:|---:|---:|---:|---:|
-| 2005 | +36 | +20 | +24 | +39 | +39 | +33 |
-| 2006 | +27 | +4 | +6 | +28 | +12 | +32 |
-| 2007 | +13 | -5 | -3 | +11 | +11 | +23 |
-| 2008 | -40 | -34 | -41 | -25 | +0 | -42 |
-| 2009 | +46 | +23 | -9 | +14 | +14 | +21 |
-| 2010 | +16 | +24 | +20 | +29 | +18 | +3 |
+| 2005 | +36 | +20 | +24 | +39 | +39 | +31 |
+| 2006 | +27 | +4 | +6 | +28 | +12 | +29 |
+| 2007 | +13 | -5 | -3 | +11 | +11 | +27 |
+| 2008 | -40 | -34 | -41 | -25 | +0 | -33 |
+| 2009 | +46 | +23 | -9 | +14 | +14 | +11 |
+| 2010 | +16 | +24 | +20 | +29 | +18 | +5 |
 | 2011 | -8 | +5 | -3 | +5 | +7 | -8 |
-| 2012 | +27 | +14 | +13 | +23 | +22 | +21 |
-| 2013 | +30 | +27 | +21 | +20 | +38 | +29 |
-| 2014 | +8 | +29 | +20 | +1 | +3 | +10 |
-| 2015 | +17 | +13 | +11 | +14 | +16 | +19 |
-| 2016 | +9 | +16 | +10 | +11 | +1 | +4 |
-| 2017 | +19 | +8 | +8 | +56 | +41 | +12 |
-| 2018 | -11 | -0 | -5 | +18 | -7 | -8 |
-| 2019 | +31 | +34 | +31 | +56 | +24 | +29 |
-| 2020 | +7 | +8 | +5 | +48 | +2 | -14 |
-| 2021 | +22 | +40 | +33 | +5 | +7 | +9 |
-| 2022 | -5 | -13 | -14 | -19 | -12 | +2 |
-| 2023 | +25 | +22 | +20 | +20 | +3 | +15 |
-| 2024 | +19 | +33 | +26 | +39 | +50 | +23 |
-| 2025 | +29 | +4 | +8 | +64 | +30 | +39 |
-| **worst year** | -40 | -34 | -41 | -25 | -12 | -42 |
-| **years below zero** | 4 | 4 | 6 | 2 | 2 | 4 |
-| **years ahead of the S&P 500** (of 21) | 11 | – | 4 | 14 | 12 | 9 |
+| 2012 | +27 | +14 | +13 | +23 | +22 | +6 |
+| 2013 | +30 | +27 | +21 | +20 | +38 | +23 |
+| 2014 | +8 | +29 | +20 | +1 | +3 | +12 |
+| 2015 | +17 | +13 | +11 | +14 | +16 | +24 |
+| 2016 | +9 | +16 | +10 | +11 | +1 | +10 |
+| 2017 | +19 | +8 | +8 | +56 | +41 | +17 |
+| 2018 | -11 | -0 | -5 | +18 | -7 | -6 |
+| 2019 | +31 | +34 | +31 | +56 | +24 | +26 |
+| 2020 | +7 | +8 | +5 | +48 | +2 | -5 |
+| 2021 | +22 | +40 | +33 | +5 | +7 | +3 |
+| 2022 | -5 | -13 | -14 | -19 | -12 | -16 |
+| 2023 | +25 | +22 | +20 | +20 | +3 | +18 |
+| 2024 | +19 | +33 | +26 | +39 | +50 | +8 |
+| 2025 | +29 | +4 | +8 | +64 | +30 | +46 |
+| **worst year** | -40 | -34 | -41 | -25 | -12 | -33 |
+| **years below zero** | 4 | 4 | 6 | 2 | 2 | 5 |
+| **years ahead of the S&P 500** (of 21) | 11 | – | 4 | 14 | 12 | 7 |
 
 The same on Europe and both US samples together (367 stocks, `--data real us us2`), last lines
 only:
 
 | | index | S&P 500 | MSCI World | momentum-trend | momentum-defensive | dividend |
 |---|---:|---:|---:|---:|---:|---:|
-| **worst year** | -29 | -34 | -41 | -39 | -27 | -28 |
+| **worst year** | -29 | -34 | -41 | -39 | -27 | -36 |
 | **years below zero** | 3 | 4 | 6 | 3 | 5 | 2 |
-| **years ahead of the S&P 500** (of 21) | 17 | – | 4 | 14 | 11 | 10 |
+| **years ahead of the S&P 500** (of 21) | 17 | – | 4 | 14 | 11 | 13 |
 
 Both momentum templates are ahead of the S&P 500 in a little more than half of the years in
 either universe. What differs is the bad year: in Europe momentum-defensive never lost more than
@@ -204,7 +204,7 @@ Mean over the phases without the long windows:
   market in 2007–09. Putting the 200-day exit back keeps the
   drawdown near -25 % and gives up about a third of the return.
 
-- **v4** (shipped, both momentum templates) is v3 without leaders that move together: a
+- **v4** (shipped, both momentum templates, and the same rule in dividend) is v3 without leaders that move together: a
   candidate is skipped when its returns of the last six months correlate above 0.4 with a
   position or with a stronger candidate of the same run. See "Leaders that move together".
 
@@ -615,12 +615,12 @@ account. 2005–2025, return % / maximum drawdown %:
 
 | universe | budget | momentum-trend | momentum-defensive | dividend | index | S&P 500 |
 |---|---|---:|---:|---:|---:|---:|
-| Europe | fixed (v4) | +728 / -29 | +290 / -14 | +265 / -53 | +1264 / -57 | +877 / -51 |
-| Europe | reinvested (v4r) | +822 / -31 | +319 / -13 | +558 / -59 | | |
-| Europe | limits grow too (v4c) | +4250 / -34 | +1479 / -22 | +673 / -59 | | |
-| Europe + US | fixed (v4) | +609 / -35 | +484 / -12 | +361 / -49 | +2334 / -50 | +877 / -51 |
-| Europe + US | reinvested (v4r) | +1269 / -43 | +816 / -12 | +832 / -57 | | |
-| Europe + US | limits grow too (v4c) | +3863 / -52 | +5843 / -43 | +997 / -53 | | |
+| Europe | fixed (v4) | +728 / -29 | +290 / -14 | +241 / -40 | +1264 / -57 | +877 / -51 |
+| Europe | reinvested (v4r) | +822 / -31 | +319 / -13 | +359 / -38 | | |
+| Europe | limits grow too (v4c) | +4250 / -34 | +1479 / -22 | +556 / -44 | | |
+| Europe + US | fixed (v4) | +609 / -35 | +484 / -12 | +527 / -46 | +2334 / -50 | +877 / -51 |
+| Europe + US | reinvested (v4r) | +1269 / -43 | +816 / -12 | +920 / -54 | | |
+| Europe + US | limits grow too (v4c) | +3863 / -52 | +5843 / -43 | +1349 / -56 | | |
 
 Reinvesting alone adds a tenth in Europe and doubles the result on the larger universe. It
 does not get all the way, because 250 EUR orders at two a week cannot keep a grown account
@@ -672,30 +672,37 @@ leaves one stretch where the rules of `quality-value` and the cash-flow cover of
 real figures: May 2024 to December 2025 (`--phases reports_2024_25`). Return % / maximum
 drawdown %, fixed budget:
 
-| universe | index | quality-value | dividend |
-|---|---:|---:|---:|
-| Europe (59 of 72 with reports) | +41 / -15 | +17 / -6 | +89 / -19 |
-| US, first sample (130 of 147) | +19 / -22 | +29 / -28 | +29 / -24 |
-| US, second sample (134 of 148) | +15 / -22 | +9 / -9 | +12 / -24 |
+| universe | index | quality-value | dividend | dividend before the correlation rule |
+|---|---:|---:|---:|---:|
+| Europe (59 of 72 with reports) | +41 / -15 | +17 / -6 | +71 / -16 | +79 / -18 |
+| US, first sample (130 of 147) | +19 / -22 | +29 / -28 | +19 / -16 | +17 / -18 |
+| US, second sample (134 of 148) | +15 / -22 | +9 / -9 | +3 / -16 | +15 / -20 |
 
 - **quality-value** bought 8 to 12 times in 20 months and was 55 to 70 % invested. Against the
   index at the same exposure it is behind in Europe (edge -5 points), ahead in one US sample
   (+16) and level in the other (+1). That is one market phase and a few dozen trades: it says
   the rules produce a sane, small portfolio (Deutsche Börse, Scout24, Inditex, ASML at the
-  start in Europe), not that they work.
-- **dividend** in Europe is a warning, not a result. With real figures its first candidates in
-  May 2024 were ING, Intesa Sanpaolo, AXA, BBVA, BNP Paribas, Allianz and UniCredit: the highest
-  yields, and "free cash flow" that covers them because for a bank or insurer that number means
-  little. European banks then had their best run in decades. The rule did not pick them for a
-  reason that would hold again, and the cover check is blind for financials. The playbook asks
-  the agent to check cover from the cash-flow statement; for banks and insurers it should use
-  the payout ratio of earnings instead.
+  start in Europe), not that they work. Banks and insurers are left out: they report no
+  operating income, and their margins and cash flows do not compare.
+- **dividend** in Europe is one bet, not a result. Its first candidates in May 2024 were Intesa
+  Sanpaolo, ING, AXA, BBVA, Allianz and UniCredit. Banks and insurers are checked by dividends
+  against earnings (at most 60 %) instead of free cash flow, which means little for them, and
+  they pass honestly: high yields, low payouts. European banks then had their best run in
+  decades. A rule that ranks by covered yield buys one industry at a time.
+- That is what the correlation rule of the momentum playbooks is for, and it was tried here:
+  skip a candidate that correlates above 0.4 with a position. Over 2005–2025 it cut the maximum
+  drawdown of the dividend rules in every data set (Europe -53 to -40 %, first US sample -54
+  to -41 %, second -50 to -49 %, synthetic worlds -17 to -15 %) and raised the return in the two
+  US samples (+385 to +515 %, +476 to +547 %) while Europe stayed level (+244 to +241 %). In
+  the 20 months above it cost return in two of three universes. The dividend playbook asks for
+  it now; the evidence is the smaller drawdown, not the return.
 
 The same annual reports are what the agent now gets for European companies, which have no SEC
 filings (see `get_security_dossier`).
 
 ## Dividend tournament
 
+Run before the correlation rule was added to the dividend rules, on payment history alone.
 `sc-lab tournament --slot dividend`: fourteen variations of the dividend rules (yield bands,
 dividend growth, trend and market filters, combined with strength or weakness of the price).
 

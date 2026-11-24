@@ -130,4 +130,6 @@ DIVIDEND: dict[str, dict[str, Any]] = {
     "dividend_laggards": {"rank": "-return_pct", "entry_rank_pct": 40},  # the classic contrarian yield play
     "dividend_flee": {"regime": "trend", "market_exit": True},
 }
+DIVIDEND = {name: {"max_correlation": None, **params} for name, params in DIVIDEND.items()}  # nothing inherits what a later playbook added
+DIVIDEND["dividend_diverse"] = {"max_correlation": 0.4}  # the shipped rule
 BY_SLOT = {"momentum-trend": CANDIDATES, "dividend": DIVIDEND}

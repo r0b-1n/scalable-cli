@@ -28,7 +28,7 @@ BASELINE: dict[str, dict[str, Any]] = {
     "momentum-trend": {"every": 5, "max_buys": 2, "rank": "return_pct", "entry_rank_pct": 20, "exit_rank_pct": 60, "regime": "trend", "market_exit": False, "stop_pct": None, "exit_below_200d_pct": None, "max_correlation": 0.4},
     "momentum-defensive": {"every": 5, "max_buys": 2, "rank": "return_pct", "entry_rank_pct": 20, "exit_rank_pct": 60, "regime": "msci_world", "market_exit": True, "stop_pct": None, "exit_below_200d_pct": None, "max_correlation": 0.4},
     "quality-value": {"every": 5, "max_buys": 1, "max_debt_years": 4, "pe_base": 12, "pe_per_growth_pct": 1.5},
-    "dividend": {"every": 5, "max_buys": 1, "min_yield_pct": 2.5, "max_yield_pct": 7.0, "max_payout_of_fcf": 0.7, "min_growth": 0.95},
+    "dividend": {"every": 5, "max_buys": 1, "min_yield_pct": 2.5, "max_yield_pct": 7.0, "max_payout_of_fcf": 0.7, "max_payout_of_earnings": 0.6, "min_growth": 0.95, "max_correlation": 0.4},
     "news-event": {"every": 1, "max_buys": 1, "stop_pct": 8, "max_hold_days": 20, "min_sentiment": 0.5, "kinds": ("earnings",), "confirmed_only": True, "gap_pct": 5, "regime": "calm"},
 }
 # Shared optional parameters and their neutral values.
@@ -221,13 +221,13 @@ def _momentum_exit(v: View, p: dict[str, Any], pos: Any, m: dict[str, float] | N
 
 
 def _sector_margin(v: View, sector: str) -> float:
-    margins = [f["operating_margin_pct"] for s in v.world.securities.values() if s.sector == sector and (f := v.world.facts_at(s.isin, v.day))]
+    margins = [f["operating_margin_pct"] for s in v.world.securities.values() if s.sector == sector and (f := v.world.facts_at(s.isin, v.day)) and f["operating_margin_pct"] is not None]
     return median(margins)
 
 
 def _quality_entry(v: View, p: dict[str, Any], isin: str, m: dict[str, float]) -> float | None:
     f = _fundamentals(v, isin, m["last"])
-    if not f:  # the playbook skips securities without fundamentals
+    if not f or f.get("financial"):  # the playbook skips securities without fundamentals; margins and cash flow of banks do not compare
         return None
     edge = f["operating_margin_pct"] - _sector_margin(v, v.world.securities[isin].sector)
     solid = f["revenue_growth_yoy_pct"] > 0 and edge > 0 and f["free_cash_flow_ttm"] > 0 and f["debt_years"] < p["max_debt_years"]
@@ -237,7 +237,7 @@ def _quality_entry(v: View, p: dict[str, Any], isin: str, m: dict[str, float]) -
 
 def _quality_exit(v: View, p: dict[str, Any], pos: Any, m: dict[str, float] | None, price: float) -> str | None:
     f = _fundamentals(v, pos.isin, price)
-    if f and (f["free_cash_flow_ttm"] <= 0 or f["debt_years"] > 2 * p["max_debt_years"]):
+    if f and not f.get("financial") and (f["free_cash_flow_ttm"] <= 0 or f["debt_years"] > 2 * p["max_debt_years"]):
         return "broken balance sheet"
     if f and f["quarters_of_shrinking_revenue"] >= 2:
         return "two quarters of shrinking revenue"
@@ -260,7 +260,11 @@ def _paid(v: View, isin: str, day: int) -> tuple[float, float]:
 
 def _dividend_entry(v: View, p: dict[str, Any], isin: str, m: dict[str, float]) -> float | None:
     f = _fundamentals(v, isin, m["last"])
-    if f:
+    if f and f.get("financial"):  # banks and insurers: cover by earnings, and debt is their business
+        covered = 0 < f["dividend_per_share"] <= p["max_payout_of_earnings"] * f["eps_ttm"]
+        stable = f["revenue_growth_yoy_pct"] >= 0
+        y = f["dividend_yield_pct"]
+    elif f:
         covered = 0 < f["dividend_per_share"] <= p["max_payout_of_fcf"] * f["fcf_per_share"]
         stable = f["revenue_growth_yoy_pct"] >= 0 and f["debt_years"] < 5
         y = f["dividend_yield_pct"]
@@ -275,6 +279,8 @@ def _dividend_exit(v: View, p: dict[str, Any], pos: Any, m: dict[str, float] | N
     if any(e.kind == "dividend_cut" for e in v.lens.events(pos.isin, pos.day - 1, v.day)):
         return "dividend cut"
     f = _fundamentals(v, pos.isin, price)
+    if f and f.get("financial"):
+        return "earnings below dividends" if f["dividend_per_share"] > f["eps_ttm"] else None
     if f:
         return "free cash flow below dividends" if f["dividend_per_share"] > f["fcf_per_share"] else None
     recent, before = _paid(v, pos.isin, v.day)
@@ -316,7 +322,7 @@ RULES = {
 # grow with the account, "r" the budget only (see `run`). Earlier momentum playbooks are kept so
 # the comparisons in LAB.md can be repeated: "v1" and "v2" with stops and exits around the
 # 200-day average, "v3" the rank rotation before leaders that move together were left out.
-_V3 = {"momentum-trend": {"max_correlation": None}, "momentum-defensive": {"max_correlation": None}}
+_V3 = {"momentum-trend": {"max_correlation": None}, "momentum-defensive": {"max_correlation": None}, "dividend": {"max_correlation": None}}
 _NO_RANKS = {"max_correlation": None, "entry_rank_pct": None, "exit_rank_pct": None, "stop_pct": 15}
 VARIANTS: dict[str, dict[str, Any]] = {
     "v1": {

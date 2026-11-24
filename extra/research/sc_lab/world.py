@@ -330,8 +330,10 @@ def facts_from_reports(reports: list[dict[str, Any]], days: list[str]) -> list[t
 
     Same fields as the synthetic worlds, in millions. The first report has no year before it
     and is only used for comparison. A report with a gap in what the rules need is skipped.
+    Banks and insurers report no operating income; their facts carry `financial: True` and no
+    margin, and their free cash flow is not a measure of what they can pay.
     """
-    need = ("revenue", "operating_income", "net_income", "free_cash_flow", "eps", "shares")
+    need = ("revenue", "net_income", "eps", "shares")
     facts = []
     for before, report in zip(reports, reports[1:]):
         if any(not report.get(k) for k in ("revenue", "shares")) or any(report.get(k) is None for k in need) or not before.get("revenue"):
@@ -345,9 +347,10 @@ def facts_from_reports(reports: list[dict[str, Any]], days: list[str]) -> list[t
             "revenue_ttm": report["revenue"] / million,
             "revenue_growth_yoy_pct": round((report["revenue"] / before["revenue"] - 1) * 100, 1),
             "quarters_of_shrinking_revenue": 4 if report["revenue"] < before["revenue"] else 0,
-            "operating_margin_pct": round(report["operating_income"] / report["revenue"] * 100, 1),
+            "financial": report.get("operating_income") is None,
+            "operating_margin_pct": None if report.get("operating_income") is None else round(report["operating_income"] / report["revenue"] * 100, 1),
             "net_income_ttm": report["net_income"] / million,
-            "free_cash_flow_ttm": report["free_cash_flow"] / million,
+            "free_cash_flow_ttm": (report.get("free_cash_flow") or 0.0) / million,
             "net_debt": ((report.get("total_debt") or 0.0) - (report.get("cash") or 0.0)) / million,
             "eps_ttm": report["eps"],
             "dividend_per_share": round((report.get("dividends_paid") or 0.0) / report["shares"], 4),
