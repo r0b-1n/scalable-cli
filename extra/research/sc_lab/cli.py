@@ -214,6 +214,7 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--share", type=float, default=0.7, help="part of the universe in each sample")
     t.add_argument("--seeds", type=int, nargs="*", default=[4, 5, 6], help="seeds of the synthetic worlds")
     t.add_argument("--sell-delay", type=int, default=1, help="trading days the owner takes to approve a sell")
+    t.add_argument("--positions", type=int, help="size orders so the budget holds this many positions (shipped limits: 8)")
     t.add_argument("--slippage", type=float, default=0.0, help="percent lost on every fill, buys and sells")
     t.add_argument("--fixed-budget", action="store_true", help="budget and limits as shipped instead of growing with the account")
     t.add_argument("--out", type=Path, help="write every row as JSON")
@@ -246,7 +247,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "tournament":
         known = {**BY_SLOT[args.slot], **(json.loads(args.candidates_file.read_text(encoding="utf-8")) if args.candidates_file else {})}
-        variants = {name: {"compound": not args.fixed_budget, "slippage_pct": args.slippage, args.slot: known[name]} for name in args.only or known}
+        # Order size as a share of the 2,000 EUR budget; the shipped 250 EUR makes eight positions.
+        limits = {"max_order_eur": 2000 / args.positions} if args.positions else None
+        variants = {name: {"compound": not args.fixed_budget, "slippage_pct": args.slippage, "limits": limits, args.slot: known[name]} for name in args.only or known}
         rows = matrix(
             scenarios=list(world.SCENARIOS) if args.seeds else [], phases=[TUNE, CHECK] if have else [], seeds=args.seeds, variants=variants,
             strategies=[args.slot], sell_delay=args.sell_delay, real_paths=real_paths, samples=args.samples if have else 0, share=args.share,

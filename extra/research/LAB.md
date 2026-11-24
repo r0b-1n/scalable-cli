@@ -431,6 +431,24 @@ ranking holds there. It would not hold for small caps or orders outside the main
 monthly run is cheaper to trade and came out ahead here, but on Europe alone it was the worst
 of the market-exit versions, so the weekly schedule stays.
 
+## How many positions
+
+The shipped limits (250 EUR per order on a 2,000 EUR budget) make eight positions.
+`--positions` sizes orders for another number. Both universes together, median of 12 samples,
+% a year / median drawdown:
+
+| positions | momentum-defensive rule | momentum-trend rule | random stocks held |
+|---:|---:|---:|---:|
+| 4 | 22.1 / -43 | 18.7 / -57 | 13.2 / -56 |
+| 8 | 18.7 / -33 | 15.2 / -51 | 17.5 / -51 |
+| 16 | 14.2 / -24 | 14.6 / -44 | 15.4 / -53 |
+| 32 | 9.9 / -18 | 13.9 / -41 | 14.8 / -49 |
+
+Fewer positions mean more return and more drawdown for both rules: the strongest names carry
+the result. The defensive rule suffers most from many positions, for a mechanical reason: with
+two buys a week it needs four weeks to be invested again after a market exit with eight
+positions, and four months with 32. Eight is a sensible middle and stays.
+
 ## Dividend tournament
 
 `sc-lab tournament --slot dividend`: fourteen variations of the dividend rules (yield bands,
