@@ -1,6 +1,7 @@
 import datetime as dt
 import json
 import unittest
+from unittest import mock
 
 from sc_research.http import HttpError, RateLimited
 from sc_research.provenance import Unavailable
@@ -262,6 +263,19 @@ class Gdelt(unittest.TestCase):
         out = gdelt.parse_artlist(raw)
         self.assertEqual(out[0]["seen_utc"], "2026-11-02T18:30:00+00:00")
         self.assertEqual(gdelt.parse_artlist("{}"), [])
+
+    def test_gdelt_is_left_alone_for_a_while_after_a_refusal(self):
+        calls = []
+
+        def refuse(url, **kwargs):
+            calls.append(kwargs)
+            raise gdelt.http.RateLimited(url, 429, "Please limit requests")
+
+        with mock.patch.object(gdelt.http, "get_text", refuse), mock.patch.object(gdelt, "_refused_until", 0.0):
+            for _ in range(3):
+                with self.assertRaises(gdelt.http.RateLimited):
+                    gdelt.articles('"SAP"')
+        self.assertEqual(calls, [{"retries": 0}])  # asked once, without retries; the next two fail at once
         with self.assertRaises(HttpError):
             gdelt.parse_artlist("<html>")
 

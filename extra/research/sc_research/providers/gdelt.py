@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import time
 import urllib.parse
 from typing import Any
 
@@ -12,6 +13,8 @@ from .. import http
 
 URL = "https://api.gdeltproject.org/api/v2/doc/doc"
 TTL = 30 * 60
+PAUSE = 10 * 60  # after a refusal GDELT keeps refusing for minutes; asking again only costs the caller time
+_refused_until = 0.0
 
 _LEGAL_SUFFIX = re.compile(
     r"\b(inc|corp|corporation|co|ltd|plc|ag|se|sa|nv|n\.v|spa|s\.p\.a|kgaa|gmbh|holding|holdings|group|class [a-z])\.?$",
@@ -66,4 +69,11 @@ def articles(query: str, *, days: int = 7, max_records: int = 25) -> list[dict[s
         "maxrecords": str(max(1, min(max_records, 250))),
         "timespan": f"{max(1, min(days, 90))}d",
     }
-    return parse_artlist(http.get_text(f"{URL}?{urllib.parse.urlencode(params)}", retries=1))
+    global _refused_until
+    if time.monotonic() < _refused_until:
+        raise http.RateLimited(URL, 429, "GDELT refused a request a few minutes ago; not asked again yet")
+    try:
+        return parse_artlist(http.get_text(f"{URL}?{urllib.parse.urlencode(params)}", retries=0))
+    except http.RateLimited:
+        _refused_until = time.monotonic() + PAUSE
+        raise
