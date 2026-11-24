@@ -19,7 +19,7 @@ class StrategiesTest(unittest.TestCase):
 
     def test_templates_are_seeded_valid_and_safe(self):
         loaded = strategies.load_all()
-        self.assertEqual({s["id"] for s in loaded}, {"quality-value", "momentum-trend", "momentum-defensive", "dividend", "news-event"})
+        self.assertEqual({s["id"] for s in loaded}, {"quality-value", "momentum-trend", "momentum-defensive", "momentum-hold", "dividend", "news-event"})
         defensive = next(s for s in loaded if s["id"] == "momentum-defensive")
         self.assertIn(prices.REFERENCE[0], defensive["playbook"])  # the paper mock only knows what `prices sync` fetched
         for s in loaded:

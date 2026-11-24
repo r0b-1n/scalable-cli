@@ -1114,8 +1114,10 @@ The last line by decade (fixed budget, 60 draws, beaten by return), next to mome
   80 % is the worst line of the table.
 - With `reinvest_profits` the picture is the same (held with a stop: ahead of 70 to 100 draws
   in the five universes).
-- Not shipped as a template. It is the best candidate for an account that keeps the fixed
-  budget; with limits that follow the account the rotation is the better rule.
+- Shipped as the template `momentum-hold`, disabled like every template. It is for an
+  account that keeps the fixed budget; with limits that follow the account the rotation is
+  the better rule. The lab replays it as the candidate `leaders_hold_stop25`
+  (`sc-lab monkeys --account fixed --only leaders_hold_stop25`), not as a strategy of its own.
 
 ## What the agent does on its own account
 

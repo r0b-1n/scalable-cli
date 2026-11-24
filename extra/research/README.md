@@ -158,7 +158,7 @@ journal (SQLite)                 ratings, proposals, decisions, orders, per-stra
 ```
 
 **Strategies** are JSON files in the data directory, created from the templates in
-`strategies/` (quality-value, momentum-trend, momentum-defensive, dividend, news-event). Each has a budget, limits
+`strategies/` (quality-value, momentum-trend, momentum-defensive, momentum-hold, dividend, news-event). Each has a budget, limits
 (defaults: 250 EUR per order, 500 EUR per day, 1,500 EUR per week, 2 orders per day, 10 %
 portfolio weight per security), a universe (`dax40`, `eurostoxx50`, `sp500`, `nasdaq100`,
 `holdings`, `watchlist`), a schedule, a playbook for the agent, and an approval mode.
@@ -259,7 +259,10 @@ every result. Against 100 draws of eight random stocks from the same universe, m
 is ahead of most of them in both decades on four of five universes. The market exit of
 momentum-defensive cuts the drawdown by a third to a half and paid off in 2005-2015; in
 2016-2025, without a long fall, it earned less than most random draws. The dividend template
-earns less than nearly every draw and offers a smaller drawdown instead; quality-value can be
+earns less than nearly every draw and offers a smaller drawdown instead. With the shipped
+fixed budget the rotation of momentum-trend loses its edge, because what it sells waits in
+cash; momentum-hold buys the same leaders and sells only 25 % below the purchase price, which
+was ahead of most draws on that account in all five universes; quality-value can be
 replayed for 20 months only; news-event has no evidence behind it. The full account, what it changed in the
 playbooks and what it cannot show: [LAB.md](LAB.md). What the strategies do with real ratings
 and orders shows in `sc-research journal scorecard`.

@@ -1,0 +1,12 @@
+{
+  "id": "momentum-hold",
+  "name": "Momentum / Hold",
+  "enabled": false,
+  "approval_mode": "manual",
+  "live_enabled": false,
+  "budget_eur": 2000,
+  "universe": ["dax40", "eurostoxx50", "sp500", "nasdaq100", "holdings", "watchlist"],
+  "schedule": {"days": ["mon"], "times": ["09:30"]},
+  "criteria": {"min_return_1y_pct": 10},
+  "playbook": "Goal: buy the strongest stocks of the universe and keep them. Horizon: years. This playbook is for a fixed budget: it sells little, so little money is left waiting.\nCall rank_universe once: it ranks the whole universe by 1-year return and replaces screen_universe for this strategy. First judge the market by its above_sma_200d_pct, the share of the universe above its 200-day average. Below 50 the broad market is in a downtrend: propose no new buys in this run.\nCandidates are its leaders, the best fifth, strongest first; leave out those marked one_share_above_max_order.\nPrefer trends backed by news or results over unexplained spikes; check the news sections for the reason behind the move.\nA very large rise is not by itself a reason to pass: in replays, leaving out the strongest twentieth of the universe cost return in every universe tested. Pass when the reason for the rise is gone, not because of its size.\nRate 4-5 only for a leader with a plausible driver.\nKill criterion to record: the price is 25% or more below the purchase price of this strategy (get_journal shows shares and cost of each position; cost divided by shares is the purchase price). Nothing else: a position that has dropped out of the leaders is kept. In replays with a fixed budget, selling by rank left the proceeds waiting in cash and earned less than holding on.\nPropose at most two new buys per run, and only while the budget is not fully invested. Review every position of this strategy on each run and propose a sell when the kill criterion has occurred."
+}
