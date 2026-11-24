@@ -44,7 +44,8 @@ list, to the end of 2025:
   shipped it earns less than nearly every basket.
 - **momentum-defensive** pays in a decade with a long fall (2008) and costs in one without.
   It has the smaller drawdowns; from 2016 it earned half of what the index did.
-- **dividend** earns less than random baskets nearly everywhere; **quality-value** can be
+- **dividend** earns a little less than a random basket in four stretches of five and is
+  calmer in three; **quality-value** can be
   replayed for 20 months only; **news-event** has no evidence behind it.
 - **momentum-hold** (buy leaders, keep them) beats the rotation on a fixed budget from every
   start, and is otherwise one basket among baskets: first or last, never in between.
@@ -1466,6 +1467,12 @@ The rotation and four neighbouring settings from six starts, all run to the end 
   buying without the market filter 14.0 · 18.8. Each costs from both starts, so those
   sentences of the playbook stand. A 25 % trailing stop is the one neighbour that does not
   cost from 2011 (17.4) and does from 2016 (18.5).
+- The dividend playbook in the same five stretches (`--slot dividend`), baskets beaten of 30
+  by return, by Sharpe: 13, 14 · 9, 25 · 7, 6 · 14, 17 · 22, 27. Below the median basket by
+  return in four stretches of five, above it by return per risk in three: a basket of its
+  own kind, somewhat calmer and somewhat poorer than a random one. Without the correlation
+  rule and with growing dividends only it is no different (13, 15, 10, 11, 21 and 5, 16, 16,
+  18, 19 by return).
 - So the lead over the whole period is the last six years. Before them the rule was ahead in
   one stretch of three, and only at some settings.
 - Before 2011 the baskets still have a small advantage here (the companies that left before
