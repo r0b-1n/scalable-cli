@@ -344,7 +344,8 @@ export default function Agents({ initialTab = "strategies" }: { initialTab?: Tab
       {
         key: "summary",
         header: a.summary,
-        cell: (r) => <p className="line-clamp-2 max-w-lg text-xs text-text-secondary">{r.summary ?? "—"}</p>,
+        // The agent writes markdown; two clamped lines only need its emphasis marks gone.
+        cell: (r) => <p className="line-clamp-2 max-w-lg text-xs text-text-secondary">{r.summary?.replace(/\*\*/g, "") ?? "—"}</p>,
       },
     ],
     [a, t]
