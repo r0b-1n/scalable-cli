@@ -839,6 +839,31 @@ best fifth holds no uncorrelated name (`entry_rank_pct` 30 or 40 instead of 20, 
 `max_correlation` 0.4, through `--candidates-file`). The median return moves by at most a
 point and a half in every universe, more often down than up. The best fifth stays.
 
+## What the agent does on its own account
+
+In the paper runs the agent did two things the playbook does not ask for: it left out leaders
+whose own trend had broken (far below their high, under their 200-day average), and it was
+wary of the name at the very top of the ranking (Moderna at +658 %). Both can be replayed.
+Median of 12 samples, % a year / Sharpe:
+
+| | Europe | US 1 | US 2 | US 3 |
+|---|---:|---:|---:|---:|
+| plain rotation | 16.7 / 0.91 | 14.6 / 0.65 | 12.7 / 0.64 | 18.8 / 0.82 |
+| ... only leaders above their own 200-day average | 16.2 / 0.89 | 14.5 / 0.65 | 13.3 / 0.67 | 18.8 / 0.82 |
+| ... and within 15 % of their high | 15.0 / 0.84 | 14.4 / 0.65 | 13.1 / 0.66 | 18.7 / 0.84 |
+| ... without the best 5 % of the ranking | 14.8 / 0.83 | 10.1 / 0.54 | 11.7 / 0.60 | 13.8 / 0.68 |
+| with market exit | 13.9 / 0.96 | 18.6 / 0.93 | 12.8 / 0.71 | 22.5 / 1.04 |
+| ... without the best 5 % of the ranking | 12.7 / 0.91 | 9.7 / 0.62 | 10.2 / 0.66 | 15.2 / 0.85 |
+| in the market from November to April only | 12.1 / 0.86 | 8.6 / 0.51 | 6.7 / 0.42 | 11.7 / 0.63 |
+
+- Insisting on an intact trend changes nothing either way: a leader by 1-year return is nearly
+  always above its average anyway. The agent may keep the habit.
+- Leaving out the very top costs 1 to 9 points a year in every universe, with and without the
+  market exit. The names that look too far gone are where much of the return of this rule
+  comes from. Both momentum playbooks now say that a large rise is not by itself a reason to
+  pass.
+- The calendar ("sell in May") is the worst rule tried apart from dip buying.
+
 ## Reinvesting profits
 
 A strategy's budget is a cap on what is invested at cost. By default it never moves: gains are

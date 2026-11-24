@@ -83,6 +83,16 @@ CANDIDATES: dict[str, dict[str, Any]] = {
     "flee_world_buy_daily": _c(regime="msci_world", market_exit=True, every=1, exit_every=5),  # back in the market sooner, same exits
     "flee_world_buy_daily_one": _c(regime="msci_world", market_exit=True, every=1, exit_every=5, max_buys=1),
     "leaders_buy_daily": _c(every=1, exit_every=5),
+    # --- what the agent did unasked in paper runs: leave out leaders whose own trend has broken
+    "leaders_intact": _c(min_vs_sma_200d_pct=0),
+    "leaders_intact_near_high": _c(criteria={"above_sma_200d": True, "max_below_high_pct": 15}),
+    "flee_world_intact": _c(regime="msci_world", market_exit=True, min_vs_sma_200d_pct=0),
+    "flee_world_intact_near_high": _c(regime="msci_world", market_exit=True, criteria={"above_sma_200d": True, "max_below_high_pct": 15}),
+    # --- without the one-off rockets at the very top of the ranking
+    "leaders_skip_top5": _c(skip_top_pct=5, entry_rank_pct=25),
+    "flee_world_skip_top5": _c(regime="msci_world", market_exit=True, skip_top_pct=5, entry_rank_pct=25),
+    # --- the calendar instead of a price: in the market from November to April
+    "leaders_winter": _c(regime="winter", market_exit=True),
     "leaders_brake15": _c(brake_drawdown_pct=15),  # a loss brake on the strategy's own account
     "leaders_brake20": _c(brake_drawdown_pct=20),
     "leaders_brake25": _c(brake_drawdown_pct=25),

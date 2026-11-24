@@ -42,6 +42,7 @@ NEUTRAL = {
     "min_return_1m_pct": None,
     "max_move_pct": None,  # news-event: skip if the price already moved this much on the news
     "min_vs_sma_200d_pct": None,  # buy only this far above the 200-day average
+    "skip_top_pct": None,  # ... but not among the very best this many percent: the one-off rockets
     "entry_rank_pct": None,  # buy only among the best this many percent of the universe by the ranking metric
     "exit_rank_pct": None,  # sell once a position is no longer among them
     "max_hold_days": None,  # sell after this many trading days
@@ -111,6 +112,8 @@ class Policy:
             if p["min_vs_sma_200d_pct"] is not None and m["vs_sma_200d_pct"] < p["min_vs_sma_200d_pct"]:
                 continue
             if p["entry_rank_pct"] is not None and self._rank_pct(v, isin) >= p["entry_rank_pct"]:
+                continue
+            if p["skip_top_pct"] is not None and self._rank_pct(v, isin) < p["skip_top_pct"]:
                 continue
             score = self._entries(v, p, isin, m)
             if score is not None:
@@ -182,6 +185,8 @@ def _correlation(v: View, a: str, b: str, days: int = 126) -> float:
 
 
 def _market_ok(v: View, mode: str, band: float = 0) -> bool:
+    if mode == "winter":  # "sell in May": in the market from November to April only
+        return v.world.days[v.day].month in (11, 12, 1, 2, 3, 4)
     if mode == "breadth":  # what the agent reads from screen_universe: half the universe above its 200-day average
         above = [m["vs_sma_200d_pct"] > 0 for i in v.world.securities if (m := v.m(i))]
         return bool(above) and sum(above) / len(above) * 100 >= 50 - band

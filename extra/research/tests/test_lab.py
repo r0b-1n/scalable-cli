@@ -153,6 +153,18 @@ class TournamentTest(unittest.TestCase):
         self.assertIn("market below its 200-day average", self.play("leaders_flee")["exits"])
         self.assertNotIn("market below its 200-day average", self.play("leaders_12m")["exits"])
 
+    def test_the_very_top_can_be_left_out_and_the_calendar_can_be_the_filter(self) -> None:
+        from sc_lab.backtest import View
+
+        view = View(self.lens, self.world.start + 50, {}, {}, set())
+        usual = list(Policy("momentum-trend", **CANDIDATES["leaders_no_filter"]).entries(view))
+        skipped = list(Policy("momentum-trend", **{**CANDIDATES["leaders_no_filter"], "skip_top_pct": 5, "entry_rank_pct": 25}).entries(view))
+        self.assertTrue(usual and skipped)
+        self.assertNotIn(usual[0], skipped)  # the strongest of all is one of the skipped
+        winter = Policy("momentum-trend", **CANDIDATES["leaders_winter"])
+        months = {self.world.days[d].month for d in range(self.world.start, len(self.world.days)) if list(winter.entries(View(self.lens, d, {}, {}, set())))}
+        self.assertTrue(months and months <= {11, 12, 1, 2, 3, 4})
+
     def test_the_loss_brake_sells_everything_and_pauses(self) -> None:
         plain, braked = self.play("leaders_no_filter"), self.play("leaders_no_filter", brake_drawdown_pct=5, brake_pause_runs=6)
         self.assertNotIn("loss brake", plain["exits"])
