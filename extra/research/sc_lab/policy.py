@@ -46,6 +46,7 @@ NEUTRAL = {
     "max_hold_days": None,  # sell after this many trading days
     "take_profit_pct": None,  # sell this far above the purchase price
     "market_exit": False,  # sell everything once the market filter (`regime`) fails
+    "pick": None,  # a number: among the securities that pass, buy in a random order seeded with it (the agent's own choice among leaders)
     "exit_every": 1,  # review positions only on every n-th trading day, whatever `every` is: buy often, sell rarely
     "market_exit_band_pct": 0,  # ... by this much: the index this far below its 200-day average
 }
@@ -100,7 +101,7 @@ class Policy:
                 continue
             score = self._entries(v, p, isin, m)
             if score is not None:
-                scored.append((score, isin))
+                scored.append((score if p["pick"] is None else random.Random(f"{p['pick']}:{isin}:{v.day}").random(), isin))
         return [isin for _, isin in sorted(scored, reverse=True)]
 
     def exits(self, v: View) -> list[tuple[str, str]]:

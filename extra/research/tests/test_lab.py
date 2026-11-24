@@ -160,6 +160,12 @@ class TournamentTest(unittest.TestCase):
         self.assertLess(patient["sells"], daily["sells"])
         self.assertGreater(patient["buys"], 0)
 
+    def test_any_leader_differs_by_seed_and_stays_within_the_leaders(self) -> None:
+        one, two = self.play("leaders_any_1"), self.play("leaders_any_2")
+        self.assertEqual(one, self.play("leaders_any_1"))
+        self.assertNotEqual(one["return_pct"], two["return_pct"])
+        self.assertIn("no longer among the leaders", one["exits"])  # the rank still decides what is sold
+
     def test_random_control_ignores_prices_and_is_reproducible(self) -> None:
         self.assertEqual(self.play("control_random_hold"), self.play("control_random_hold"))
         self.assertNotIn("no longer among the leaders", self.play("control_random_hold")["exits"])  # only bad news sells

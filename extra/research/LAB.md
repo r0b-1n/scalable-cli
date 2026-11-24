@@ -489,6 +489,32 @@ ranking holds there. It would not hold for small caps or orders outside the main
 monthly run is cheaper to trade and came out ahead here, but on Europe alone it was the worst
 of the market-exit versions, so the weekly schedule stays.
 
+## Which of the leaders
+
+The agent does not buy the strongest stock of the best fifth; it chooses among them by news and
+judgement. The candidates `leaders_any_*` and `flee_world_any_*` buy from the best fifth in a
+random order (four seeds each) and sell by rank as before. Median of 12 samples, % a year, and
+the range of median drawdowns:
+
+| | Europe | US, first sample | US, second sample |
+|---|---:|---:|---:|
+| plain rotation, strongest first | 16.8 | 14.8 | 13.0 |
+| plain rotation, any leader (4 seeds) | 15.1 – 15.6 | 11.4 – 16.5 | 12.2 – 13.9 |
+| with market exit, strongest first | 13.9 | 18.6 | 12.6 |
+| with market exit, any leader (4 seeds) | 12.4 – 13.2 | 11.5 – 15.3 | 11.5 – 12.0 |
+| drawdown with market exit, any leader | -21 to -26 | -27 to -30 | -25 to -27 |
+| eight random stocks held | 11.8 | 27.1 | 13.7 |
+
+- In Europe it costs about a point a year not to take the strongest, and any leader still
+  beats random picks from the whole universe: belonging to the best fifth is what counts.
+- In the first US sample "strongest first" with a market exit (18.6 %) is above all four
+  random orders (11.5 to 15.3 %): part of that result was the luck of the order, which fits
+  its failure to repeat on the second sample.
+- The smaller drawdown of the market exit does not depend on the choice at all.
+
+For the agent this means its choice among leaders can move the result by a few points a year
+in either direction, and the replay cannot say in which. That is what the scorecard is for.
+
 ## Reinvesting profits
 
 A strategy's budget is a cap on what is invested at cost. By default it never moves: gains are

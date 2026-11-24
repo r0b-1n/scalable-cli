@@ -93,6 +93,9 @@ CANDIDATES: dict[str, dict[str, Any]] = {
         criteria={"min_return_1y_pct": 15, "above_sma_50d": True, "min_above_sma_200d_pct": 3, "max_rsi": 75, "max_below_high_pct": 12},
         entry_rank_pct=None, exit_rank_pct=None, max_buys=1, stop_pct=15, exit_below_200d_pct=3, cooldown_days=20,
     ),  # fmt: skip
+    # --- any leader instead of the strongest: how much hangs on the choice within the best fifth
+    **{f"leaders_any_{n}": _c(pick=n) for n in (1, 2, 3, 4)},
+    **{f"flee_world_any_{n}": _c(regime="msci_world", market_exit=True, pick=n) for n in (1, 2, 3, 4)},
     # --- controls
     "control_random_hold": _c(rank="random", regime=None, exit_rank_pct=None),
     "control_random_rotate": _c(rank="random"),
