@@ -1114,6 +1114,11 @@ The last line by decade (fixed budget, 60 draws, beaten by return), next to mome
   80 % is the worst line of the table.
 - With `reinvest_profits` the picture is the same (held with a stop: ahead of 70 to 100 draws
   in the five universes).
+- The 25 % is not a lone setting. Draws beaten by return with the stop at other levels
+  (Europe · eurozone · US 1 · US 2 · US 3): 15 %: 77 · 95 · 89 · 100 · 90; 20 %: 74 · 88 ·
+  89 · 100 · 91; 25 %: 74 · 89 · 88 · 100 · 91; 35 %: 77 · 89 · 89 · 100 · 91; 50 %: 87 ·
+  98 · 89 · 100 · 63; no stop: 76 · 99 · 91 · 100 · 54. Anything from 15 to 35 % does the
+  same; only in US 3 does it matter that there is a stop at all.
 - Shipped as the template `momentum-hold`, disabled like every template. It is for an
   account that keeps the fixed budget; with limits that follow the account the rotation is
   the better rule. The lab replays it as the candidate `leaders_hold_stop25`
