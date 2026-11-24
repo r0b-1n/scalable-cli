@@ -1354,8 +1354,9 @@ joined and the companies that left, `spx_all`), budget and limits growing, to th
 | 2016 | with market exit | 7.5 | 0.45 | -36 |
 | | ... without correlated names (0.4) | 3.1 | 0.26 | -48 |
 
-- The rule costs 2 to 7 points a year in all six comparisons and lowers the return per risk
-  in five. It does not make the drawdown smaller. The account is as invested with it as
+- The rule costs 1.5 to 7 points a year in all six comparisons and lowers the return per risk
+  in five. The drawdown is 1 to 3 points smaller with it twice and 7 to 12 points larger three
+  times. The account is as invested with it as
   without (94 against 97 %), so what it does is replace the leaders that run together, the
   ones that carry a trend, by weaker ones.
 - On the dated DAX it also failed, there by leaving a third of the account uninvested.
