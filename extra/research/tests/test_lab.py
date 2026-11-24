@@ -451,6 +451,26 @@ class BenchmarkTest(unittest.TestCase):
         self.assertEqual((result["fetched"], result["failed"]), (1, []))
         self.assertEqual((item["currency"], item["history"][0][1], item["dividends"][0][1]), ("EUR", 50.0, 0.5))
 
+    def test_departed_members_are_added_with_their_dates_and_reused_tickers_are_dropped(self) -> None:
+        day0 = 1_577_923_200  # 2020-01-02 00:00 UTC
+
+        def get_json(url: str, **_: object) -> dict:
+            if "GONE" in url:
+                raise data.http.HttpError("404 no such symbol")
+            first = day0 + 86_400 * (900 if "REUSED" in url else 0)  # REUSED starts in mid-2022: another company
+            stamps = [first + 86_400 * i for i in range(700)]
+            return {"chart": {"result": [{"meta": {"currency": "EUR", "gmtoffset": 0}, "timestamp": stamps, "indicators": {"quote": [{"close": [10.0] * 700}]}, "events": {}}]}}
+
+        changes = [("2023-03-01", "NEW", "REUSED"), ("2021-06-01", "", "LEFT"), ("2021-06-01", "", "GONE"), ("2021-06-01", "", "STAYS"), ("2020-03-02", "LEFT", ""), ("2009-01-01", "", "EARLY")]
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("sc_research.http.get_json", get_json):
+            path = Path(tmp) / "u.json"
+            path.write_text(json.dumps({"items": {"X": {"name": "stays", "symbol": "STAYS", "history": [["2020-01-02", 1.0]]}}}), encoding="utf-8")
+            result = data.fetch_departed(path, changes)
+            items = json.loads(path.read_text(encoding="utf-8"))["items"]
+        self.assertEqual((result["left"], result["with_prices"]), (3, 1))  # EARLY left before 2011, STAYS is a member again
+        self.assertEqual(set(items), {"X", "LEFT-LEFT"})
+        self.assertEqual((items["LEFT-LEFT"]["member_from"], items["LEFT-LEFT"]["member_until"]), ("2020-03-02", "2021-06-01"))
+
     def test_benchmarks_are_reported_as_buy_and_hold(self) -> None:
         w = world.synthetic("sideways", 1)
         w.benchmarks["sp500"] = [None] * w.start + [100.0 + i for i in range(len(w.days) - w.start)]
