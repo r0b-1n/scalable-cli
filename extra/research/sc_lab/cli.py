@@ -212,6 +212,29 @@ def scoreboard(by_universe: dict[str, list[dict[str, Any]]]) -> str:
     return "\n".join(out + [text for _, text in sorted(lines, key=lambda line: line[0], reverse=True)])
 
 
+DRAW = "draw "
+
+
+def monkeys(by_universe: dict[str, list[dict[str, Any]]]) -> str:
+    """Markdown: where each candidate stands among many draws of a random control, per universe.
+
+    The first line is the draws: median % a year (5th to 95th percentile) / median Sharpe.
+    A candidate's cell is % a year / Sharpe and, in brackets, how many of the draws it beat
+    by return and by Sharpe.
+    """
+    names = list(dict.fromkeys(r["variant"] for rows in by_universe.values() for r in rows if not r["variant"].startswith(DRAW)))
+    lines: dict[str, list[str]] = {name: [] for name in ["random draws", *names]}
+    for rows in by_universe.values():
+        draws = [r for r in rows if r["variant"].startswith(DRAW)]
+        cagr, n = sorted(r["cagr_pct"] for r in draws), len(draws)
+        lines["random draws"].append(f"{median(cagr):.1f} ({cagr[n // 20]:.1f} to {cagr[-1 - n // 20]:.1f}) / {median(r['sharpe'] for r in draws):.2f}")
+        for name in names:
+            r = next((r for r in rows if r["variant"] == name), None)
+            lines[name].append("–" if not r else f"{r['cagr_pct']:.1f} / {r['sharpe']:.2f} ({sum(r['cagr_pct'] > d['cagr_pct'] for d in draws)}, {sum(r['sharpe'] > d['sharpe'] for d in draws)} of {n})")
+    out = ["| rule | " + " | ".join(by_universe) + " |", "|---|" + "---:|" * len(by_universe)]
+    return "\n".join(out + [f"| {name} | " + " | ".join(cells) + " |" for name, cells in lines.items()])
+
+
 def _compound(returns: list[float]) -> float:
     """% a year of a list of yearly returns in %."""
     total = 1.0
@@ -294,6 +317,13 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--share", type=float, default=0.7)
     b.add_argument("--phase", default="two_decades_2005_25", choices=list(world.PHASES), help="the stretch that is replayed on each sample")
     b.add_argument("--out", type=Path, help="write every row as JSON")
+    m = sub.add_parser("monkeys", help="where the candidates stand among many draws of a random control: is the edge more than luck?")
+    m.add_argument("--data", nargs="+", default=["real"], help="fetched universes, replayed one by one (see fetch --name)")
+    m.add_argument("--only", nargs="+", default=["leaders_12m", "flee_world"], help="momentum candidates to place")
+    m.add_argument("--control", default=CONTROL, help="the candidate that is drawn again and again; its rank must be random")
+    m.add_argument("--draws", type=int, default=50)
+    m.add_argument("--phase", default="two_decades_2005_25", choices=list(world.PHASES))
+    m.add_argument("--out", type=Path, help="write every row as JSON")
     w = sub.add_parser("walkforward", help="each year, follow the candidate that did best over the years before: is choosing by replay worth anything?")
     w.add_argument("--slot", default="momentum-trend", choices=SLOTS)
     w.add_argument("--lookback", type=int, nargs="+", default=[3, 5], help="years of track record to choose by")
@@ -330,6 +360,22 @@ def main(argv: list[str] | None = None) -> int:
         if args.out:
             args.out.write_text(json.dumps(by_universe, indent=1), encoding="utf-8")
         print(scoreboard(by_universe))
+        return 0
+    if args.cmd == "monkeys":
+        if not have:
+            parser.error("monkeys needs fetched histories: run `sc-lab fetch` first")
+        known = BY_SLOT["momentum-trend"]
+        if known[args.control]["rank"] != "random":
+            parser.error(f"{args.control} does not pick at random")
+        variants = {name: known[name] for name in args.only} | {f"{DRAW}{k}": {**known[args.control], "draw": k} for k in range(1, args.draws + 1)}
+        by_universe = {}
+        for name, path in zip(args.data, real_paths):  # one replay per job; a pool per universe, each worker loads it once
+            specs = [{"kind": "real", "phase": args.phase, "paths": [str(path)], "variants": {v: {"compound": True, "momentum-trend": p}}, "strategies": ["momentum-trend"], "sell_delay": 1} for v, p in variants.items()]
+            with ProcessPoolExecutor() as pool:
+                by_universe[name] = [row for rows in pool.map(job, specs) for row in rows]
+        if args.out:
+            args.out.write_text(json.dumps(by_universe, indent=1), encoding="utf-8")
+        print(monkeys(by_universe))
         return 0
     if args.cmd == "walkforward":
         if not have:

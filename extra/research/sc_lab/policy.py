@@ -50,6 +50,7 @@ NEUTRAL = {
     "market_exit": False,  # sell everything once the market filter (`regime`) fails
     "max_correlation": None,  # skip a security whose daily returns of the last six months correlate more than this with a position
     "target_volatility_pct": None,  # order size shrinks in proportion when a security's 1-year volatility is above this
+    "draw": None,  # with rank "random": a number gives another draw of the same control
     "pick": None,  # a number: among the securities that pass, buy in a random order seeded with it (the agent's own choice among leaders)
     "exit_every": 1,  # review positions only on every n-th run: buy often, sell rarely
     "brake_drawdown_pct": None,  # sell everything once the strategy's account is this far below its high ...
@@ -64,7 +65,7 @@ def score(p: dict[str, Any], isin: str, day: int, m: dict[str, float]) -> float:
     "random" is a control that reshuffles every 21 days."""
     rank = p["rank"]
     if rank == "random":
-        return random.Random(f"{isin}:{day // 21}").random()
+        return random.Random(f"{isin}:{day // 21}" if p["draw"] is None else f"{p['draw']}:{isin}:{day // 21}").random()
     return -m[rank[1:]] if rank.startswith("-") else m[rank]
 
 

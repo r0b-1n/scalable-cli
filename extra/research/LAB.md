@@ -38,7 +38,9 @@ drawdown / Sharpe, and in how many of the 12 the rule beat the index of its univ
 
 - Whether picking leaders earns more than picking at random depends on the universe: yes in
   two or three of four. The 27 % of the random picks in US 1 is a lottery ticket (a sample with
-  Nvidia), which is the point of a control.
+  Nvidia), which is the point of a control. Against 100 draws of the control instead of one
+  (see "One random control is one lottery ticket"), the rule beats nearly all of them in
+  Europe and the holdout, three quarters in US 1 and none in US 2.
 - Leaving when the world market is below its 200-day average gives more return per risk than
   random picks in all four universes and cuts the drawdown by a third to a half. That is the
   best-supported statement in this document.
@@ -838,6 +840,37 @@ A wider field of candidates was tried for the same reason, to keep the money wor
 best fifth holds no uncorrelated name (`entry_rank_pct` 30 or 40 instead of 20, with
 `max_correlation` 0.4, through `--candidates-file`). The median return moves by at most a
 point and a half in every universe, more often down than up. The best fifth stays.
+
+## One random control is one lottery ticket
+
+The control above is a single draw: eight stocks picked at random and held. `sc-lab monkeys`
+draws it 100 times on each whole universe (2005-2025, no sampling) and counts how many draws a
+rule beats. First line: the draws, median % a year (5th to 95th percentile) / median Sharpe.
+Below: % a year / Sharpe (draws beaten by return, by Sharpe, of 100).
+
+| rule | Europe | US 1 | US 2 | US 3 (holdout) |
+|---|---:|---:|---:|---:|
+| 100 random draws | 12.1 (10.2 to 14.6) / 0.66 | 14.5 (12.3 to 27.3) / 0.70 | 15.8 (12.7 to 19.8) / 0.73 | 14.4 (12.6 to 20.3) / 0.72 |
+| strongest fifth, sold by rank | 15.2 / 0.86 (99, 99) | 16.1 / 0.70 (76, 46) | 10.7 / 0.55 (0, 0) | 20.7 / 0.88 (95, 100) |
+| ... without correlated names (momentum-trend) | 20.4 / 1.07 (100, 100) | 19.3 / 0.82 (88, 88) | 16.4 / 0.72 (59, 36) | 18.2 / 0.85 (91, 99) |
+| strongest fifth, out when the world market is weak | 14.3 / 0.99 (91, 100) | 20.4 / 0.95 (91, 100) | 14.7 / 0.77 (36, 76) | 25.6 / 1.11 (100, 100) |
+| ... without correlated names (momentum-defensive) | 13.8 / 1.09 (84, 100) | 18.8 / 0.97 (87, 100) | 16.6 / 0.90 (62, 99) | 24.5 / 1.13 (100, 100) |
+| random stocks, out when the world market is weak | 8.2 / 0.67 (0, 55) | 4.5 / 0.36 (0, 0) | 12.9 / 0.90 (11, 99) | 12.6 / 0.87 (6, 100) |
+| the single control used everywhere else | 12.3 / 0.65 (58, 38) | 27.3 / 0.87 (96, 92) | 12.9 / 0.64 (11, 6) | 13.7 / 0.70 (25, 28) |
+| buy the dip | 3.7 / 0.35 (0, 0) | 4.3 / 0.33 (0, 0) | 7.4 / 0.49 (0, 0) | 12.1 / 0.70 (2, 28) |
+
+- The single control was a lucky draw in US 1 (better than 96 of 100) and an unlucky one in
+  US 2 (better than 11). Comparisons against it elsewhere in this document are too hard on the
+  rules in US 1 and too kind in US 2.
+- The shipped playbooks do better against the whole distribution than against the one draw:
+  momentum-trend is ahead of 88 to 100 draws in three universes and in the middle in US 2;
+  momentum-defensive gives more return per risk than 99 or 100 draws in all four.
+- Plain rotation without the correlation rule beats no draw at all in US 2. That universe
+  remains the counterexample, and the correlation rule is what lifts the rule out of it.
+- The market exit with random picks earns less than nearly every draw: the exit is worth
+  taking for the drawdown, and only together with a reason to pick.
+- One replay per rule on the whole universe: the rule's own number still hangs on a few names
+  (compare the sampled medians in the short version).
 
 ## What the agent does on its own account
 

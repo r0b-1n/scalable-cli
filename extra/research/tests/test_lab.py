@@ -11,7 +11,7 @@ from unittest import mock
 from sc_lab import data, world
 from sc_lab.backtest import Lens, run
 from sc_lab.candidates import BY_SLOT, CANDIDATES
-from sc_lab.cli import calendar, leaderboard, pivot, scoreboard, walk_forward
+from sc_lab.cli import calendar, leaderboard, monkeys, pivot, scoreboard, walk_forward
 from sc_lab.policy import BASELINE, VARIANTS, Policy
 
 
@@ -152,6 +152,15 @@ class TournamentTest(unittest.TestCase):
     def test_market_exit_sells_when_the_market_breaks(self) -> None:
         self.assertIn("market below its 200-day average", self.play("leaders_flee")["exits"])
         self.assertNotIn("market below its 200-day average", self.play("leaders_12m")["exits"])
+
+    def test_a_random_control_can_be_drawn_again(self) -> None:
+        usual = self.play("control_random_hold")
+        self.assertEqual(usual, self.play("control_random_hold", draw=None))
+        self.assertNotEqual(self.play("control_random_hold", draw=1)["return_pct"], self.play("control_random_hold", draw=2)["return_pct"])
+        rows = [{"variant": f"draw {k}", "cagr_pct": float(k), "sharpe": k / 10} for k in range(1, 21)] + [{"variant": "rule", "cagr_pct": 15.5, "sharpe": 0.35}]
+        lines = monkeys({"a": rows}).splitlines()
+        self.assertEqual(lines[2], "| random draws | 10.5 (2.0 to 19.0) / 1.05 |")
+        self.assertEqual(lines[3], "| rule | 15.5 / 0.35 (15, 3 of 20) |")
 
     def test_the_very_top_can_be_left_out_and_the_calendar_can_be_the_filter(self) -> None:
         from sc_lab.backtest import View
